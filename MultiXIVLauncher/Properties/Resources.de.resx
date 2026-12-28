@@ -616,4 +616,20 @@ Schließen Sie zuerst das Spiel dieses Charakters.</value>
   <data name="Overrides_Dalamud_Title" xml:space="preserve">
     <value>Dalamud-Konfiguration</value>
   </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="Update_Error_Integrity" xml:space="preserve">
+    <value>Das heruntergeladene Update hat die Integritätsprüfung (SHA-256) nicht bestanden. Es wurde nichts installiert.</value>
+  </data>
+  <data name="Update_Prompt" xml:space="preserve">
+    <value>Version {0} ist verfügbar.
+
+{1}
+
+Jetzt installieren?</value>
+  </data>
+  <data name="Update_Error_NoUpdater" xml:space="preserve">
+    <value>MultiXIVUpdater.exe wurde neben dem Launcher nicht gefunden. Bitte aus dem neuesten Release neu installieren.</value>
+  </data>
 </root>

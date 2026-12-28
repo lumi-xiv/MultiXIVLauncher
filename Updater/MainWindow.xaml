@@ -17,7 +17,8 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Text="Update in progess"
+        <TextBlock x:Name="HeadingText"
+                   Text="Update in progress"
                    FontSize="20" FontWeight="Bold" Margin="0,0,0,8"/>
 
         <TextBlock x:Name="StatusText"
@@ -42,7 +43,7 @@
                  VerticalScrollBarVisibility="Auto"/>
 
         <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button x:Name="CloseBtn" Style="{StaticResource RoundedButton}" Content="Fermer"
+            <Button x:Name="CloseBtn" Style="{StaticResource RoundedButton}" Content="Close"
                     Click="CloseBtn_Click" IsEnabled="False"/>
         </StackPanel>
     </Grid>

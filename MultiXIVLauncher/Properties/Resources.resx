@@ -616,4 +616,20 @@ Close this character's game first.</value>
   <data name="Overrides_Dalamud_Title" xml:space="preserve">
     <value>Dalamud configuration</value>
   </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="Update_Error_Integrity" xml:space="preserve">
+    <value>The downloaded update failed the integrity check (SHA-256). Nothing was installed.</value>
+  </data>
+  <data name="Update_Prompt" xml:space="preserve">
+    <value>Version {0} is available.
+
+{1}
+
+Install now?</value>
+  </data>
+  <data name="Update_Error_NoUpdater" xml:space="preserve">
+    <value>MultiXIVUpdater.exe was not found next to the launcher. Reinstall from the latest release.</value>
+  </data>
 </root>

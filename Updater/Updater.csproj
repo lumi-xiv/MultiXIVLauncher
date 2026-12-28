@@ -6,6 +6,13 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <AssemblyName>MultiXIVUpdater</AssemblyName>
+    <RootNamespace>MultiXIVLauncher.Updater</RootNamespace>
+    <Description>Updater for MultiXIVLauncher</Description>
   </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MultiXIVLauncher.Core\MultiXIVLauncher.Core.csproj" />
+  </ItemGroup>
 
 </Project>

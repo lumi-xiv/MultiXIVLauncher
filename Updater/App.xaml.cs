@@ -1,17 +1,16 @@
 ﻿using System;
+using System.Linq;
 using System.Windows;
 
 namespace MultiXIVLauncher.Updater
 {
     /// <summary>
-    /// WPF application entry point for the standalone updater UI.
-    /// Validates command-line arguments and opens the update window.
+    /// Entry point of the updater. Reads the command line written by the launcher and opens the update window.
     /// </summary>
     public partial class App : Application
     {
         /// <summary>
-        /// Called when the updater starts. Expects exactly four arguments:
-        /// <c>&lt;pid&gt; &lt;appDir&gt; &lt;zipPath&gt; &lt;exeToRelaunch&gt;</c>.
+        /// Expects <c>&lt;pid&gt; &lt;appDir&gt; &lt;zipPath&gt; &lt;exeToRelaunch&gt; [sha256] [--lang=fr]</c>.
         /// If arguments are missing, shows an error and exits with code 2.
         /// </summary>
         /// <param name="e">Startup event args carrying the command-line parameters.</param>
@@ -19,24 +18,25 @@ namespace MultiXIVLauncher.Updater
         {
             base.OnStartup(e);
 
-            // Args: <pid> <appDir> <zipPath> <exeToRelaunch>
-            if (e.Args.Length < 4)
+            const string langOption = "--lang=";
+            var values = e.Args.Where(a => !a.StartsWith("--", StringComparison.Ordinal)).ToList();
+            Strings.Init(e.Args
+                .FirstOrDefault(a => a.StartsWith(langOption, StringComparison.OrdinalIgnoreCase))
+                ?.Substring(langOption.Length));
+
+            if (values.Count < 4)
             {
                 MessageBox.Show(
-                    $"Missing arguments ({e.Args.Length}/4).\n" +
-                    "Usage:\nUpdater.exe <pid> <appDir> <zipPath> <exeToRelaunch>",
-                    "Updater",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-
-                Console.WriteLine($"Missing arguments ({e.Args.Length}/4).");
+                    $"Missing arguments ({values.Count}/4).\n{Strings.Usage}",
+                    "MultiXIVUpdater", MessageBoxButton.OK, MessageBoxImage.Error);
                 Shutdown(2);
                 return;
             }
 
-            var win = new MainWindow(e.Args[0], e.Args[1], e.Args[2], e.Args[3]);
-            MainWindow = win;
-            win.Show();
+            string? sha256 = values.Count > 4 ? values[4] : null;
+            var window = new MainWindow(values[0], values[1], values[2], values[3], sha256, e.Args);
+            MainWindow = window;
+            window.Show();
         }
     }
 }

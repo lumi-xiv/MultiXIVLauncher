@@ -616,4 +616,20 @@ Fermez d'abord le jeu de ce personnage.</value>
   <data name="Overrides_Dalamud_Title" xml:space="preserve">
     <value>Configuration Dalamud</value>
   </data>
+  <data name="Update_Title" xml:space="preserve">
+    <value>Mise à jour</value>
+  </data>
+  <data name="Update_Error_Integrity" xml:space="preserve">
+    <value>La mise à jour téléchargée a échoué au contrôle d'intégrité (SHA-256). Rien n'a été installé.</value>
+  </data>
+  <data name="Update_Prompt" xml:space="preserve">
+    <value>La version {0} est disponible.
+
+{1}
+
+L'installer maintenant ?</value>
+  </data>
+  <data name="Update_Error_NoUpdater" xml:space="preserve">
+    <value>MultiXIVUpdater.exe est introuvable à côté du launcher. Réinstallez depuis la dernière version publiée.</value>
+  </data>
 </root>

@@ -39,7 +39,22 @@ namespace MultiXIVLauncher
             });
 
             if (!launchedFromCommandLine)
+            {
+                try
+                {
+                    if (await UpdateService.CheckAndOfferAsync())
+                    {
+                        Environment.Exit(0);
+                        return;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error("Update check failed: " + ex.Message);
+                }
+
                 await OfferSharedFolderMigrationAsync();
+            }
 
             new LauncherWindow().Show();
             Logger.Info("Application startup complete.");

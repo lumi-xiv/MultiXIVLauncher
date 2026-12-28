@@ -1,15 +1,17 @@
-﻿using System;
+﻿using MultiXIVLauncher.Core.Update;
+using System;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Security.Principal;
 using System.Threading.Tasks;
 using System.Windows;
-using MultiXIVLauncher.Updater.Helpers;
 
 namespace MultiXIVLauncher.Updater
 {
     /// <summary>
-    /// Updater window that waits for the host app to close, extracts the payload with progress,
-    /// and relaunches the main executable once the update completes.
+    /// Waits for the launcher to close, checks the downloaded package, installs it with progress,
+    /// and starts the launcher again. The previous version is restored if something fails.
     /// </summary>
     public partial class MainWindow : Window
     {
@@ -17,15 +19,19 @@ namespace MultiXIVLauncher.Updater
         private readonly string _appDir;
         private readonly string _zipPath;
         private readonly string _exeToRelaunch;
+        private readonly string? _sha256;
+        private readonly string[] _allArgs;
 
         /// <summary>
         /// Creates the updater window with all required execution parameters.
         /// </summary>
-        /// <param name="pid">PID of the running host process to wait for.</param>
+        /// <param name="pid">PID of the running launcher to wait for.</param>
         /// <param name="appDir">Application directory where files will be replaced.</param>
         /// <param name="zipPath">Absolute path to the downloaded update ZIP.</param>
         /// <param name="exeToRelaunch">Executable to relaunch after update.</param>
-        public MainWindow(string pid, string appDir, string zipPath, string exeToRelaunch)
+        /// <param name="sha256">Expected SHA-256 of the ZIP, or null to skip the check.</param>
+        /// <param name="allArgs">Full command line, used to start again as administrator.</param>
+        public MainWindow(string pid, string appDir, string zipPath, string exeToRelaunch, string? sha256, string[] allArgs)
         {
             InitializeComponent();
 
@@ -33,63 +39,76 @@ namespace MultiXIVLauncher.Updater
             _appDir = appDir;
             _zipPath = zipPath;
             _exeToRelaunch = exeToRelaunch;
+            _sha256 = string.IsNullOrWhiteSpace(sha256) ? null : sha256;
+            _allArgs = allArgs;
+
+            Title = Strings.WindowTitle;
+            HeadingText.Text = Strings.Heading;
+            StatusText.Text = Strings.Preparing;
+            CloseBtn.Content = Strings.Close;
 
             Loaded += async (_, __) => await RunUpdateAsync();
         }
 
         /// <summary>
-        /// Main update flow: wait for host exit, extract with progress, cleanup, relaunch.
+        /// Main update flow: wait for the launcher to exit, check, install, relaunch.
         /// </summary>
         private async Task RunUpdateAsync()
         {
+            bool updated = false;
             try
             {
-                SetStatus("Waiting for the application to exit…");
-                await WaitForProcessToExitAsync(_pid, 15000);
+                SetStatus(Strings.Waiting);
+                if (!await WaitForProcessToExitAsync(_pid, 30000))
+                    Log(Strings.StillRunning);
 
-                // Optional: check write permissions early (Program Files may require elevation).
-                if (!IsWritable(_appDir))
-                    Log("⚠ Target directory may require elevated privileges (Program Files?).");
-
-                SetStatus("Analyzing package…");
-                long totalBytes = ZipProgressExtractor.ComputeUncompressedSize(_zipPath);
-                Log($"Estimated total uncompressed size: {totalBytes:N0} bytes");
-
-                SetStatus("Extracting and replacing files…");
-                var progress = new Progress<double>(p =>
+                // Program Files, for example, needs administrator rights.
+                if (!IsWritable(_appDir) && !IsAdministrator())
                 {
-                    Progress.Value = p * 100.0;
-                });
+                    Log(Strings.NeedsAdmin);
+                    RestartElevated();
+                    return;
+                }
 
-                // Extract directly into the app directory (host app should be closed).
-                await Task.Run(() =>
-                    ZipProgressExtractor.ExtractZipToDirectoryWithProgress(
-                        _zipPath, _appDir,
-                        overwrite: true,
-                        progress: progress,
-                        onEntry: s => Log(s)));
+                if (_sha256 != null)
+                {
+                    SetStatus(Strings.Verifying);
+                    if (!await UpdateApplier.VerifySha256Async(_zipPath, _sha256))
+                        throw new InvalidDataException(Strings.BadChecksum);
+                }
 
-                SetStatus("Cleaning up…");
+                SetStatus(Strings.Installing);
+                var progress = new Progress<double>(p => Progress.Value = p * 100.0);
+                int count = await Task.Run(() => UpdateApplier.Apply(_zipPath, _appDir, progress, Log));
+                Log($"{count} file(s).");
+                updated = true;
+
                 TryDeleteFile(_zipPath);
 
-                SetStatus("Relaunching application…");
-                RelaunchApp(_exeToRelaunch, _appDir);
+                SetStatus(Strings.Relaunching);
+                RelaunchApp();
 
-                SetStatus("Update completed ✔");
+                SetStatus(Strings.Done);
                 Progress.Value = 100;
                 CloseBtn.IsEnabled = true;
+                await Task.Delay(2500);
+                Close();
             }
             catch (Exception ex)
             {
                 Progress.Value = 0;
-                SetStatus("Update failed");
+                SetStatus(Strings.Failed);
                 Log("ERROR: " + ex.Message);
-                Log(ex.ToString());
-                WriteCrashLog(ex);
+                string crashLog = WriteCrashLog(ex);
                 CloseBtn.IsEnabled = true;
-                MessageBox.Show(
-                    "The update has failed.\nA crash log was written in %TEMP%.",
-                    "Updater", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(this, Strings.CrashLog(crashLog) + "\n\n" + ex.Message,
+                    "MultiXIVUpdater", MessageBoxButton.OK, MessageBoxImage.Error);
+
+                // Nothing was replaced: the previous version can start again.
+                if (!updated)
+                {
+                    try { RelaunchApp(); } catch { }
+                }
             }
         }
 
@@ -111,23 +130,23 @@ namespace MultiXIVLauncher.Updater
         }
 
         /// <summary>
-        /// Waits for a process to exit up to a timeout. Continues even if still alive.
+        /// Waits for a process to exit.
         /// </summary>
-        private static async Task WaitForProcessToExitAsync(int pid, int timeoutMs)
+        /// <returns>False when it is still running after the timeout.</returns>
+        private static async Task<bool> WaitForProcessToExitAsync(int pid, int timeoutMs)
         {
-            if (pid <= 0) return;
+            if (pid <= 0) return true;
             try
             {
-                var proc = Process.GetProcessById(pid);
-                if (!proc.HasExited)
-                {
-                    proc.WaitForExit(timeoutMs);
-                    // If still alive, we continue; extraction will try to proceed.
-                    // (Optional: attempt CloseMainWindow/Kill here if you want to force-close.)
-                }
+                using var proc = Process.GetProcessById(pid);
+                bool exited = await Task.Run(() => proc.WaitForExit(timeoutMs));
+                await Task.Delay(250);
+                return exited;
             }
-            catch { /* already closed or inaccessible */ }
-            await Task.Delay(250);
+            catch
+            {
+                return true; // already closed or inaccessible
+            }
         }
 
         /// <summary>
@@ -145,6 +164,37 @@ namespace MultiXIVLauncher.Updater
             catch { return false; }
         }
 
+        private static bool IsAdministrator()
+        {
+            using var identity = WindowsIdentity.GetCurrent();
+            return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
+        }
+
+        /// <summary>
+        /// Starts the updater again with administrator rights and closes this one.
+        /// </summary>
+        private void RestartElevated()
+        {
+            var psi = new ProcessStartInfo(Environment.ProcessPath!)
+            {
+                UseShellExecute = true,
+                Verb = "runas"
+            };
+            foreach (string arg in _allArgs)
+                psi.ArgumentList.Add(arg);
+
+            try
+            {
+                Process.Start(psi);
+                Close();
+            }
+            catch (Win32Exception)
+            {
+                // The user refused.
+                throw new UnauthorizedAccessException(Strings.NeedsAdmin);
+            }
+        }
+
         /// <summary>
         /// Best-effort deletion of a file.
         /// </summary>
@@ -156,28 +206,28 @@ namespace MultiXIVLauncher.Updater
         /// <summary>
         /// Relaunches the main application executable.
         /// </summary>
-        private static void RelaunchApp(string exe, string workingDir)
+        private void RelaunchApp()
         {
-            var psi = new ProcessStartInfo
+            Process.Start(new ProcessStartInfo
             {
-                FileName = exe,
-                WorkingDirectory = workingDir,
+                FileName = _exeToRelaunch,
+                WorkingDirectory = _appDir,
                 UseShellExecute = true
-            };
-            Process.Start(psi);
+            });
         }
 
         /// <summary>
-        /// Writes a crash log to %TEMP% for troubleshooting.
+        /// Writes a crash log to %TEMP% for troubleshooting, and returns its path.
         /// </summary>
-        private static void WriteCrashLog(Exception ex)
+        private static string WriteCrashLog(Exception ex)
         {
+            string path = Path.Combine(Path.GetTempPath(), "mxivl_updater_error.txt");
             try
             {
-                var p = Path.Combine(Path.GetTempPath(), "mxivl_updater_error.txt");
-                File.WriteAllText(p, DateTime.Now + Environment.NewLine + ex);
+                File.WriteAllText(path, DateTime.Now + Environment.NewLine + ex);
             }
             catch { }
+            return path;
         }
 
         private void CloseBtn_Click(object sender, RoutedEventArgs e) => Close();
