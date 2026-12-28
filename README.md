@@ -38,6 +38,34 @@ A preset is a set of game, Dalamud and plugin settings that you can reuse. Choos
 
 ![The settings: path of XIVLauncher, language, longest wait for the game, version of Dalamud](docs/images/settings.png)
 
+## Why this launcher
+
+### Light on your computer
+
+- **Storage.** The usual way to play several accounts is to copy the whole XIVLauncher folder for each of them. That folder was 15 GB on the computer we measured, so five accounts would need 75 GB. The author of the original launcher used about [300 GB](https://github.com/TheNickoos/MultiXIVLauncher/releases/tag/3.0.0) that way. Here Dalamud, its files and the plugins are stored once, and a new character starts without a copy: on the same computer, five characters take 13 GB in all.
+- **Processor and graphics card.** The launcher uses neither while it waits, and about 70 MB of memory. You can close it once the games are open: they keep running.
+- **Download.** Less than 1 MB, and nothing to install apart from .NET.
+
+The games themselves need as much as they always do. Each character also keeps its own settings and caches, and the cache of the graphics driver can reach 1 GB.
+
+*Measured in December 2026 on one computer. Your numbers depend mostly on your plugins.*
+
+### Compared with other ways to play several accounts
+
+| | This launcher | XIVLauncher with `--roamingPath` | One Windows account per character |
+| --- | --- | --- | --- |
+| Dalamud and plugins | stored once | one copy each | one copy each |
+| Game settings | separate | shared, unless you also set `UserPath` | separate |
+| Plugins that save outside the XIVLauncher folder, such as BossMod | separate | shared | separate |
+| Cache of the graphics driver | one each | shared | one each |
+| Same plugins and settings for a group | yes | by hand | by hand |
+| Launch a whole group | one click | with your own script | with your own script |
+
+Another tool may suit you better:
+
+- With two accounts and the same game settings on both, `--roamingPath` is enough and needs no other program.
+- To have your password and one-time code typed for you, see [Meowbox](https://github.com/PunishXIV/Meowbox). This launcher leaves the login to XIVLauncher.
+
 ## Before you start
 
 You need:
