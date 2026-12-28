@@ -344,7 +344,7 @@
     <value>Summoner</value>
   </data>
   <data name="Job_WhiteMage" xml:space="preserve">
-    <value>White Mahe</value>
+    <value>White Mage</value>
   </data>
   <data name="Job_Bard" xml:space="preserve">
     <value>Bard</value>
@@ -426,5 +426,59 @@
   </data>
   <data name="Main_Header_AllCharacters" xml:space="preserve">
     <value>All characters</value>
+  </data>
+  <data name="Job_Gladiator" xml:space="preserve">
+    <value>Gladiator</value>
+  </data>
+  <data name="Job_Pugilist" xml:space="preserve">
+    <value>Pugilist</value>
+  </data>
+  <data name="Job_Marauder" xml:space="preserve">
+    <value>Marauder</value>
+  </data>
+  <data name="Job_Lancer" xml:space="preserve">
+    <value>Lancer</value>
+  </data>
+  <data name="Job_Thaumaturge" xml:space="preserve">
+    <value>Thaumaturge</value>
+  </data>
+  <data name="Job_Monk" xml:space="preserve">
+    <value>Monk</value>
+  </data>
+  <data name="Job_BlackMage" xml:space="preserve">
+    <value>Black Mage</value>
+  </data>
+  <data name="Job_Rogue" xml:space="preserve">
+    <value>Rogue</value>
+  </data>
+  <data name="Job_DarkKnight" xml:space="preserve">
+    <value>Dark Knight</value>
+  </data>
+  <data name="Job_Astrologian" xml:space="preserve">
+    <value>Astrologian</value>
+  </data>
+  <data name="Job_BlueMage" xml:space="preserve">
+    <value>Blue Mage</value>
+  </data>
+  <data name="Job_Gunbreaker" xml:space="preserve">
+    <value>Gunbreaker</value>
+  </data>
+  <data name="Job_Dancer" xml:space="preserve">
+    <value>Dancer</value>
+  </data>
+  <data name="Job_Reaper" xml:space="preserve">
+    <value>Reaper</value>
+  </data>
+  <data name="Job_Sage" xml:space="preserve">
+    <value>Sage</value>
+  </data>
+  <data name="Job_Viper" xml:space="preserve">
+    <value>Viper</value>
+  </data>
+  <data name="Job_Pictomancer" xml:space="preserve">
+    <value>Pictomancer</value>
+  </data>
+  <data name="Job_Beastmaster" xml:space="preserve">
+    <value>Beastmaster</value>
   </data>
 </root>

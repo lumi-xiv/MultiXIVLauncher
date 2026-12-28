@@ -502,7 +502,7 @@ namespace MultiXIVLauncher.Properties {
         }
         
         /// <summary>
-        ///   Recherche une chaîne localisée semblable à White Mahe.
+        ///   Recherche une chaîne localisée semblable à White Mage.
         /// </summary>
         internal static string Job_WhiteMage {
             get {

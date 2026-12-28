@@ -338,7 +338,7 @@
     <value>Paladin</value>
   </data>
   <data name="Job_Scholar" xml:space="preserve">
-    <value>Erudit</value>
+    <value>Érudit</value>
   </data>
   <data name="Job_Summoner" xml:space="preserve">
     <value>Invocateur</value>
@@ -353,7 +353,7 @@
     <value>Mage Rouge</value>
   </data>
   <data name="Job_Samurai" xml:space="preserve">
-    <value>Samurai</value>
+    <value>Samouraï</value>
   </data>
   <data name="Job_Ninja" xml:space="preserve">
     <value>Ninja</value>
@@ -425,6 +425,60 @@
     <value>Une erreur est survenue lors de la surveillance du lancement : {0}</value>
   </data>
   <data name="Main_Header_AllCharacters" xml:space="preserve">
-    <value>Tout les personnages</value>
+    <value>Tous les personnages</value>
+  </data>
+  <data name="Job_Gladiator" xml:space="preserve">
+    <value>Gladiateur</value>
+  </data>
+  <data name="Job_Pugilist" xml:space="preserve">
+    <value>Pugiliste</value>
+  </data>
+  <data name="Job_Marauder" xml:space="preserve">
+    <value>Maraudeur</value>
+  </data>
+  <data name="Job_Lancer" xml:space="preserve">
+    <value>Maître d'Hast</value>
+  </data>
+  <data name="Job_Thaumaturge" xml:space="preserve">
+    <value>Occultiste</value>
+  </data>
+  <data name="Job_Monk" xml:space="preserve">
+    <value>Moine</value>
+  </data>
+  <data name="Job_BlackMage" xml:space="preserve">
+    <value>Mage Noir</value>
+  </data>
+  <data name="Job_Rogue" xml:space="preserve">
+    <value>Surineur</value>
+  </data>
+  <data name="Job_DarkKnight" xml:space="preserve">
+    <value>Chevalier Noir</value>
+  </data>
+  <data name="Job_Astrologian" xml:space="preserve">
+    <value>Astromancien</value>
+  </data>
+  <data name="Job_BlueMage" xml:space="preserve">
+    <value>Mage Bleu</value>
+  </data>
+  <data name="Job_Gunbreaker" xml:space="preserve">
+    <value>Pistosabreur</value>
+  </data>
+  <data name="Job_Dancer" xml:space="preserve">
+    <value>Danseur</value>
+  </data>
+  <data name="Job_Reaper" xml:space="preserve">
+    <value>Faucheur</value>
+  </data>
+  <data name="Job_Sage" xml:space="preserve">
+    <value>Sage</value>
+  </data>
+  <data name="Job_Viper" xml:space="preserve">
+    <value>Rôdeur Vipère</value>
+  </data>
+  <data name="Job_Pictomancer" xml:space="preserve">
+    <value>Pictomancien</value>
+  </data>
+  <data name="Job_Beastmaster" xml:space="preserve">
+    <value>Dresseur</value>
   </data>
 </root>

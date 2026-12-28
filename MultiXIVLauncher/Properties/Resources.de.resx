@@ -331,83 +331,83 @@
   <data name="portrait_default" type="System.Resources.ResXNullRef, System.Windows.Forms">
     <value />
   </data>
-  <data name="Job_Warrior" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Job_Warrior" xml:space="preserve">
+    <value>Krieger</value>
   </data>
-  <data name="Job_Paladin" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Job_Paladin" xml:space="preserve">
+    <value>Paladin</value>
   </data>
-  <data name="Job_Scholar" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Job_Scholar" xml:space="preserve">
+    <value>Gelehrter</value>
   </data>
-  <data name="Job_Summoner" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Job_Summoner" xml:space="preserve">
+    <value>Beschwörer</value>
   </data>
-  <data name="Job_WhiteMage" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Job_WhiteMage" xml:space="preserve">
+    <value>Weißmagier</value>
   </data>
-  <data name="Job_Bard" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Job_Bard" xml:space="preserve">
+    <value>Barde</value>
   </data>
-  <data name="Job_RedMage" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Job_RedMage" xml:space="preserve">
+    <value>Rotmagier</value>
   </data>
-  <data name="Job_Samurai" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Job_Samurai" xml:space="preserve">
+    <value>Samurai</value>
   </data>
-  <data name="Job_Ninja" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Job_Ninja" xml:space="preserve">
+    <value>Ninja</value>
   </data>
-  <data name="Job_Machinist" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Job_Machinist" xml:space="preserve">
+    <value>Maschinist</value>
   </data>
-  <data name="Job_Dragoon" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Job_Dragoon" xml:space="preserve">
+    <value>Dragoon</value>
   </data>
-  <data name="Job_Arcanist" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Job_Arcanist" xml:space="preserve">
+    <value>Hermetiker</value>
   </data>
-  <data name="Job_Conjurer" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Job_Conjurer" xml:space="preserve">
+    <value>Druide</value>
   </data>
-  <data name="Job_Archer" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Job_Archer" xml:space="preserve">
+    <value>Waldläufer</value>
   </data>
-  <data name="Job_Carpenter" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Job_Carpenter" xml:space="preserve">
+    <value>Zimmerer</value>
   </data>
-  <data name="Job_Miner" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Job_Miner" xml:space="preserve">
+    <value>Minenarbeiter</value>
   </data>
-  <data name="Job_Botanist" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Job_Botanist" xml:space="preserve">
+    <value>Gärtner</value>
   </data>
-  <data name="Job_Fisher" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Job_Fisher" xml:space="preserve">
+    <value>Fischer</value>
   </data>
-  <data name="Job_Leatherworker" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Job_Leatherworker" xml:space="preserve">
+    <value>Gerber</value>
   </data>
-  <data name="Job_Culinarian" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Job_Culinarian" xml:space="preserve">
+    <value>Gourmet</value>
   </data>
-  <data name="Job_Goldsmith" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Job_Goldsmith" xml:space="preserve">
+    <value>Goldschmied</value>
   </data>
-  <data name="Job_Weaver" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Job_Weaver" xml:space="preserve">
+    <value>Weber</value>
   </data>
-  <data name="Job_Blacksmith" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Job_Blacksmith" xml:space="preserve">
+    <value>Grobschmied</value>
   </data>
-  <data name="Job_Armorer" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Job_Armorer" xml:space="preserve">
+    <value>Plattner</value>
   </data>
-  <data name="Job_Alchemist" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Job_Alchemist" xml:space="preserve">
+    <value>Alchemist</value>
   </data>
-  <data name="Job_Unknown" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Job_Unknown" xml:space="preserve">
+    <value>Unbekannt</value>
   </data>
   <data name="LauncherStatus_WaitingForGame" xml:space="preserve">
     <value>Warten auf den Spielstart …</value>
@@ -424,7 +424,61 @@
   <data name="MonitoringErrorMessage" xml:space="preserve">
     <value>Beim Überwachen des Starts ist ein Fehler aufgetreten: {0}</value>
   </data>
-  <data name="Main_Header_AllCharacters" type="System.Resources.ResXNullRef, System.Windows.Forms">
-    <value />
+  <data name="Main_Header_AllCharacters" xml:space="preserve">
+    <value>Alle Charaktere</value>
+  </data>
+  <data name="Job_Gladiator" xml:space="preserve">
+    <value>Gladiator</value>
+  </data>
+  <data name="Job_Pugilist" xml:space="preserve">
+    <value>Faustkämpfer</value>
+  </data>
+  <data name="Job_Marauder" xml:space="preserve">
+    <value>Marodeur</value>
+  </data>
+  <data name="Job_Lancer" xml:space="preserve">
+    <value>Pikenier</value>
+  </data>
+  <data name="Job_Thaumaturge" xml:space="preserve">
+    <value>Thaumaturg</value>
+  </data>
+  <data name="Job_Monk" xml:space="preserve">
+    <value>Mönch</value>
+  </data>
+  <data name="Job_BlackMage" xml:space="preserve">
+    <value>Schwarzmagier</value>
+  </data>
+  <data name="Job_Rogue" xml:space="preserve">
+    <value>Schurke</value>
+  </data>
+  <data name="Job_DarkKnight" xml:space="preserve">
+    <value>Dunkelritter</value>
+  </data>
+  <data name="Job_Astrologian" xml:space="preserve">
+    <value>Astrologe</value>
+  </data>
+  <data name="Job_BlueMage" xml:space="preserve">
+    <value>Blaumagier</value>
+  </data>
+  <data name="Job_Gunbreaker" xml:space="preserve">
+    <value>Revolverklinge</value>
+  </data>
+  <data name="Job_Dancer" xml:space="preserve">
+    <value>Tänzer</value>
+  </data>
+  <data name="Job_Reaper" xml:space="preserve">
+    <value>Schnitter</value>
+  </data>
+  <data name="Job_Sage" xml:space="preserve">
+    <value>Weiser</value>
+  </data>
+  <data name="Job_Viper" xml:space="preserve">
+    <value>Viper</value>
+  </data>
+  <data name="Job_Pictomancer" xml:space="preserve">
+    <value>Piktomant</value>
+  </data>
+  <data name="Job_Beastmaster" xml:space="preserve">
+    <value>Bestienbändiger</value>
   </data>
 </root>

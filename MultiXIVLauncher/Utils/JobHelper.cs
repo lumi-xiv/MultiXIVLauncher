@@ -22,7 +22,7 @@ namespace MultiXIVLauncher.Utils
             { "tYTpoSwFLuGYGDJMff8GEFuDQs.png", "Lancer" },
             { "St9rjDJB3xNKGYg-vwooZ4j6CM.png", "Marauder" },
             { "F5JzG9RPIKFSogtaKNBk455aYA.png", "Gladiator" },
-            { "5CZEvDOMYMyVn2td9LZigsgw9s.png", "Pugilist" },
+            { "iW7IBKQ7oglB9jmbn6LwdZXkWw.png", "Pugilist" },
             { "IM3PoP6p06GqEyReygdhZNh7fU.png", "Thaumaturge" },
 
             // --- Jobs (Combatants) ---
@@ -41,6 +41,15 @@ namespace MultiXIVLauncher.Utils
             { "vmtbIlf6Uv8rVp2YFCWA25X0dc.png", "Machinist" },
             { "Fso5hanZVEEAaZ7OGWJsXpf3jw.png", "Ninja" },
             { "wdwVVcptybfgSruoh8R344y_GA.png", "Rogue" },
+            { "5CZEvDOMYMyVn2td9LZigsgw9s.png", "DarkKnight" },
+            { "jdV3RRKtWzgo226CC09vjen5sk.png", "BlueMage" },
+            { "hg8ofSSOKzqng290No55trV4mI.png", "Gunbreaker" },
+            { "HK0jQ1y7YV9qm30cxGOVev6Cck.png", "Dancer" },
+            { "cLlXUaeMPJDM2nBhIeM-uDmPzM.png", "Reaper" },
+            { "_oYApASVVReLLmsokuCJGkEpk0.png", "Sage" },
+            { "WojNTqMJ_Ye1twvkIhw825zc20.png", "Viper" },
+            { "kLob-U-yh652LQPX1NHpLlUYQY.png", "Pictomancer" },
+            { "OFfyg3oiCvw6DQmECas-wZv01A.png", "Beastmaster" },
 
             // --- Disciples of the Hand (Crafters) ---
             { "bBVQ9IFeXqjEdpuIxmKvSkqalE.png", "Alchemist" },
