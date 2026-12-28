@@ -13,7 +13,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using MultiXIVLauncher.View.Components;
 using System.Threading.Tasks;
 
 namespace MultiXIVLauncher.View
@@ -26,6 +25,8 @@ namespace MultiXIVLauncher.View
     {
         private List<Character>? TemporaryCharacters { get; set; }
         private bool isAddingCharacter = false;
+
+        private static readonly TimeSpan LodestoneLimit = TimeSpan.FromSeconds(40);
 
         public CharactersView()
         {
@@ -225,76 +226,82 @@ namespace MultiXIVLauncher.View
             return DataLayout.NextFreeId(SharedStorage.Layout.CharactersDir, TemporaryCharacters?.Select(c => c.Id) ?? []);
         }
 
+        /// <summary>
+        /// Saves the characters at once, then updates them from the Lodestone and saves what changed.
+        /// </summary>
         public async void Save()
         {
             var mainWindow = (LauncherWindow)Application.Current.MainWindow;
-            var overlay = new LoadingOverlay();
-            Panel.SetZIndex(overlay, 9999);
-            mainWindow.OverlayContainer.Children.Add(overlay);
-            overlay.UpdateStatus(LanguageManager.T("Character_View_Status_Characters"));
+            var overlay = mainWindow.BeginWork(LanguageManager.T("Character_View_Status_Characters"));
 
             try
             {
-                if (ConfigManager.Current == null)
-                {
-                    Logger.Error("Cannot save characters: ConfigManager.Current is null.");
-                    mainWindow.OverlayContainer.Children.Remove(overlay);
-                    return;
-                }
-
-                ConfigManager.Current.Characters.Clear();
+                var characters = ConfigManager.Current.Characters;
+                characters.Clear();
                 // Copies: what is edited after this point waits for the next save.
-                ConfigManager.Current.Characters.AddRange(TemporaryCharacters.Select(c => c.Clone()));
+                characters.AddRange(TemporaryCharacters.Select(c => c.Clone()));
+                ConfigManager.Save();
 
-                int total = ConfigManager.Current.Characters.Count;
+                Directory.CreateDirectory(SharedStorage.Layout.CharactersDir);
+
+                int total = characters.Count;
                 int index = 0;
-
                 overlay.Progress.IsIndeterminate = false;
                 overlay.Progress.Maximum = total;
-
-                // ✅ Correction : base sur le dossier racine de l’application
-                string charactersRoot = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Characters");
-                Directory.CreateDirectory(charactersRoot);
-
-                // Four at a time: fast, without flooding the Lodestone.
-                using var gate = new SemaphoreSlim(4);
                 overlay.UpdateStatus(LanguageManager.T("Character_View_Status_Lodestone", 0, total));
 
-                await Task.WhenAll(ConfigManager.Current.Characters.Select(async character =>
+                // Four at a time: fast, without flooding the Lodestone. The window is blocked meanwhile, so not for ever.
+                using var gate = new SemaphoreSlim(4);
+                using var limit = new CancellationTokenSource(LodestoneLimit);
+                await Task.WhenAll(characters.ToList().Select(async character =>
                 {
-                    await gate.WaitAsync();
                     try
                     {
-                        if (await LodestoneFetcher.UpdateCharacterFromLodestoneAsync(character))
-                            Logger.Info($"Lodestone data up to date for '{character.Name}'.");
-                        else
-                            Logger.Warn($"Lodestone data update failed for '{character.Name}'.");
+                        await gate.WaitAsync(limit.Token);
+                        try
+                        {
+                            // A copy: an answer that comes too late must not change the saved character.
+                            var updated = character.Clone();
+                            if (await LodestoneFetcher.UpdateCharacterFromLodestoneAsync(updated).WaitAsync(limit.Token))
+                            {
+                                characters[characters.IndexOf(character)] = updated;
+                                Logger.Info($"Lodestone data up to date for '{updated.Name}'.");
+                            }
+                            else
+                            {
+                                Logger.Warn($"Lodestone data update failed for '{character.Name}'.");
+                            }
+                        }
+                        finally
+                        {
+                            gate.Release();
+                        }
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        Logger.Warn($"The Lodestone did not answer in time for '{character.Name}'.");
                     }
                     catch (Exception ex)
                     {
                         Logger.Error($"Error updating Lodestone for '{character.Name}': {ex.Message}");
                     }
-                    finally
-                    {
-                        gate.Release();
-                        index++;
-                        overlay.UpdateStatus(LanguageManager.T("Character_View_Status_Lodestone", index, total));
-                        overlay.Progress.Value = index;
-                    }
+                    index++;
+                    overlay.UpdateStatus(LanguageManager.T("Character_View_Status_Lodestone", index, total));
+                    overlay.Progress.Value = index;
                 }).ToList());
 
                 overlay.UpdateStatus(LanguageManager.T("Character_View_Status_Config"));
                 ConfigManager.Save();
 
                 // Shows what the Lodestone changed.
-                TemporaryCharacters = ConfigManager.Current.Characters.Select(c => c.Clone()).ToList();
+                TemporaryCharacters = characters.Select(c => c.Clone()).ToList();
                 RefreshCharacterList();
                 overlay.UpdateStatus(LanguageManager.T("Character_View_Status_Done"));
                 await Task.Delay(600);
             }
             finally
             {
-                mainWindow.OverlayContainer.Children.Remove(overlay);
+                mainWindow.EndWork(overlay);
             }
         }
 

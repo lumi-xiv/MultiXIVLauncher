@@ -1,5 +1,7 @@
 ﻿using MultiXIVLauncher.Services;
 using MultiXIVLauncher.View;
+using MultiXIVLauncher.View.Components;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
@@ -144,6 +146,41 @@ namespace MultiXIVLauncher
         public void SetLauncherInteractivity(bool enable)
         {
             this.IsEnabled = enable;
+        }
+
+        /// <summary>
+        /// Shows that something is in progress. Until <see cref="EndWork"/>, nothing else can be clicked and the window stays open.
+        /// </summary>
+        public LoadingOverlay BeginWork(string status)
+        {
+            var overlay = new LoadingOverlay();
+            overlay.UpdateStatus(status);
+            OverlayContainer.Children.Add(overlay);
+            OverlayContainer.Visibility = Visibility.Visible;
+            return overlay;
+        }
+
+        public void EndWork(LoadingOverlay overlay)
+        {
+            OverlayContainer.Children.Remove(overlay);
+            if (OverlayContainer.Children.Count == 0)
+                OverlayContainer.Visibility = Visibility.Collapsed;
+        }
+
+        /// <summary>
+        /// Tab and Enter would still reach the buttons under the overlay.
+        /// </summary>
+        protected override void OnPreviewKeyDown(KeyEventArgs e)
+        {
+            e.Handled = OverlayContainer.Children.Count > 0;
+            base.OnPreviewKeyDown(e);
+        }
+
+        protected override void OnClosing(CancelEventArgs e)
+        {
+            // Closing now would leave files half copied.
+            e.Cancel = OverlayContainer.Children.Count > 0;
+            base.OnClosing(e);
         }
     }
 }

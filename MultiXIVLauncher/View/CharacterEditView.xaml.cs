@@ -138,10 +138,7 @@ namespace MultiXIVLauncher.View
                 return;
 
             var mainWindow = (LauncherWindow)Application.Current.MainWindow;
-            var overlay = new LoadingOverlay();
-            Panel.SetZIndex(overlay, 9999);
-            mainWindow.OverlayContainer.Children.Add(overlay);
-            overlay.UpdateStatus(title);
+            var overlay = mainWindow.BeginWork(title);
 
             string? error = null;
             try
@@ -158,7 +155,7 @@ namespace MultiXIVLauncher.View
             }
             finally
             {
-                mainWindow.OverlayContainer.Children.Remove(overlay);
+                mainWindow.EndWork(overlay);
             }
 
             if (error == null)

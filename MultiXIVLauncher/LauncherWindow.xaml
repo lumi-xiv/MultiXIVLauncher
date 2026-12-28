@@ -109,10 +109,11 @@
                         Style="{StaticResource OutlineButton}"
                         Click="ShowPlugins"/>
             </StackPanel>
+            <!-- Covers everything while something must not be interrupted: see BeginWork. -->
             <Grid x:Name="OverlayContainer"
+                  Grid.RowSpan="3"
                   Background="Transparent"
-                  Visibility="Visible"
-                  IsHitTestVisible="False"/>
+                  Visibility="Collapsed"/>
         </Grid>                              
     </Border>
 </Window>
