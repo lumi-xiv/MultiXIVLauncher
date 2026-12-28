@@ -48,6 +48,9 @@ namespace MultiXIVLauncher.Services
                 return;
             }
 
+            if (!CharacterLauncher.CheckXivLauncherPath(config, owner))
+                return;
+
             Logger.Info($"Command line launch: {request.Kind} '{request.Value}' ({characters.Count} character(s)).");
             foreach (var character in characters)
                 await CharacterLauncher.LaunchCharacterAsync(character, config, owner, TimeSpan.FromSeconds(90), CancellationToken.None);

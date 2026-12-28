@@ -1,4 +1,5 @@
-﻿using MultiXIVLauncher.Models;
+﻿using MultiXIVLauncher.Core.Services;
+using MultiXIVLauncher.Models;
 using MultiXIVLauncher.Services;
 using NetStone;
 using NetStone.Model;
@@ -21,10 +22,7 @@ namespace MultiXIVLauncher.Utils
         private static readonly object ClientLock = new();
         private static Task<LodestoneClient>? _client;
 
-        /// <summary>
-        /// A character updated more recently than this is not downloaded again.
-        /// </summary>
-        public static readonly TimeSpan FreshFor = TimeSpan.FromMinutes(15);
+        private static readonly LodestoneCache Cache = new(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "cache"));
 
         /// <summary>
         /// Returns the client shared by all updates. A client that failed or timed out is forgotten, so the next call tries again.
@@ -47,14 +45,11 @@ namespace MultiXIVLauncher.Utils
         }
 
         /// <summary>
-        /// True when the character was updated in the last minutes. The date of its portrait tells when.
+        /// True when the character was updated in the last minutes, with the same Lodestone ID.
         /// </summary>
         public static bool IsFresh(Character character)
         {
-            string portraitPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "cache", character.Id.ToString(), "portrait.jpg");
-            return !string.IsNullOrEmpty(character.Server)
-                && File.Exists(portraitPath)
-                && DateTime.UtcNow - File.GetLastWriteTimeUtc(portraitPath) < FreshFor;
+            return !string.IsNullOrEmpty(character.Server) && Cache.IsFresh(character.Id, character.LodestoneId);
         }
 
         /// <summary>
@@ -94,11 +89,11 @@ namespace MultiXIVLauncher.Utils
 #pragma warning restore CS8602
                 if (!string.IsNullOrEmpty(portraitUrl))
                 {
-                    string cacheDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "cache", character.Id.ToString());
-                    Directory.CreateDirectory(cacheDir);
-                    string portraitPath = Path.Combine(cacheDir, "portrait.jpg");
-
-                    await File.WriteAllBytesAsync(portraitPath, await Http.GetByteArrayAsync(portraitUrl));
+                    byte[] portrait = await Http.GetByteArrayAsync(portraitUrl);
+                    string portraitPath = Cache.PortraitPath(character.Id);
+                    Directory.CreateDirectory(Path.GetDirectoryName(portraitPath)!);
+                    await File.WriteAllBytesAsync(portraitPath, portrait);
+                    Cache.MarkUpdated(character.Id, character.LodestoneId);
                 }
                 return true;
             }

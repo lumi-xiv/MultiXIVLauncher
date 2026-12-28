@@ -83,6 +83,9 @@ namespace MultiXIVLauncher.View
                 return;
             }
 
+            if (!CharacterLauncher.CheckXivLauncherPath(ConfigManager.Current, Application.Current.MainWindow))
+                return;
+
             _header.BtnLaunchGroup.IsEnabled = false;
 
             try
@@ -385,6 +388,9 @@ namespace MultiXIVLauncher.View
 
         private async void LaunchCharacter(Character character)
         {
+            if (!CharacterLauncher.CheckXivLauncherPath(ConfigManager.Current, Application.Current.MainWindow))
+                return;
+
             await CharacterLauncher.LaunchCharacterAsync(
                 character,
                 ConfigManager.Current,

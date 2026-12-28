@@ -19,6 +19,21 @@ namespace MultiXIVLauncher.Services
         private static readonly string[] GameProcessNames = { "ffxiv_dx11", "ffxiv" };
 
         /// <summary>
+        /// Checks that XIVLauncher is where the settings say, and tells the user when it is not.
+        /// </summary>
+        /// <returns>False when nothing can be launched.</returns>
+        public static bool CheckXivLauncherPath(Config config, Window owner)
+        {
+            if (File.Exists(config.Launcher.Path))
+                return true;
+
+            Logger.Warn($"Nothing launched: XIVLauncher not found at '{config.Launcher.Path}'.");
+            MessageBox.Show(owner, Properties.Resources.XIVLauncherNotFoundException,
+                "MultiXIVLauncher", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
+        }
+
+        /// <summary>
         /// Lance XIVLauncher dans un environnement "profil personnage" et attend l'apparition du process FFXIV.
         /// Option B: la fermeture de la LoadingWindow annule le lancement via CancellationToken.
         /// </summary>
