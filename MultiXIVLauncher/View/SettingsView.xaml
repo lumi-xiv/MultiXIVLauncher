@@ -90,45 +90,35 @@
                     </ComboBox>
                 </StackPanel>
 
-                <StackPanel Orientation="Vertical" Margin="0,0,0,8">
-                    <TextBlock services:LanguageBehavior.Key="Parameter_View_Label_BetaKey"
-                               Style="{StaticResource BodyText}"
-                               Margin="0,0,0,6"/>
-                    <Border CornerRadius="6"
-                            BorderBrush="{StaticResource ClrAccent}"
-                            BorderThickness="1"
-                            Background="#191B2A"
-                            Margin="0,0,0,8">
-                        <TextBox x:Name="DalamudBetaKey"
-                                 Height="32"
-                                 VerticalContentAlignment="Center"
-                                 Padding="6,0"
-                                 Background="Transparent"
-                                 BorderThickness="0"
-                                 Foreground="{StaticResource ClrTextPrimary}"
-                                 IsReadOnly="False"
-                                 Text=""/>
-                    </Border>
-                </StackPanel>
-
                 <StackPanel Orientation="Vertical">
-                    <TextBlock services:LanguageBehavior.Key="Parameter_View_Label_BetaKind"
+                    <TextBlock services:LanguageBehavior.Key="Parameter_View_Label_DalamudBranch"
                                Style="{StaticResource BodyText}"
+                               TextWrapping="Wrap"
                                Margin="0,0,0,6"/>
-                    <Border CornerRadius="6"
-                            BorderBrush="{StaticResource ClrAccent}"
-                            BorderThickness="1"
-                            Background="#191B2A">
-                        <TextBox x:Name="DalamudBetaKind"
-                                 Height="32"
-                                 VerticalContentAlignment="Center"
-                                 Padding="6,0"
-                                 Background="Transparent"
-                                 BorderThickness="0"
-                                 Foreground="{StaticResource ClrTextPrimary}"
-                                 IsReadOnly="False"
-                                 Text=""/>
-                    </Border>
+                    <ComboBox x:Name="DalamudBranchSelect"
+                              Width="200"
+                              Height="32"
+                              HorizontalAlignment="Left"
+                              VerticalAlignment="Center"
+                              DisplayMemberPath="Name"
+                              SelectionChanged="DalamudBranch_SelectionChanged"/>
+                    <!-- Description given by the Dalamud server, in English. -->
+                    <TextBlock Text="{Binding SelectedItem.Description, ElementName=DalamudBranchSelect}"
+                               Style="{StaticResource BodyText}"
+                               Opacity="0.7"
+                               TextWrapping="Wrap"
+                               Margin="0,6,0,0"/>
+                    <TextBlock x:Name="DalamudBranchRetired"
+                               Style="{StaticResource BodyText}"
+                               TextWrapping="Wrap"
+                               Margin="0,6,0,0"
+                               Visibility="Collapsed"/>
+                    <TextBlock x:Name="DalamudBranchOffline"
+                               services:LanguageBehavior.Key="Parameter_View_DalamudBranch_Offline"
+                               Style="{StaticResource BodyText}"
+                               TextWrapping="Wrap"
+                               Margin="0,6,0,0"
+                               Visibility="Collapsed"/>
                 </StackPanel>
 
             </StackPanel>

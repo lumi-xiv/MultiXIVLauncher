@@ -174,9 +174,6 @@
   <data name="Parameter_View_Label_Language" xml:space="preserve">
     <value>Sprache</value>
   </data>
-  <data name="Parameter_View_Label_BetaKind" xml:space="preserve">
-    <value>Dalamud Beta-Typ</value>
-  </data>
   <data name="Character_View_Title" xml:space="preserve">
     <value>Charaktere</value>
   </data>
@@ -347,9 +344,6 @@ Schließen Sie zuerst das Spiel dieses Charakters.</value>
   </data>
   <data name="Warning" xml:space="preserve">
     <value>Warnung</value>
-  </data>
-  <data name="Parameter_View_Label_BetaKey" xml:space="preserve">
-    <value>Dalamud Beta Key</value>
   </data>
   <data name="Group_View_Button_Delete" xml:space="preserve">
     <value>Löschen</value>
@@ -869,5 +863,19 @@ Installieren Sie sie auf der Seite „Plugins“: Sie verwenden diese Einstellun
   </data>
   <data name="Parameter_View_LaunchTimeout_600" xml:space="preserve">
     <value>10 Minuten</value>
+  </data>
+  <data name="Parameter_View_Label_DalamudBranch" xml:space="preserve">
+    <value>Dalamud-Version (für alle Charaktere)</value>
+  </data>
+  <data name="Parameter_View_DalamudBranch_Confirm" xml:space="preserve">
+    <value>„{0}“ ist eine instabile Dalamud-Version. Alle Charaktere werden sie verwenden, und manche Plugins funktionieren möglicherweise nicht.
+
+Trotzdem verwenden?</value>
+  </data>
+  <data name="Parameter_View_DalamudBranch_Retired" xml:space="preserve">
+    <value>Die Version „{0}“ gibt es nicht mehr. Die Charaktere verwenden wieder die stabile Version.</value>
+  </data>
+  <data name="Parameter_View_DalamudBranch_Offline" xml:space="preserve">
+    <value>Die Versionsliste konnte nicht geladen werden.</value>
   </data>
 </root>

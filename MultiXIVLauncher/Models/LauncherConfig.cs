@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using MultiXIVLauncher.Core.Dalamud;
+using Newtonsoft.Json;
 using System;
 
 namespace MultiXIVLauncher.Models
@@ -16,14 +17,20 @@ namespace MultiXIVLauncher.Models
         public string Language { get; set; }
 
         /// <summary>
-        /// Gets or sets the beta access key used to connect to Dalamud’s testing environment.
+        /// Version of Dalamud used by all characters, "release" for the stable one.
+        /// The "DalamudBetaKey" and "DalamudBetaKind" of older files had no effect and are left out on purpose.
         /// </summary>
-        public string DalamudBetaKey { get; set; }
+        public string DalamudBranch { get; set; } = DalamudBranches.Release;
 
         /// <summary>
-        /// Gets or sets the selected Dalamud beta channel or build type (e.g. “stg”, “canary”).
+        /// Last known key of this version. It is public, and changes from time to time.
         /// </summary>
-        public string DalamudBetaKind { get; set; }
+        public string DalamudBranchKey { get; set; } = "";
+
+        /// <summary>
+        /// Version that was withdrawn and replaced by the stable one, until the settings are saved again.
+        /// </summary>
+        public string? RetiredDalamudBranch { get; set; }
 
         /// <summary>
         /// XIVLauncher folders kept once for all characters. "installedPlugins" is always added to them.
@@ -52,8 +59,6 @@ namespace MultiXIVLauncher.Models
         {
             Path = "";
             Language = "en";
-            DalamudBetaKey = "";
-            DalamudBetaKind = "";
         }
     }
 }

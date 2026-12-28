@@ -718,24 +718,6 @@ namespace MultiXIVLauncher.Properties {
         }
         
         /// <summary>
-        ///   Recherche une chaîne localisée semblable à Dalamud Beta Key.
-        /// </summary>
-        internal static string Parameter_View_Label_BetaKey {
-            get {
-                return ResourceManager.GetString("Parameter_View_Label_BetaKey", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Recherche une chaîne localisée semblable à Dalamud Beta Kind.
-        /// </summary>
-        internal static string Parameter_View_Label_BetaKind {
-            get {
-                return ResourceManager.GetString("Parameter_View_Label_BetaKind", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Recherche une chaîne localisée semblable à Language.
         /// </summary>
         internal static string Parameter_View_Label_Language {

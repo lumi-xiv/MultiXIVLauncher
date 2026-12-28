@@ -119,6 +119,10 @@ namespace MultiXIVLauncher.Services
                 loading = new LoadingWindow { Owner = ownerWindow, CancellationSource = cts };
                 loading.Show();
 
+                // Version of Dalamud chosen in the settings.
+                foreach (string option in await DalamudBranchService.LaunchOptionsAsync(config, character.Id, effectiveToken))
+                    psi.ArgumentList.Add(option);
+
                 // Lancement de XIVLauncher
                 var launcher = Process.Start(psi);
                 if (launcher == null)

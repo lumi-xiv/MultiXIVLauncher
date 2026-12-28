@@ -174,9 +174,6 @@
   <data name="Parameter_View_Label_Language" xml:space="preserve">
     <value>Langue</value>
   </data>
-  <data name="Parameter_View_Label_BetaKind" xml:space="preserve">
-    <value>Type de clé bêta Dalamud</value>
-  </data>
   <data name="Character_View_Title" xml:space="preserve">
     <value>Personnages</value>
   </data>
@@ -347,9 +344,6 @@ Fermez d'abord le jeu de ce personnage.</value>
   </data>
   <data name="Warning" xml:space="preserve">
     <value>Attention</value>
-  </data>
-  <data name="Parameter_View_Label_BetaKey" xml:space="preserve">
-    <value>Clé bêta Dalamud</value>
   </data>
   <data name="Group_View_Button_Delete" xml:space="preserve">
     <value>Supprimer</value>
@@ -869,5 +863,19 @@ Installez-les depuis la page Plugins : ils utiliseront ces réglages sur chaque 
   </data>
   <data name="Parameter_View_LaunchTimeout_600" xml:space="preserve">
     <value>10 minutes</value>
+  </data>
+  <data name="Parameter_View_Label_DalamudBranch" xml:space="preserve">
+    <value>Version de Dalamud (pour tous les personnages)</value>
+  </data>
+  <data name="Parameter_View_DalamudBranch_Confirm" xml:space="preserve">
+    <value>« {0} » est une version instable de Dalamud. Tous les personnages l'utiliseront, et certains plugins peuvent ne pas fonctionner.
+
+L'utiliser quand même ?</value>
+  </data>
+  <data name="Parameter_View_DalamudBranch_Retired" xml:space="preserve">
+    <value>La version « {0} » n'existe plus. Les personnages utilisent de nouveau la version stable.</value>
+  </data>
+  <data name="Parameter_View_DalamudBranch_Offline" xml:space="preserve">
+    <value>La liste des versions n'a pas pu être chargée.</value>
   </data>
 </root>
