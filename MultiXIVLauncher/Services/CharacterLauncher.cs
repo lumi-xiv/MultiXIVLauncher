@@ -49,7 +49,9 @@ namespace MultiXIVLauncher.Services
                 return true;
             }
 
-            return await GroupLaunch.RunAsync(toLaunch, (character, left) => LaunchCharacterAsync(character, config, owner, CancellationToken.None, left));
+            // The plugins are updated once, even if the first game does not start.
+            return await GroupLaunch.RunAsync(toLaunch, (character, left) =>
+                LaunchCharacterAsync(character, config, owner, CancellationToken.None, left, updatePlugins: character == toLaunch[0]));
         }
 
         /// <summary>
@@ -57,12 +59,14 @@ namespace MultiXIVLauncher.Services
         /// Closing the waiting window cancels the launch.
         /// </summary>
         /// <param name="left">How many characters are launched after this one. After a failure, the user is asked whether to go on.</param>
+        /// <param name="updatePlugins">False when the plugins were already updated for this launch.</param>
         public static async Task<LaunchOutcome> LaunchCharacterAsync(
             Character character,
             Config config,
             Window ownerWindow,
             CancellationToken cancellationToken = default,
-            int left = 0)
+            int left = 0,
+            bool updatePlugins = true)
         {
             if (ownerWindow == null) throw new ArgumentNullException(nameof(ownerWindow));
             if (character == null) throw new ArgumentNullException(nameof(character));
@@ -78,10 +82,15 @@ namespace MultiXIVLauncher.Services
                     if (config?.Launcher?.Path == null || !File.Exists(config.Launcher.Path))
                         throw new FileNotFoundException(Properties.Resources.XIVLauncherNotFoundException);
 
-                    PrepareFolder(character, config);
-
                     loading = new LoadingWindow { Owner = ownerWindow, CancellationSource = cts };
                     loading.Show();
+
+                    // Before the folder of the character, which receives the ids of the installed plugins.
+                    if (updatePlugins)
+                        await PluginUpdateService.BeforeFirstGameAsync(config, loading.SetStatus, cts.Token);
+
+                    loading.SetStatus(Properties.Resources.LauncherStatus_WaitingForGame);
+                    PrepareFolder(character, config);
 
                     var game = await StartAsync(character, config, loading, cts.Token);
                     CharacterProcessRegistry.Track(character.Id.ToString(), game);
@@ -174,6 +183,7 @@ namespace MultiXIVLauncher.Services
                 psi.ArgumentList.Add(option);
 
             var codeWatch = new CodeWatch(OneTimeCode.IsAwaited());
+            cancellationToken.ThrowIfCancellationRequested();
             if (Process.Start(psi) == null)
                 throw new InvalidOperationException(LanguageManager.T("Launch_Error_Start"));
 

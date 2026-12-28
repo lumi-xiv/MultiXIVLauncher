@@ -22,6 +22,7 @@
                 Padding="20"
                 Effect="{StaticResource GlowEffect}">
 
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel Orientation="Vertical">
                 <StackPanel Orientation="Vertical" Margin="0,0,0,16">
                     <TextBlock services:LanguageBehavior.Key="Parameter_View_Label_XIVLauncherPath"
@@ -121,7 +122,20 @@
                                Visibility="Collapsed"/>
                 </StackPanel>
 
+                <StackPanel Orientation="Vertical" Margin="0,16,0,0">
+                    <CheckBox x:Name="UpdatePluginsCheck"
+                              services:LanguageBehavior.Key="Parameter_View_UpdatePlugins"
+                              Foreground="{StaticResource ClrTextPrimary}"
+                              VerticalContentAlignment="Center"/>
+                    <TextBlock services:LanguageBehavior.Key="Parameter_View_UpdatePlugins_Help"
+                               Style="{StaticResource BodyText}"
+                               Opacity="0.7"
+                               TextWrapping="Wrap"
+                               Margin="0,6,0,0"/>
+                </StackPanel>
+
             </StackPanel>
+            </ScrollViewer>
         </Border>
     </Grid>
 </UserControl>

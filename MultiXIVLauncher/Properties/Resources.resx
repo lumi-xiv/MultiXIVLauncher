@@ -951,4 +951,16 @@ Launch the next characters anyway? Left: {2}</value>
   <data name="Launch_AllInGame" xml:space="preserve">
     <value>Every one of these characters is already in game.</value>
   </data>
+  <data name="LauncherStatus_CheckingPlugins" xml:space="preserve">
+    <value>Looking for plugin updates…</value>
+  </data>
+  <data name="LauncherStatus_UpdatingPlugin" xml:space="preserve">
+    <value>Updating plugins: {0} ({1} of {2})</value>
+  </data>
+  <data name="Parameter_View_UpdatePlugins" xml:space="preserve">
+    <value>Update plugins before launching the first game</value>
+  </data>
+  <data name="Parameter_View_UpdatePlugins_Help" xml:space="preserve">
+    <value>In game, Dalamud then only tells you about updates. Clearing this box does not bring automatic updates back: turn them on again in game, for each character. Games launched together may then crash.</value>
+  </data>
 </root>

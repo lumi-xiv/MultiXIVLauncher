@@ -55,6 +55,11 @@ namespace MultiXIVLauncher.Models
         private Dictionary<string, bool> _testingPlugins = [];
 
         /// <summary>
+        /// Updates the shared plugins before the first game, and keeps Dalamud from doing it while other games start.
+        /// </summary>
+        public bool UpdatePluginsBeforeLaunch { get; set; } = true;
+
+        /// <summary>
         /// Seconds to wait for the game before giving up. On patch days Dalamud downloads its files first.
         /// </summary>
         public int LaunchTimeoutSeconds { get; set; } = DefaultLaunchTimeout;

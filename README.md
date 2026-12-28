@@ -36,7 +36,7 @@ A preset is a set of game, Dalamud and plugin settings that you can reuse. Choos
 
 ### Settings
 
-![The settings: path of XIVLauncher, language, longest wait for the game, version of Dalamud](docs/images/settings.png)
+![The settings: path of XIVLauncher, language, longest wait for the game, version of Dalamud, plugin updates](docs/images/settings.png)
 
 ## Why this launcher
 

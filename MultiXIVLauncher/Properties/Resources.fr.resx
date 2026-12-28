@@ -951,4 +951,16 @@ Lancer quand même les personnages suivants ? Restants : {2}</value>
   <data name="Launch_AllInGame" xml:space="preserve">
     <value>Tous ces personnages sont déjà en jeu.</value>
   </data>
+  <data name="LauncherStatus_CheckingPlugins" xml:space="preserve">
+    <value>Recherche des mises à jour des plugins…</value>
+  </data>
+  <data name="LauncherStatus_UpdatingPlugin" xml:space="preserve">
+    <value>Mise à jour des plugins : {0} ({1} sur {2})</value>
+  </data>
+  <data name="Parameter_View_UpdatePlugins" xml:space="preserve">
+    <value>Mettre à jour les plugins avant de lancer le premier jeu</value>
+  </data>
+  <data name="Parameter_View_UpdatePlugins_Help" xml:space="preserve">
+    <value>En jeu, Dalamud ne fait alors que signaler les mises à jour. Décocher cette case ne rétablit pas les mises à jour automatiques : réactivez-les en jeu, pour chaque personnage. Des jeux lancés ensemble peuvent alors planter.</value>
+  </data>
 </root>

@@ -951,4 +951,16 @@ Die nächsten Charaktere trotzdem starten? Verbleibend: {2}</value>
   <data name="Launch_AllInGame" xml:space="preserve">
     <value>Alle diese Charaktere sind bereits im Spiel.</value>
   </data>
+  <data name="LauncherStatus_CheckingPlugins" xml:space="preserve">
+    <value>Suche nach Plugin-Updates…</value>
+  </data>
+  <data name="LauncherStatus_UpdatingPlugin" xml:space="preserve">
+    <value>Plugins werden aktualisiert: {0} ({1} von {2})</value>
+  </data>
+  <data name="Parameter_View_UpdatePlugins" xml:space="preserve">
+    <value>Plugins vor dem Start des ersten Spiels aktualisieren</value>
+  </data>
+  <data name="Parameter_View_UpdatePlugins_Help" xml:space="preserve">
+    <value>Im Spiel meldet Dalamud Updates dann nur noch. Wird das Häkchen entfernt, kehren die automatischen Updates nicht zurück: Aktivieren Sie sie im Spiel für jeden Charakter wieder. Zusammen gestartete Spiele können dann abstürzen.</value>
+  </data>
 </root>

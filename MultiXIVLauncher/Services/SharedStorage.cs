@@ -141,13 +141,21 @@ namespace MultiXIVLauncher.Services
         }
 
         /// <summary>
+        /// True while an open game may use the shared folders. A game known to use another Dalamud does not count.
+        /// </summary>
+        public static bool IsUsedByAGame()
+        {
+            return CharacterLauncher.RunningGames().Any(modules => modules == null || OldDalamud.MayBeUsedBy(Layout, modules));
+        }
+
+        /// <summary>
         /// Removes the old versions of Dalamud from the shared folders, unless an open game may use them.
         /// </summary>
         public static void RemoveOldDalamud()
         {
             try
             {
-                if (CharacterLauncher.RunningGames().Any(modules => modules == null || OldDalamud.MayBeUsedBy(Layout, modules)))
+                if (IsUsedByAGame())
                     return;
 
                 var cleanup = OldDalamud.Remove(Layout);

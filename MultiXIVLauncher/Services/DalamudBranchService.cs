@@ -51,6 +51,16 @@ namespace MultiXIVLauncher.Services
         }
 
         /// <summary>
+        /// Dalamud that XIVLauncher will use at the next launch, or null when it cannot be told.
+        /// </summary>
+        public static async Task<Version?> UpcomingVersionAsync(Config config, CancellationToken cancellationToken)
+        {
+            var known = await KnownAsync(refresh: false, cancellationToken);
+            var choice = DalamudBranches.Resolve(config.Launcher.DalamudBranch, config.Launcher.DalamudBranchKey, known);
+            return DalamudBranches.Upcoming(choice, known, DalamudApi.Installed(SharedStorage.Layout));
+        }
+
+        /// <summary>
         /// Options that make XIVLauncher use the chosen version. None for the stable one, unless the profile keeps another.
         /// </summary>
         public static async Task<IReadOnlyList<string>> LaunchOptionsAsync(Config config, int characterId, CancellationToken cancellationToken)
