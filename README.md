@@ -88,7 +88,7 @@ To launch a group without typing anything, turn on automatic login in the XIVLau
 ### Coming from version 3.0.2
 
 1. Close every game, XIVLauncher and the launcher.
-2. Make a copy of `config.json` and of the `Characters` and `Presets` folders.
+2. Make a copy of `config.json` and of the `Characters`, `Groups` and `Presets` folders.
 3. Extract the new version over the old one.
 
 Your characters, groups and presets are kept. The [changelog](CHANGELOG.md) says what is different.
@@ -118,6 +118,7 @@ Create a shortcut to `MultiXIVLauncher.exe` and add one of these options after i
 | --- | --- |
 | "The game took too long to start" | Choose a longer wait in **Settings** |
 | "XIVLauncher.exe was not found" | Choose its path again in **Settings** |
+| "The configuration file was damaged" | The launcher put its last backup back. Check your characters and groups. The damaged file is kept next to it |
 | A plugin marked "Incompatible" | Wait for its update, which often takes a few days after a game patch |
 | Settings that come back at every launch | They come from a group: change them there, or tick "Keep its own…" on the page of the character |
 

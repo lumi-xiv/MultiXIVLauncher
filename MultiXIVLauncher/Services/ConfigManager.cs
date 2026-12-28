@@ -1,14 +1,16 @@
-﻿using MultiXIVLauncher.Models;
+﻿using MultiXIVLauncher.Core.Services;
+using MultiXIVLauncher.Models;
 using Newtonsoft.Json;
 using System;
 using System.IO;
-using System.Xml;
+using System.Windows;
 
 namespace MultiXIVLauncher.Services
 {
     public static class ConfigManager
     {
         private static readonly string ConfigPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "config.json");
+        private static readonly ConfigFile<Config> _file = new(ConfigPath, JsonConvert.DeserializeObject<Config>);
         private static readonly object _lock = new();
         private static Config? _config;
 
@@ -17,73 +19,61 @@ namespace MultiXIVLauncher.Services
         public static Config Current => _config ?? throw new InvalidOperationException("Configuration not loaded.");
 
         /// <summary>
-        /// Loads the configuration file from disk and applies upgrades if necessary.
+        /// Loads the configuration file from disk and applies upgrades if necessary. A damaged file is replaced by its backup.
         /// </summary>
-        public static void Load()
+        /// <returns>Where the configuration comes from, to tell the user when it was damaged.</returns>
+        /// <exception cref="IOException">The file cannot be opened. Nothing is loaded, or the next save would erase it.</exception>
+        public static ConfigLoad<Config> Load()
         {
             lock (_lock)
             {
-                try
+                var load = _file.Load();
+                _config = load.Value ?? CreateDefaultConfig();
+                if (load.BrokenCopy != null)
+                    Logger.Error($"The configuration file was damaged: {(load.Value == null ? "no backup, starting empty" : "backup used")}. Kept as '{load.BrokenCopy}'.");
+
+                bool upgraded = UpgradeIfNeeded();
+                if (upgraded || load.Value == null)
                 {
-                    if (!File.Exists(ConfigPath))
-                    {
-                        _config = CreateDefaultConfig();
-                        Save();
-                        Logger.Info("No configuration file found. Default configuration created.");
-                        return;
-                    }
-
-                    string json = File.ReadAllText(ConfigPath);
-                    _config = JsonConvert.DeserializeObject<Config>(json) ?? CreateDefaultConfig();
-
-                    bool upgraded = UpgradeIfNeeded();
-
-                    if (upgraded)
-                    {
-                        Backup();
-                        Save();
-                        Logger.Info("Configuration file upgraded and saved successfully.");
-                    }
-                    else
-                    {
-                        Logger.Info("Configuration loaded successfully, no upgrade required.");
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Logger.Error("Failed to load configuration: " + ex.Message);
-                    _config = CreateDefaultConfig();
                     Save();
+                    Logger.Info(load.Origin == ConfigOrigin.Missing ? "No configuration file found. Default configuration created." : "Configuration file upgraded.");
                 }
+                else
+                {
+                    Logger.Info("Configuration loaded successfully, no upgrade required.");
+                }
+                return load;
             }
         }
 
         /// <summary>
-        /// Saves the current configuration to disk and creates a .bak backup.
+        /// Saves the current configuration to disk; the previous file becomes the .bak backup. The user is told when it fails.
         /// </summary>
         public static void Save()
         {
+            string error;
             lock (_lock)
             {
+                if (_config == null)
+                {
+                    Logger.Warn("No configuration to save (ConfigManager.Current is null).");
+                    return;
+                }
+
                 try
                 {
-                    if (_config == null)
-                    {
-                        Logger.Warn("No configuration to save (ConfigManager.Current is null).");
-                        return;
-                    }
-
-                    Backup();
-
-                    string json = JsonConvert.SerializeObject(_config, Newtonsoft.Json.Formatting.Indented);
-                    File.WriteAllText(ConfigPath, json);
+                    _file.Save(JsonConvert.SerializeObject(_config, Formatting.Indented));
                     Logger.Info("Configuration saved successfully.");
+                    return;
                 }
                 catch (Exception ex)
                 {
                     Logger.Error("Failed to save configuration: " + ex.Message);
+                    error = ex.Message;
                 }
             }
+
+            MessageBox.Show(LanguageManager.T("Config_Save_Failed", error), "MultiXIVLauncher", MessageBoxButton.OK, MessageBoxImage.Error);
         }
 
         /// <summary>
@@ -93,26 +83,6 @@ namespace MultiXIVLauncher.Services
         {
             Logger.Info("Reloading configuration...");
             Load();
-        }
-
-        /// <summary>
-        /// Creates a .bak backup before any write operation.
-        /// </summary>
-        private static void Backup()
-        {
-            try
-            {
-                if (File.Exists(ConfigPath))
-                {
-                    string backupPath = ConfigPath + ".bak";
-                    File.Copy(ConfigPath, backupPath, true);
-                    Logger.Info("Backup created: " + backupPath);
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.Warn("Failed to create configuration backup: " + ex.Message);
-            }
         }
 
         /// <summary>

@@ -29,6 +29,8 @@ First version after 3.0.2. The source of the 3.x versions was never published, s
 
 ### Fixed
 
+- **All characters, groups and presets lost** when `config.json` was damaged, by a power cut for example. The backup is now used, and the damaged file is kept.
+- A configuration that could not be saved without any message
 - Dalamud failing to download its files after the launcher folder was renamed, moved or copied
 - Plugins lost when duplicated folders were merged, or when a preset was renamed
 - Presets of another copy of the launcher changed by mistake

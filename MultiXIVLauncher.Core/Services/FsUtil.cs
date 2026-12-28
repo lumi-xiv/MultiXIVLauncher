@@ -153,6 +153,24 @@ public static class FsUtil
 		}
 	}
 
+	/// <summary>
+	/// Does something with a file that an antivirus or the search index may hold for a moment: tried for about two seconds.
+	/// </summary>
+	public static T Retry<T>(Func<T> action)
+	{
+		for (int tries = 1; ; tries++)
+		{
+			try
+			{
+				return action();
+			}
+			catch (Exception ex) when (tries < 20 && (ex is IOException or UnauthorizedAccessException))
+			{
+				Thread.Sleep(100);
+			}
+		}
+	}
+
 	private static bool IsSameFile(string a, string b)
 	{
 		FileInfo fileInfo = new FileInfo(a);

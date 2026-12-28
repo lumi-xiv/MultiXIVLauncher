@@ -905,4 +905,24 @@ It may not read settings written by the testing version.</value>
     <value>Waiting for the one-time code of {0}…
 Send it from your phone or type it in XIVLauncher.</value>
   </data>
+  <data name="Config_Save_Failed" xml:space="preserve">
+    <value>The configuration could not be saved. Your last changes will be lost when the launcher closes.
+
+{0}</value>
+  </data>
+  <data name="Config_Unreadable" xml:space="preserve">
+    <value>The configuration file cannot be opened. Close the program that uses it, then start the launcher again.
+
+{0}</value>
+  </data>
+  <data name="Config_Restored" xml:space="preserve">
+    <value>The configuration file was damaged. Its backup of {0:g} was put back: check your characters, groups and presets.
+
+The damaged file was kept as {1}.</value>
+  </data>
+  <data name="Config_Lost" xml:space="preserve">
+    <value>The configuration file was damaged and has no usable backup. The launcher starts with an empty list; the folders of your characters are untouched.
+
+The damaged file was kept as {0}.</value>
+  </data>
 </root>

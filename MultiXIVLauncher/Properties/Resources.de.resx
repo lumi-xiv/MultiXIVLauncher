@@ -905,4 +905,24 @@ Sie kann Einstellungen der Testversion möglicherweise nicht lesen.</value>
     <value>Warten auf das Einmalpasswort von {0} …
 Senden Sie es vom Smartphone oder geben Sie es in XIVLauncher ein.</value>
   </data>
+  <data name="Config_Save_Failed" xml:space="preserve">
+    <value>Die Konfiguration konnte nicht gespeichert werden. Ihre letzten Änderungen gehen beim Schließen des Launchers verloren.
+
+{0}</value>
+  </data>
+  <data name="Config_Unreadable" xml:space="preserve">
+    <value>Die Konfigurationsdatei kann nicht geöffnet werden. Schließen Sie das Programm, das sie verwendet, und starten Sie den Launcher erneut.
+
+{0}</value>
+  </data>
+  <data name="Config_Restored" xml:space="preserve">
+    <value>Die Konfigurationsdatei war beschädigt. Ihre Sicherung vom {0:g} wurde wiederhergestellt: Überprüfen Sie Ihre Charaktere, Gruppen und Presets.
+
+Die beschädigte Datei wurde als {1} aufbewahrt.</value>
+  </data>
+  <data name="Config_Lost" xml:space="preserve">
+    <value>Die Konfigurationsdatei war beschädigt und hat keine brauchbare Sicherung. Der Launcher startet mit einer leeren Liste; die Ordner Ihrer Charaktere sind unverändert.
+
+Die beschädigte Datei wurde als {0} aufbewahrt.</value>
+  </data>
 </root>

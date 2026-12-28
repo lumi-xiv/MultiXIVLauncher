@@ -1,7 +1,9 @@
 ﻿using MultiXIVLauncher.Core.Services;
 using MultiXIVLauncher.Core.Update;
+using MultiXIVLauncher.Models;
 using MultiXIVLauncher.Services;
 using System;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
@@ -22,8 +24,11 @@ namespace MultiXIVLauncher
 #endif
 
             ErrorManager.Initialize();
-            ConfigManager.Load();
-            LanguageManager.Initialize(ConfigManager.Current.Launcher.Language);
+            if (!LoadConfig())
+            {
+                Shutdown(1);
+                return;
+            }
 
             // A shortcut that starts a character must not stop on a question.
             LaunchRequest request = CommandLine.Parse(e.Args);
@@ -65,6 +70,32 @@ namespace MultiXIVLauncher
 
             if (launchedFromCommandLine)
                 await CommandLineLauncher.RunAsync(request);
+        }
+
+        /// <summary>
+        /// Loads the configuration and its language, and tells the user when the file was damaged.
+        /// </summary>
+        /// <returns>False when the file cannot be opened: starting without it would erase it at the next save.</returns>
+        private static bool LoadConfig()
+        {
+            ConfigLoad<Config> load;
+            try
+            {
+                load = ConfigManager.Load();
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("The configuration file cannot be opened: " + ex.Message);
+                MessageBox.Show(LanguageManager.T("Config_Unreadable", ex.Message), "MultiXIVLauncher", MessageBoxButton.OK, MessageBoxImage.Error);
+                return false;
+            }
+
+            LanguageManager.Initialize(ConfigManager.Current.Launcher.Language);
+            if (load.Origin == ConfigOrigin.Backup)
+                MessageBox.Show(LanguageManager.T("Config_Restored", load.BackupDate, Path.GetFileName(load.BrokenCopy)), "MultiXIVLauncher", MessageBoxButton.OK, MessageBoxImage.Warning);
+            else if (load.Origin == ConfigOrigin.Lost)
+                MessageBox.Show(LanguageManager.T("Config_Lost", Path.GetFileName(load.BrokenCopy)), "MultiXIVLauncher", MessageBoxButton.OK, MessageBoxImage.Error);
+            return true;
         }
 
         /// <summary>

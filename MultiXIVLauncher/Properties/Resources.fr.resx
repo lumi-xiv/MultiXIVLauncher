@@ -905,4 +905,24 @@ Elle peut ne pas relire des réglages écrits par la version de test.</value>
     <value>En attente du code à usage unique de {0}…
 Envoyez-le depuis votre téléphone ou tapez-le dans XIVLauncher.</value>
   </data>
+  <data name="Config_Save_Failed" xml:space="preserve">
+    <value>La configuration n'a pas pu être enregistrée. Vos dernières modifications seront perdues à la fermeture du lanceur.
+
+{0}</value>
+  </data>
+  <data name="Config_Unreadable" xml:space="preserve">
+    <value>Le fichier de configuration ne peut pas être ouvert. Fermez le programme qui l'utilise, puis relancez le lanceur.
+
+{0}</value>
+  </data>
+  <data name="Config_Restored" xml:space="preserve">
+    <value>Le fichier de configuration était abîmé. Sa sauvegarde du {0:g} a été remise en place : vérifiez vos personnages, groupes et presets.
+
+Le fichier abîmé a été conservé sous le nom {1}.</value>
+  </data>
+  <data name="Config_Lost" xml:space="preserve">
+    <value>Le fichier de configuration était abîmé et n'a pas de sauvegarde utilisable. Le lanceur démarre avec une liste vide ; les dossiers de vos personnages sont intacts.
+
+Le fichier abîmé a été conservé sous le nom {0}.</value>
+  </data>
 </root>
