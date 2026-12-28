@@ -38,6 +38,7 @@ First version after 3.0.2. The source of the 3.x versions was never published, s
 - Clicks going through the "please wait" screen, and characters saved only after the Lodestone had answered
 - The game of another launcher, opened during a launch, taken for the one of the character
 - Dalamud updating another installation when a link to the shared folders could not be repaired; the launch is now refused
+- Game updates downloaded to another installation, after the launcher folder was copied
 - A read-only `FFXIV.cfg` stopping the settings and plugins of a group from being applied
 - No backup of the Dalamud settings of a character before those of its group replaced them
 - The time limit paused for ever when another program used the port of the one-time codes

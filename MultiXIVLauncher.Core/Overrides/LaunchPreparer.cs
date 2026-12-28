@@ -10,7 +10,7 @@ namespace MultiXIVLauncher.Core.Overrides;
 public static class LaunchPreparer
 {
 	/// <summary>
-	/// Applies the settings of the groups and the plugin lists. A step that fails does not stop the next ones.
+	/// Corrects the settings of XIVLauncher, then applies those of the groups and the plugin lists. A step that fails does not stop the next ones.
 	/// </summary>
 	/// <param name="testing">Testing choices of the Plugins page. Written last, so the Dalamud settings of a group do not erase them.</param>
 	/// <param name="onError">Receives the reason of each failure.</param>
@@ -35,6 +35,8 @@ public static class LaunchPreparer
 				onError?.Invoke($"{what}: {ex.Message}");
 			}
 		}
+
+		Step("Folder of the game updates", () => PatchFolder.Repair(layout, c.Id) ? "Folder of the game updates set back to this character." : null);
 
 		Step("Game config of the group", () =>
 		{
