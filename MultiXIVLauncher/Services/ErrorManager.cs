@@ -72,15 +72,15 @@ namespace MultiXIVLauncher.Services
         {
 #if DEBUG
             MessageBox.Show(
-                "An unexpected error has occurred.\n\n" + ex.Message + "\n\n" + ex.StackTrace,
-                "Error",
+                LanguageManager.T("Message_Unexpected", ex.Message + "\n\n" + ex.StackTrace),
+                LanguageManager.T("Message_Title_Error"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Error
             );
 #else
             MessageBox.Show(
-                "An unexpected error has occurred.\n\n" + ex.Message,
-                "Error",
+                LanguageManager.T("Message_Unexpected", ex.Message),
+                LanguageManager.T("Message_Title_Error"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Error
             );

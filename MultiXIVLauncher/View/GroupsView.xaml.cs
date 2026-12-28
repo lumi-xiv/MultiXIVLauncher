@@ -175,7 +175,7 @@ namespace MultiXIVLauncher.View
                 {
                     var group = data.Item1;
                     var textBlock = data.Item2;
-                    textBlock.Text = $"{GetCharacterCount(group.Id)} characters";
+                    textBlock.Text = LanguageManager.T("Group_View_Label_Count", GetCharacterCount(group.Id));
                 }
             }
         }
@@ -226,7 +226,7 @@ namespace MultiXIVLauncher.View
                 Style = (Style)FindResource("BodyText"),
                 Opacity = 0.8,
                 // Update member count text
-                Text = $"{GetCharacterCount(group.Id)} characters"
+                Text = LanguageManager.T("Group_View_Label_Count", GetCharacterCount(group.Id))
             };
 
             // Store a tag for later reference
@@ -245,7 +245,7 @@ namespace MultiXIVLauncher.View
 
             var editButton = new Button
             {
-                Content = "Edit",
+                Content = LanguageManager.T("Group_View_Button_Modify"),
                 Height = 30,
                 Margin = new Thickness(0, 0, 8, 0),
                 Style = (Style)FindResource("OutlineButton")
@@ -261,7 +261,7 @@ namespace MultiXIVLauncher.View
 
             var deleteButton = new Button
             {
-                Content = "Delete",
+                Content = LanguageManager.T("Group_View_Button_Delete"),
                 Height = 30,
                 Style = (Style)FindResource("OutlineButton")
             };

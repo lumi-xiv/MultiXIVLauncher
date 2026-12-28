@@ -1,4 +1,5 @@
-﻿using System;
+﻿using MultiXIVLauncher.Services;
+using System;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows;
@@ -7,7 +8,7 @@ namespace MultiXIVLauncher.View
 {
     public partial class LoadingWindow : Window, INotifyPropertyChanged
     {
-        private string _statusText = "Démarrage du jeu…";
+        private string _statusText = LanguageManager.T("LauncherStatus_WaitingForGame");
 
         public event PropertyChangedEventHandler PropertyChanged;
 

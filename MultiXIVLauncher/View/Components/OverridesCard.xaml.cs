@@ -247,7 +247,7 @@ namespace MultiXIVLauncher.View.Components
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(LanguageManager.T("Folder_Open_Failed", ex.Message), LanguageManager.T("Message_Title_Error"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

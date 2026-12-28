@@ -1,4 +1,5 @@
 ﻿using MultiXIVLauncher.Models;
+using MultiXIVLauncher.Services;
 using NetStone;
 using NetStone.Model;
 using NetStone.Search;
@@ -77,6 +78,7 @@ namespace MultiXIVLauncher.Utils
                 var lodestoneCharacter = await lodestoneClient.GetCharacter(character.LodestoneId.ToString());
                 if (lodestoneCharacter == null)
                 {
+                    Logger.Warn($"Lodestone: no character with the ID {character.LodestoneId} ('{character.Name}').");
                     return false;
                 }
 
@@ -85,7 +87,7 @@ namespace MultiXIVLauncher.Utils
                 character.Server = lodestoneCharacter.Server;
                 character.Level = lodestoneCharacter.ActiveClassJobLevel;
                 string classIcon = lodestoneCharacter.ActiveClassJobIcon;
-                character.Class = JobHelper.GetJobFromIconUrl(classIcon);
+                character.Class = JobHelper.GetJobKey(classIcon);
 
 #pragma warning disable CS8602
                 string portraitUrl = lodestoneCharacter.Avatar.ToString();
@@ -102,7 +104,7 @@ namespace MultiXIVLauncher.Utils
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"[LodestoneFetcher] Error: {ex.Message}");
+                Logger.Error($"Lodestone: could not read '{character.Name}' (ID {character.LodestoneId}): {ex.Message}");
                 return false;
             }
         }

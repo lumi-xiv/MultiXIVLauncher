@@ -33,7 +33,7 @@ namespace MultiXIVLauncher.View
             List<Character> characters = ConfigManager.Current.Characters;
             if (characters == null || characters.Count == 0)
             {
-                CharacterList.Items.Add("No characters available");
+                CharacterList.Items.Add(LanguageManager.T("Window_Preset_CopyChar_None"));
                 CharacterList.IsEnabled = false;
                 return;
             }
@@ -48,7 +48,7 @@ namespace MultiXIVLauncher.View
         {
             if (CharacterList.SelectedItem == null)
             {
-                MessageBox.Show("Please select a character.", "Information", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(LanguageManager.T("Window_Member_Add_MessageBox_SelectChar"), LanguageManager.T("Message_Title_Information"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -57,7 +57,7 @@ namespace MultiXIVLauncher.View
 
             if (SelectedCharacter == null)
             {
-                MessageBox.Show("An error occurred while retrieving the character.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(LanguageManager.T("Window_Preset_CopyChar_NotFound"), LanguageManager.T("Message_Title_Error"), MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
 

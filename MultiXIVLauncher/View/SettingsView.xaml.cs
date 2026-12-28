@@ -44,8 +44,8 @@ namespace MultiXIVLauncher.View
         {
             var dialog = new OpenFileDialog
             {
-                Filter = "XIVLauncher executable|XIVLauncher.exe",
-                Title = "Select your XIVLauncher.exe file"
+                Filter = "XIVLauncher.exe|XIVLauncher.exe",
+                Title = LanguageManager.T("Parameter_View_Browse_Title")
             };
 
             if (dialog.ShowDialog() == true)

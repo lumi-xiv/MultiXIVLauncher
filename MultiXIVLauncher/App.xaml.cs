@@ -75,16 +75,13 @@ namespace MultiXIVLauncher
                     return;
 
                 var answer = MessageBox.Show(
-                    "Des dossiers volumineux (runtime, assets Dalamud, plugins…) sont dupliqués pour chaque personnage.\n\n" +
-                    "Les regrouper en un seul exemplaire partagé pour libérer de l'espace disque ?\n" +
-                    "(Ferme le jeu et XIVLauncher avant de continuer. Les plugins de chaque personnage sont fusionnés dans le stock commun ; " +
-                    "les configurations et l'état activé/désactivé de chacun sont conservés.)",
+                    LanguageManager.T("Shared_Migration_Prompt"),
                     "MultiXIVLauncher", MessageBoxButton.YesNo, MessageBoxImage.Question);
                 if (answer != MessageBoxResult.Yes)
                     return;
 
                 long freed = await Task.Run(() => SharedStorage.MigrateExisting(config));
-                MessageBox.Show("Terminé. Espace libéré : " + SharedStorage.FormatSize(freed) + ".",
+                MessageBox.Show(LanguageManager.T("Shared_Migration_Done", SharedStorage.FormatSize(freed)),
                     "MultiXIVLauncher", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)

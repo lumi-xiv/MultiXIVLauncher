@@ -24,6 +24,8 @@
   </ItemGroup>
   <ItemGroup Condition="'$(OriginalCore)' != ''">
     <Reference Include="MultiXIVLauncher.Core" HintPath="$(OriginalCore)" />
+    <!-- Added after 3.0.2. -->
+    <Compile Remove="JobNamesTests.cs;PresetFolderNameTests.cs" />
   </ItemGroup>
 
   <ItemGroup>

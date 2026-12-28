@@ -50,7 +50,7 @@ namespace MultiXIVLauncher.View
 
                 if (presets == null || presets.Count == 0)
                 {
-                    MessageBox.Show("No downloadable presets found.", "Information",
+                    MessageBox.Show(LanguageManager.T("Preset_Download_None"), LanguageManager.T("Message_Title_Information"),
                         MessageBoxButton.OK, MessageBoxImage.Information);
                     return;
                 }
@@ -60,8 +60,8 @@ namespace MultiXIVLauncher.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Failed to load presets list:\n{ex.Message}",
-                    "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(LanguageManager.T("Preset_Download_ListFailed", ex.Message),
+                    LanguageManager.T("Message_Title_Error"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -93,7 +93,7 @@ namespace MultiXIVLauncher.View
 
             panel.Children.Add(new TextBlock
             {
-                Text = $"By {preset.Author}",
+                Text = LanguageManager.T("Preset_Download_Author", preset.Author),
                 Foreground = Brushes.Gray,
                 Margin = new Thickness(0, 2, 0, 4)
             });
@@ -110,7 +110,7 @@ namespace MultiXIVLauncher.View
             {
                 panel.Children.Add(new TextBlock
                 {
-                    Text = $"Plugins: {string.Join(", ", preset.Plugins)}",
+                    Text = LanguageManager.T("Preset_Download_Plugins", string.Join(", ", preset.Plugins)),
                     Foreground = (Brush)FindResource("ClrTextSecondary"),
                     FontStyle = FontStyles.Italic,
                     Margin = new Thickness(0, 0, 0, 8)
@@ -129,7 +129,7 @@ namespace MultiXIVLauncher.View
 
             Button downloadButton = new()
             {
-                Content = "Download",
+                Content = LanguageManager.T("Preset_Download_Button"),
                 Height = 30,
                 Width = 120,
                 Style = (Style)FindResource("RoundedButton"),
@@ -143,7 +143,7 @@ namespace MultiXIVLauncher.View
 
                 await DownloadPresetAsync(preset, progressBar);
 
-                downloadButton.Content = "Installed";
+                downloadButton.Content = LanguageManager.T("Preset_Download_Button_Installed");
                 await Task.Delay(700);
 
                 // Sécurisé : pas d'exception si la fenêtre n'est pas en modal
@@ -198,8 +198,8 @@ namespace MultiXIVLauncher.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error while downloading or installing preset:\n{ex.Message}",
-                    "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(LanguageManager.T("Preset_Download_Failed", ex.Message),
+                    LanguageManager.T("Message_Title_Error"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

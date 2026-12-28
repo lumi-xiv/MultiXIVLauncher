@@ -132,7 +132,7 @@ namespace MultiXIVLauncher.View
             });
             info.Children.Add(new TextBlock
             {
-                Text = $"{(string.IsNullOrWhiteSpace(character.Server) ? "Unknown server" : character.Server)} — {(string.IsNullOrWhiteSpace(character.Class) ? "Unknown class" : character.Class)}",
+                Text = $"{(string.IsNullOrWhiteSpace(character.Server) ? LanguageManager.T("Character_UnknownServer") : character.Server)} — {JobHelper.GetDisplayName(character.Class)}",
                 Style = (Style)FindResource("BodyText"),
                 Opacity = 0.8
             });
@@ -146,7 +146,7 @@ namespace MultiXIVLauncher.View
 
             var editButton = new Button
             {
-                Content = "Edit",
+                Content = LanguageManager.T("Character_View_Button_Modify"),
                 Height = 30,
                 Margin = new Thickness(0, 0, 8, 0),
                 Style = (Style)FindResource("OutlineButton")
@@ -162,7 +162,7 @@ namespace MultiXIVLauncher.View
 
             var deleteButton = new Button
             {
-                Content = "Delete",
+                Content = LanguageManager.T("Character_View_Button_Delete"),
                 Height = 30,
                 Style = (Style)FindResource("OutlineButton")
             };
@@ -245,7 +245,7 @@ namespace MultiXIVLauncher.View
             var overlay = new LoadingOverlay();
             Panel.SetZIndex(overlay, 9999);
             mainWindow.OverlayContainer.Children.Add(overlay);
-            overlay.UpdateStatus("Saving characters...");
+            overlay.UpdateStatus(LanguageManager.T("Character_View_Status_Characters"));
 
             try
             {
@@ -271,7 +271,7 @@ namespace MultiXIVLauncher.View
 
                 // Four at a time: fast, without flooding the Lodestone.
                 using var gate = new SemaphoreSlim(4);
-                overlay.UpdateStatus($"Updating Lodestone (0/{total})...");
+                overlay.UpdateStatus(LanguageManager.T("Character_View_Status_Lodestone", 0, total));
 
                 await Task.WhenAll(ConfigManager.Current.Characters.Select(async character =>
                 {
@@ -291,14 +291,14 @@ namespace MultiXIVLauncher.View
                     {
                         gate.Release();
                         index++;
-                        overlay.UpdateStatus($"Updating Lodestone ({index}/{total})...");
+                        overlay.UpdateStatus(LanguageManager.T("Character_View_Status_Lodestone", index, total));
                         overlay.Progress.Value = index;
                     }
                 }).ToList());
 
-                overlay.UpdateStatus("Saving configuration...");
+                overlay.UpdateStatus(LanguageManager.T("Character_View_Status_Config"));
                 ConfigManager.Save();
-                overlay.UpdateStatus("Done!");
+                overlay.UpdateStatus(LanguageManager.T("Character_View_Status_Done"));
                 await Task.Delay(600);
             }
             finally

@@ -6,6 +6,9 @@ namespace MultiXIVLauncher.Core.Services;
 
 public static class CommandLine
 {
+	/// <summary>
+	/// Reads what to launch. An error is given as the key of its text, translated by the launcher.
+	/// </summary>
 	public static LaunchRequest Parse(IReadOnlyList<string> args)
 	{
 		LaunchKind launchKind = LaunchKind.None;
@@ -36,12 +39,12 @@ public static class CommandLine
 				string text4 = text3 ?? ((i + 1 < args.Count && !IsFlag(args[i + 1])) ? args[++i] : null);
 				if (string.IsNullOrWhiteSpace(text4))
 				{
-					error = "Valeur manquante après -" + text2 + ".";
+					error = "CommandLine_Error_MissingValue";
 					break;
 				}
 				if (launchKind != LaunchKind.None)
 				{
-					error = "Un seul de -launchcharacter / -launchgroup est accepté.";
+					error = "CommandLine_Error_TwoTargets";
 					break;
 				}
 				launchKind = launchKind2;

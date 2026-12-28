@@ -53,7 +53,7 @@
                                 Width="36"
                                 Height="32"
                                 Style="{StaticResource RoundedButton}"
-                                ToolTip="Parcourir"
+                                services:LanguageBehavior.ToolTipKey="Parameter_View_Tooltip_Browse"
                                 Click="BrowseXIVLauncher"/>
                     </Grid>
                 </StackPanel>
@@ -67,7 +67,7 @@
                               Height="32"
                               HorizontalAlignment="Left"
                               VerticalAlignment="Center">
-                        <ComboBoxItem Content="Francais" Tag="fr"/>
+                        <ComboBoxItem Content="Français" Tag="fr"/>
                         <ComboBoxItem Content="English" Tag="en"/>
                         <ComboBoxItem Content="Deutsch" Tag="de"/>
                     </ComboBox>

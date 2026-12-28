@@ -50,7 +50,7 @@ namespace MultiXIVLauncher.View
         private void PopulatePresets()
         {
             CmbPreset.Items.Clear();
-            CmbPreset.Items.Add(new ComboBoxItem { Content = "Aucun", Tag = 0 });
+            CmbPreset.Items.Add(new ComboBoxItem { Content = LanguageManager.T("Character_Edit_Preset_None"), Tag = 0 });
 
             if (ConfigManager.Current?.Presets != null)
             {
@@ -216,8 +216,8 @@ namespace MultiXIVLauncher.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Unable to open the character directory.\n\n{ex.Message}",
-                                "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(LanguageManager.T("Folder_Open_Failed", ex.Message),
+                                LanguageManager.T("Message_Title_Error"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

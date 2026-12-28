@@ -1,5 +1,6 @@
 ﻿using MultiXIVLauncher.Models;
 using MultiXIVLauncher.Services;
+using MultiXIVLauncher.Utils;
 using MultiXIVLauncher.View.Headers;
 using System;
 using System.IO;
@@ -78,7 +79,7 @@ namespace MultiXIVLauncher.View
             var allChars = ConfigManager.Current?.Characters;
             if (allChars == null || allChars.Count == 0)
             {
-                MessageBox.Show("Aucun personnage configuré.", "Info", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(LanguageManager.T("Main_View_NoCharacter"), LanguageManager.T("Message_Title_Information"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -105,7 +106,7 @@ namespace MultiXIVLauncher.View
                 var group = FindGroupByName(selectedName);
                 if (group == null)
                 {
-                    MessageBox.Show($"Groupe introuvable : {selectedName}", "Info", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show(LanguageManager.T("Main_View_GroupNotFound", selectedName), LanguageManager.T("Message_Title_Information"), MessageBoxButton.OK, MessageBoxImage.Information);
                     return;
                 }
 
@@ -113,7 +114,7 @@ namespace MultiXIVLauncher.View
                 var targetChars = GetCharactersByGroupId(group.Id, allChars);
                 if (targetChars.Count == 0)
                 {
-                    MessageBox.Show($"Le groupe \"{selectedName}\" ne contient aucun personnage.", "Info",
+                    MessageBox.Show(LanguageManager.T("Main_View_GroupEmpty", selectedName), LanguageManager.T("Message_Title_Information"),
                         MessageBoxButton.OK, MessageBoxImage.Information);
                     return;
                 }
@@ -259,8 +260,8 @@ namespace MultiXIVLauncher.View
                 Foreground = (Brush)FindResource("ClrTextPrimary")
             });
 
-            string server = string.IsNullOrWhiteSpace(character.Server) ? "Unknown server" : character.Server;
-            string job = string.IsNullOrWhiteSpace(character.Class) ? "Unknown class" : character.Class;
+            string server = string.IsNullOrWhiteSpace(character.Server) ? LanguageManager.T("Character_UnknownServer") : character.Server;
+            string job = JobHelper.GetDisplayName(character.Class);
             string level = character.Level > 0 ? character.Level.ToString() : "?";
 
             info.Children.Add(new TextBlock

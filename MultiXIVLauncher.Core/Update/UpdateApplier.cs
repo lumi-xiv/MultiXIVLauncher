@@ -93,7 +93,7 @@ public static class UpdateApplier
 		}
 		catch
 		{
-			log?.Invoke("Échec : retour à la version précédente…");
+			log?.Invoke("Failed: going back to the previous version…");
 			foreach (var (text4, text5) in Enumerable.Reverse(list))
 			{
 				try
@@ -109,7 +109,7 @@ public static class UpdateApplier
 				}
 				catch (Exception ex)
 				{
-					log?.Invoke("Restauration impossible pour " + text4 + " : " + ex.Message);
+					log?.Invoke("Could not restore " + text4 + ": " + ex.Message);
 				}
 			}
 			TryDelete(text2);
@@ -140,11 +140,11 @@ public static class UpdateApplier
 			string fullPath = Path.GetFullPath(Path.Combine(staging, text));
 			if (!fullPath.StartsWith(value, StringComparison.OrdinalIgnoreCase))
 			{
-				throw new InvalidDataException("Archive invalide : chemin hors du dossier de destination (" + entry.FullName + ").");
+				throw new InvalidDataException("Invalid archive: path outside the destination folder (" + entry.FullName + ").");
 			}
 			if (IsProtected(text))
 			{
-				log?.Invoke("↷ ignoré (données utilisateur) : " + text);
+				log?.Invoke("↷ skipped (user data): " + text);
 				num2 += entry.Length;
 				continue;
 			}

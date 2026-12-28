@@ -47,7 +47,7 @@
                                          Padding="6,2"
                                          LostFocus="TxtLodestoneId_LostFocus"/>
 
-                                <TextBlock Text="Entrez l'ID Lodestone..."
+                                <TextBlock services:LanguageBehavior.Key="Character_Edit_Hint_LodestoneID"
                                            Margin="10,0,0,0"
                                            VerticalAlignment="Center"
                                            Foreground="{StaticResource ClrTextPrimary}"
@@ -86,13 +86,7 @@
                                       Width="220" Height="30"
                                       Background="#1E1E2A"
                                       Foreground="{StaticResource ClrTextPrimary}"
-                                      BorderBrush="{StaticResource ClrAccent}">
-
-                                <ComboBoxItem Content="Aucun" IsSelected="True"/>
-                                <ComboBoxItem Content="Preset 1"/>
-                                <ComboBoxItem Content="Preset 2"/>
-                                <ComboBoxItem Content="Preset 3"/>
-                            </ComboBox>
+                                      BorderBrush="{StaticResource ClrAccent}"/>
 
                             <Button x:Name="BtnApplyPreset"
                                     services:LanguageBehavior.Key="Character_Edit_Button_ApplyPreset"

@@ -52,8 +52,8 @@ namespace MultiXIVLauncher.View
 
                     if (!Directory.Exists(sourceDir))
                     {
-                        MessageBox.Show($"The directory for character \"{selectWindow.SelectedCharacter.Name}\" was not found.",
-                            "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                        MessageBox.Show(LanguageManager.T("Preset_Copy_NoFolder", selectWindow.SelectedCharacter.Name),
+                            LanguageManager.T("Message_Title_Error"), MessageBoxButton.OK, MessageBoxImage.Error);
                         return;
                     }
 
@@ -62,13 +62,13 @@ namespace MultiXIVLauncher.View
 
                     CopyDirectory(sourceDir, targetDir, overwrite: true);
 
-                    MessageBox.Show($"Configuration copied successfully from \"{selectWindow.SelectedCharacter.Name}\" to preset \"{currentPreset.Name}\".",
-                        "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show(LanguageManager.T("Preset_Copy_Done", selectWindow.SelectedCharacter.Name, currentPreset.Name),
+                        LanguageManager.T("Message_Title_Information"), MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"An error occurred while copying files:\n{ex.Message}",
-                        "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(LanguageManager.T("Preset_Copy_Failed", ex.Message),
+                        LanguageManager.T("Message_Title_Error"), MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
         }
@@ -86,8 +86,8 @@ namespace MultiXIVLauncher.View
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    "Failed to open preset folder: " + ex.Message,
-                    "Error",
+                    LanguageManager.T("Folder_Open_Failed", ex.Message),
+                    LanguageManager.T("Message_Title_Error"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Error
                 );
@@ -143,7 +143,7 @@ namespace MultiXIVLauncher.View
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Failed to rename preset folder:\n{ex.Message}", "Error",
+                    MessageBox.Show(LanguageManager.T("Preset_Rename_Failed", ex.Message), LanguageManager.T("Message_Title_Error"),
                         MessageBoxButton.OK, MessageBoxImage.Error);
                     // If rename failed, at least ensure newPath exists and continue
                     if (!Directory.Exists(newPath))

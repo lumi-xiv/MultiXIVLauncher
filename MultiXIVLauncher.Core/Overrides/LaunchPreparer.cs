@@ -16,18 +16,18 @@ public static class LaunchPreparer
 		if ((object)groupSettings != null && Directory.Exists(layout.GroupGameConfigDir(groupSettings.Id)))
 		{
 			FsUtil.CopyDirectory(layout.GroupGameConfigDir(groupSettings.Id), layout.CharacterGameConfigDir(c.Id), overwrite: true, (IReadOnlyCollection<string>)(object)Array.Empty<string>());
-			list.Add($"Config jeu du groupe {groupSettings.Id} appliquée.");
+			list.Add($"Game config of group {groupSettings.Id} applied.");
 		}
 		string configPath = layout.CharacterDalamudConfigPath(c.Id);
 		GroupSettings groupSettings2 = OverrideResolver.DalamudConfigSource(c);
 		if ((object)groupSettings2 != null && DalamudConfigEditor.ApplyTemplate(layout.GroupDalamudConfigPath(groupSettings2.Id), configPath))
 		{
-			list.Add($"Config Dalamud du groupe {groupSettings2.Id} appliquée.");
+			list.Add($"Dalamud config of group {groupSettings2.Id} applied.");
 		}
 		ISet<string> set = OverrideResolver.ResolvePlugins(c);
 		if (DalamudConfigEditor.SyncPlugins(configPath, plugins.ListInstalled(), set))
 		{
-			list.Add((set == null) ? "Plugins synchronisés (liste non gérée)." : $"Liste de plugins appliquée ({set.Count}).");
+			list.Add((set == null) ? "Plugins synchronized (no list set)." : $"Plugin list applied ({set.Count}).");
 		}
 		return list;
 	}

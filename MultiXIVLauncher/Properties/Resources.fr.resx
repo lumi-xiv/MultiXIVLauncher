@@ -175,7 +175,7 @@
     <value>Langue</value>
   </data>
   <data name="Parameter_View_Label_BetaKind" xml:space="preserve">
-    <value>Type clef bêta Dalamud</value>
+    <value>Type de clé bêta Dalamud</value>
   </data>
   <data name="Character_View_Title" xml:space="preserve">
     <value>Personnages</value>
@@ -631,5 +631,200 @@ L'installer maintenant ?</value>
   </data>
   <data name="Update_Error_NoUpdater" xml:space="preserve">
     <value>MultiXIVUpdater.exe est introuvable à côté du launcher. Réinstallez depuis la dernière version publiée.</value>
+  </data>
+  <data name="Message_Title_Error" xml:space="preserve">
+    <value>Erreur</value>
+  </data>
+  <data name="Message_Title_Information" xml:space="preserve">
+    <value>Information</value>
+  </data>
+  <data name="Message_Unexpected" xml:space="preserve">
+    <value>Une erreur inattendue est survenue.
+
+{0}</value>
+  </data>
+  <data name="Button_Cancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="Button_Close" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="Size_Gigabytes" xml:space="preserve">
+    <value>{0:F2} Go</value>
+  </data>
+  <data name="Size_Megabytes" xml:space="preserve">
+    <value>{0:F1} Mo</value>
+  </data>
+  <data name="Size_Kilobytes" xml:space="preserve">
+    <value>{0:F0} Ko</value>
+  </data>
+  <data name="Browser_Open_Title" xml:space="preserve">
+    <value>Ouverture du lien</value>
+  </data>
+  <data name="Browser_Open_Failed" xml:space="preserve">
+    <value>Impossible d'ouvrir le navigateur.
+{0}</value>
+  </data>
+  <data name="Folder_Open_Failed" xml:space="preserve">
+    <value>Impossible d'ouvrir le dossier.
+
+{0}</value>
+  </data>
+  <data name="Loading_Title" xml:space="preserve">
+    <value>Chargement</value>
+  </data>
+  <data name="Loading_Wait" xml:space="preserve">
+    <value>Veuillez patienter…</value>
+  </data>
+  <data name="Launch_Error_Start" xml:space="preserve">
+    <value>Impossible de démarrer XIVLauncher.</value>
+  </data>
+  <data name="Launch_Error_Timeout" xml:space="preserve">
+    <value>Le jeu a mis trop de temps à démarrer.</value>
+  </data>
+  <data name="CommandLine_Error_MissingValue" xml:space="preserve">
+    <value>Il manque un personnage ou un groupe après -launchcharacter ou -launchgroup.</value>
+  </data>
+  <data name="CommandLine_Error_TwoTargets" xml:space="preserve">
+    <value>Utilisez un seul -launchcharacter ou -launchgroup.</value>
+  </data>
+  <data name="CommandLine_Examples" xml:space="preserve">
+    <value>{0}
+
+Exemples :
+  -launchcharacter 45
+  -launchgroup "Bard"</value>
+  </data>
+  <data name="CommandLine_CharacterNotFound" xml:space="preserve">
+    <value>Personnage introuvable : {0}</value>
+  </data>
+  <data name="CommandLine_GroupNotFound" xml:space="preserve">
+    <value>Groupe introuvable ou vide : {0}</value>
+  </data>
+  <data name="Shared_Migration_Prompt" xml:space="preserve">
+    <value>Des dossiers volumineux (runtime, assets Dalamud, plugins…) sont dupliqués pour chaque personnage.
+
+Les regrouper en un seul exemplaire partagé pour libérer de l'espace disque ?
+
+Fermez le jeu et XIVLauncher avant de continuer. Les plugins de tous les personnages sont fusionnés dans l'exemplaire partagé. Chaque personnage garde ses réglages et son choix de plugins activés.</value>
+  </data>
+  <data name="Shared_Migration_Done" xml:space="preserve">
+    <value>Terminé. Espace libéré : {0}.</value>
+  </data>
+  <data name="Main_View_NoCharacter" xml:space="preserve">
+    <value>Aucun personnage configuré.</value>
+  </data>
+  <data name="Main_View_GroupNotFound" xml:space="preserve">
+    <value>Groupe introuvable : {0}</value>
+  </data>
+  <data name="Main_View_GroupEmpty" xml:space="preserve">
+    <value>Le groupe « {0} » ne contient aucun personnage.</value>
+  </data>
+  <data name="Character_UnknownServer" xml:space="preserve">
+    <value>Serveur inconnu</value>
+  </data>
+  <data name="Character_UnknownJob" xml:space="preserve">
+    <value>Métier inconnu</value>
+  </data>
+  <data name="Character_Edit_Preset_None" xml:space="preserve">
+    <value>Aucun</value>
+  </data>
+  <data name="Character_Edit_Hint_LodestoneID" xml:space="preserve">
+    <value>Entrez l'ID Lodestone…</value>
+  </data>
+  <data name="Character_View_Status_Characters" xml:space="preserve">
+    <value>Enregistrement des personnages…</value>
+  </data>
+  <data name="Character_View_Status_Lodestone" xml:space="preserve">
+    <value>Mise à jour depuis le Lodestone ({0}/{1})…</value>
+  </data>
+  <data name="Character_View_Status_Config" xml:space="preserve">
+    <value>Enregistrement de la configuration…</value>
+  </data>
+  <data name="Character_View_Status_Done" xml:space="preserve">
+    <value>Terminé !</value>
+  </data>
+  <data name="Group_View_Label_Count" xml:space="preserve">
+    <value>Personnages : {0}</value>
+  </data>
+  <data name="Group_View_Edit_AllMembers" xml:space="preserve">
+    <value>Tous les personnages sont déjà dans ce groupe.</value>
+  </data>
+  <data name="Parameter_View_Tooltip_Browse" xml:space="preserve">
+    <value>Parcourir</value>
+  </data>
+  <data name="Parameter_View_Browse_Title" xml:space="preserve">
+    <value>Sélectionnez XIVLauncher.exe</value>
+  </data>
+  <data name="Preset_Delete_Title" xml:space="preserve">
+    <value>Supprimer le preset</value>
+  </data>
+  <data name="Preset_Delete_Confirm" xml:space="preserve">
+    <value>Supprimer le preset « {0} » et son dossier ?</value>
+  </data>
+  <data name="Preset_Delete_Failed" xml:space="preserve">
+    <value>Le dossier du preset n'a pas pu être supprimé :
+{0}</value>
+  </data>
+  <data name="Preset_Save_Failed" xml:space="preserve">
+    <value>Les dossiers des presets n'ont pas pu être enregistrés.
+
+{0}</value>
+  </data>
+  <data name="Preset_Rename_Failed" xml:space="preserve">
+    <value>Le dossier du preset n'a pas pu être renommé :
+{0}</value>
+  </data>
+  <data name="Preset_Copy_NoFolder" xml:space="preserve">
+    <value>Le dossier du personnage {0} est introuvable.</value>
+  </data>
+  <data name="Preset_Copy_Done" xml:space="preserve">
+    <value>Configuration de {0} copiée dans le preset « {1} ».</value>
+  </data>
+  <data name="Preset_Copy_Failed" xml:space="preserve">
+    <value>Les fichiers n'ont pas pu être copiés :
+{0}</value>
+  </data>
+  <data name="Preset_Download_OpenFailed" xml:space="preserve">
+    <value>La fenêtre de téléchargement des presets n'a pas pu s'ouvrir :
+{0}</value>
+  </data>
+  <data name="Preset_Download_None" xml:space="preserve">
+    <value>Il n'y a aucun preset à télécharger.</value>
+  </data>
+  <data name="Preset_Download_ListFailed" xml:space="preserve">
+    <value>La liste des presets n'a pas pu être chargée :
+{0}</value>
+  </data>
+  <data name="Preset_Download_Failed" xml:space="preserve">
+    <value>Le preset n'a pas pu être téléchargé ou installé :
+{0}</value>
+  </data>
+  <data name="Preset_Download_Author" xml:space="preserve">
+    <value>Par {0}</value>
+  </data>
+  <data name="Preset_Download_Plugins" xml:space="preserve">
+    <value>Plugins : {0}</value>
+  </data>
+  <data name="Preset_Download_Button" xml:space="preserve">
+    <value>Télécharger</value>
+  </data>
+  <data name="Preset_Download_Button_Installed" xml:space="preserve">
+    <value>Installé</value>
+  </data>
+  <data name="Window_Preset_CopyChar_Title" xml:space="preserve">
+    <value>Copier depuis un personnage</value>
+  </data>
+  <data name="Window_Preset_CopyChar_Text" xml:space="preserve">
+    <value>Sélectionnez le personnage à copier :</value>
+  </data>
+  <data name="Window_Preset_CopyChar_Button_Validate" xml:space="preserve">
+    <value>Copier</value>
+  </data>
+  <data name="Window_Preset_CopyChar_None" xml:space="preserve">
+    <value>Aucun personnage disponible</value>
+  </data>
+  <data name="Window_Preset_CopyChar_NotFound" xml:space="preserve">
+    <value>Ce personnage est introuvable.</value>
   </data>
 </root>

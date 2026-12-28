@@ -14,12 +14,12 @@ public sealed class JunctionLinker : IDirectoryLinker
 			RedirectStandardOutput = true,
 			RedirectStandardError = true,
 			ArgumentList = { "/c", "mklink", "/J", linkPath, targetPath }
-		}) ?? throw new IOException("Impossible de lancer cmd.exe");
+		}) ?? throw new IOException("cmd.exe could not be started");
 		string text = process.StandardError.ReadToEnd() + process.StandardOutput.ReadToEnd();
 		process.WaitForExit();
 		if (process.ExitCode != 0)
 		{
-			throw new IOException("mklink /J a échoué pour '" + linkPath + "': " + text.Trim());
+			throw new IOException("mklink /J failed for '" + linkPath + "': " + text.Trim());
 		}
 	}
 }

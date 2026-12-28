@@ -72,7 +72,7 @@ namespace MultiXIVLauncher.Services
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error($"Migration du personnage {character.Id} impossible (jeu en cours ?) : {ex.Message}");
+                    Logger.Error($"Shared folder migration of character {character.Id} failed (game running?): {ex.Message}");
                 }
             }
 
@@ -88,7 +88,7 @@ namespace MultiXIVLauncher.Services
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error($"Nettoyage du preset {preset.Id} impossible : {ex.Message}");
+                    Logger.Error($"Shared folder cleanup of preset {preset.Id} failed: {ex.Message}");
                 }
             }
 
@@ -111,10 +111,10 @@ namespace MultiXIVLauncher.Services
             const double Kilo = 1024, Mega = Kilo * 1024, Giga = Mega * 1024;
 
             if (bytes >= Giga)
-                return $"{bytes / Giga:F2} Go";
+                return LanguageManager.T("Size_Gigabytes", bytes / Giga);
             if (bytes >= Mega)
-                return $"{bytes / Mega:F1} Mo";
-            return $"{bytes / Kilo:F0} Ko";
+                return LanguageManager.T("Size_Megabytes", bytes / Mega);
+            return LanguageManager.T("Size_Kilobytes", bytes / Kilo);
         }
     }
 }

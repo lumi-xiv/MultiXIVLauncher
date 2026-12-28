@@ -76,7 +76,7 @@ public sealed class PluginStore
 					string fullPath = Path.GetFullPath(Path.Combine(text, entry.FullName));
 					if (!fullPath.StartsWith(value, StringComparison.OrdinalIgnoreCase))
 					{
-						throw new IOException("Archive invalide (chemin hors du dossier de destination).");
+						throw new IOException("Invalid archive (path outside the destination folder).");
 					}
 					if (string.IsNullOrEmpty(entry.Name))
 					{
@@ -90,12 +90,12 @@ public sealed class PluginStore
 			string path = Path.Combine(text, meta.InternalName + ".json");
 			if (!File.Exists(path))
 			{
-				throw new IOException("Manifeste " + meta.InternalName + ".json absent de l'archive.");
+				throw new IOException("Manifest " + meta.InternalName + ".json is missing from the archive.");
 			}
 			JsonObject jsonObject = JsonNode.Parse(File.ReadAllText(path)).AsObject();
 			if ((string?)jsonObject["InternalName"] != meta.InternalName)
 			{
-				throw new IOException("Le nom interne du plugin ne correspond pas au dépôt.");
+				throw new IOException("The internal name of the plugin does not match the repository.");
 			}
 			string text2 = ((string?)jsonObject["AssemblyVersion"]) ?? meta.Version;
 			InstalledPlugin installedPlugin = ListInstalled().FirstOrDefault((InstalledPlugin p) => p.InternalName == meta.InternalName);

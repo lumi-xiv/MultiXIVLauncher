@@ -78,8 +78,8 @@ namespace MultiXIVLauncher.View
             if (availableCharacters.Count == 0)
             {
                 MessageBox.Show(
-                    "All available characters are already part of this group.",
-                    "Information",
+                    LanguageManager.T("Group_View_Edit_AllMembers"),
+                    LanguageManager.T("Message_Title_Information"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
                 return;

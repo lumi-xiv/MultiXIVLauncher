@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
 using System.Resources;
@@ -13,6 +14,8 @@ namespace MultiXIVLauncher.Services
     /// </summary>
     public static class LanguageManager
     {
+        private static readonly string[] Languages = { "en", "fr", "de" };
+
         private static ResourceManager? _resourceManager;
         private static CultureInfo? _currentCulture;
 
@@ -93,6 +96,28 @@ namespace MultiXIVLauncher.Services
             {
                 Logger.Error("Error reading translation for key '" + key + "': " + ex.Message);
                 return "[" + key + "]";
+            }
+        }
+
+        /// <summary>
+        /// Retrieves a translated string and fills its placeholders.
+        /// </summary>
+        public static string T(string key, params object?[] args)
+        {
+            return string.Format(_currentCulture, T(key), args);
+        }
+
+        /// <summary>
+        /// Retrieves the text of a key in every language.
+        /// </summary>
+        public static IEnumerable<string> AllTranslations(string key)
+        {
+            _resourceManager ??= new ResourceManager("MultiXIVLauncher.Properties.Resources", Assembly.GetExecutingAssembly());
+
+            foreach (string language in Languages)
+            {
+                if (_resourceManager.GetString(key, CultureInfo.GetCultureInfo(language)) is string text)
+                    yield return text;
             }
         }
     }

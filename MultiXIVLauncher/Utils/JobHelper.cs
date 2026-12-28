@@ -1,4 +1,5 @@
-﻿using MultiXIVLauncher.Services;
+﻿using MultiXIVLauncher.Core.Services;
+using MultiXIVLauncher.Services;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -10,6 +11,8 @@ namespace MultiXIVLauncher.Utils
     /// </summary>
     public static class JobHelper
     {
+        private const string UnknownJob = "Unknown";
+
         /// <summary>
         /// Contains a mapping between Lodestone job icon filenames and their corresponding internal job names.
         /// </summary>
@@ -68,64 +71,35 @@ namespace MultiXIVLauncher.Utils
         };
 
         /// <summary>
-        /// Retrieves the localized job name based on the Lodestone job icon URL.
-        /// If the icon is unknown but not null, the event is logged for diagnostic purposes.
-        /// </summary>
-        /// <param name="iconUrl">The full URL of the job icon retrieved from the Lodestone API.</param>
-        /// <returns>
-        /// The localized job name if recognized, or a translated "Unknown" string if not found.
-        /// </returns>
-        public static string GetJobFromIconUrl(string? iconUrl)
-        {
-            // If no icon is provided, return a localized "Unknown" string without logging.
-            if (string.IsNullOrWhiteSpace(iconUrl))
-                return LanguageManager.T("Job_Unknown");
-
-            string fileName = Path.GetFileName(iconUrl);
-
-            // Try to match the icon filename to a known job.
-            if (!JobIconMap.TryGetValue(fileName, out var jobKey))
-            {
-                // Log when a new or unexpected job icon is encountered.
-                Logger.Warn($"[JobHelper] Unknown job icon detected: {fileName} (URL: {iconUrl})");
-                return LanguageManager.T("Job_Unknown");
-            }
-
-            // Try to get the localized job name using LanguageManager.
-            string localized = LanguageManager.T($"Job_{jobKey}");
-
-            // Return the localized name if available, otherwise fall back to the English job key.
-            return string.IsNullOrWhiteSpace(localized)
-                ? jobKey
-                : localized;
-        }
-
-        /// <summary>
-        /// Determines whether the provided icon URL corresponds to a recognized job.
-        /// </summary>
-        /// <param name="iconUrl">The Lodestone job icon URL.</param>
-        /// <returns><c>true</c> if the job is recognized, otherwise <c>false</c>.</returns>
-        public static bool IsKnownJob(string? iconUrl)
-        {
-            if (string.IsNullOrWhiteSpace(iconUrl))
-                return false;
-
-            string fileName = Path.GetFileName(iconUrl);
-            return JobIconMap.ContainsKey(fileName);
-        }
-
-        /// <summary>
-        /// Retrieves the internal (non-localized) job key from an icon URL.
+        /// Retrieves the internal (non-localized) job key from an icon URL. An unknown icon is written to the log.
         /// </summary>
         /// <param name="iconUrl">The Lodestone job icon URL.</param>
         /// <returns>The English job key if found, or "Unknown" if not recognized.</returns>
         public static string GetJobKey(string? iconUrl)
         {
             if (string.IsNullOrWhiteSpace(iconUrl))
-                return "Unknown";
+                return UnknownJob;
 
             string fileName = Path.GetFileName(iconUrl);
-            return JobIconMap.TryGetValue(fileName, out var jobKey) ? jobKey : "Unknown";
+            if (JobIconMap.TryGetValue(fileName, out var jobKey))
+                return jobKey;
+
+            Logger.Warn($"[JobHelper] Unknown job icon detected: {fileName} (URL: {iconUrl})");
+            return UnknownJob;
+        }
+
+        /// <summary>
+        /// Returns the name of a job in the current language.
+        /// </summary>
+        /// <param name="storedJob">Job of a character: a key, or a name written by an older version.</param>
+        public static string GetDisplayName(string? storedJob)
+        {
+            if (string.IsNullOrWhiteSpace(storedJob))
+                return LanguageManager.T("Character_UnknownJob");
+
+            string? key = JobNames.FindKey(storedJob, [.. JobIconMap.Values, UnknownJob],
+                job => LanguageManager.AllTranslations("Job_" + job));
+            return key == null ? storedJob : LanguageManager.T("Job_" + key);
         }
     }
 }

@@ -54,11 +54,11 @@ namespace MultiXIVLauncher.Services
                     .ToList();
 
                 if (notMigrated.Count > 0)
-                    Logger.Warn($"Dossiers dupliqués non migrés pour le personnage {character.Id} : {string.Join(", ", notMigrated)}");
+                    Logger.Warn($"Duplicated folders not merged yet for character {character.Id}: {string.Join(", ", notMigrated)}");
             }
             catch (Exception ex)
             {
-                Logger.Error("Shared folder linking failed (le jeu sera lancé avec des dossiers locaux) : " + ex.Message);
+                Logger.Error("Shared folder linking failed (the game starts with local folders): " + ex.Message);
             }
 
             // Plugin lists and settings of the character and of its groups.
@@ -70,7 +70,7 @@ namespace MultiXIVLauncher.Services
             }
             catch (Exception ex)
             {
-                Logger.Error("Applying plugin lists / configs failed (le jeu sera lancé sans) : " + ex.Message);
+                Logger.Error("Applying plugin lists / configs failed (the game starts without them): " + ex.Message);
             }
 
             // Baseline: PIDs des jeux déjà présents pour les exclure.
@@ -107,7 +107,7 @@ namespace MultiXIVLauncher.Services
                 // Lancement de XIVLauncher
                 var launcher = Process.Start(psi);
                 if (launcher == null)
-                    throw new InvalidOperationException("Impossible de démarrer XIVLauncher.");
+                    throw new InvalidOperationException(LanguageManager.T("Launch_Error_Start"));
 
                 var effectiveTimeout = timeout ?? TimeSpan.FromSeconds(90);
 
@@ -176,7 +176,7 @@ namespace MultiXIVLauncher.Services
                     return candidate;
 
                 if (DateTime.UtcNow - start > timeout)
-                    throw new TimeoutException("Le lancement du jeu a dépassé le délai imparti.");
+                    throw new TimeoutException(LanguageManager.T("Launch_Error_Timeout"));
 
                 progress?.Invoke(Properties.Resources.LauncherStatus_WaitingForGame); // ex: "Démarrage du jeu…"
                 await Task.Delay(1500, cancellationToken);

@@ -1,4 +1,5 @@
-﻿using MultiXIVLauncher.View;
+﻿using MultiXIVLauncher.Services;
+using MultiXIVLauncher.View;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
@@ -85,8 +86,8 @@ namespace MultiXIVLauncher
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Impossible d'ouvrir le navigateur.\n{ex.Message}",
-                    "Ouverture du lien", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(LanguageManager.T("Browser_Open_Failed", ex.Message),
+                    LanguageManager.T("Browser_Open_Title"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
 
 
@@ -107,8 +108,8 @@ namespace MultiXIVLauncher
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Impossible d'ouvrir le navigateur.\n{ex.Message}",
-                    "Ouverture du lien", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(LanguageManager.T("Browser_Open_Failed", ex.Message),
+                    LanguageManager.T("Browser_Open_Title"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

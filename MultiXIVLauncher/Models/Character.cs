@@ -33,7 +33,7 @@ namespace MultiXIVLauncher.Models
         public List<int> GroupIds { get; set; }
 
         /// <summary>
-        /// Current character class or job (e.g. Bard, Paladin).
+        /// Key of the current class or job (e.g. WhiteMage), translated when shown. Older versions stored its name instead.
         /// </summary>
         public string Class { get; set; }
 

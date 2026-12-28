@@ -154,7 +154,7 @@ namespace MultiXIVLauncher.View
 
             var editButton = new Button
             {
-                Content = "Edit",
+                Content = LanguageManager.T("Preset_View_Button_Modify"),
                 Height = 30,
                 Margin = new Thickness(0, 0, 8, 0),
                 Style = (Style)FindResource("OutlineButton")
@@ -167,15 +167,15 @@ namespace MultiXIVLauncher.View
 
             var deleteButton = new Button
             {
-                Content = "Delete",
+                Content = LanguageManager.T("Preset_View_Button_Delete"),
                 Height = 30,
                 Style = (Style)FindResource("OutlineButton")
             };
             deleteButton.Click += (s, e) =>
             {
                 var result = MessageBox.Show(
-                    $"Are you sure you want to delete the preset \"{preset.Name}\" and its folder?",
-                    "Confirm Deletion",
+                    LanguageManager.T("Preset_Delete_Confirm", preset.Name),
+                    LanguageManager.T("Preset_Delete_Title"),
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Warning);
 
@@ -190,8 +190,8 @@ namespace MultiXIVLauncher.View
                 catch (Exception ex)
                 {
                     Logger.Error($"Failed to delete preset folder: {ex.Message}");
-                    MessageBox.Show($"An error occurred while deleting the preset folder:\n{ex.Message}",
-                        "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(LanguageManager.T("Preset_Delete_Failed", ex.Message),
+                        LanguageManager.T("Message_Title_Error"), MessageBoxButton.OK, MessageBoxImage.Error);
                 }
 
                 tempPresets.Remove(preset);
@@ -277,8 +277,8 @@ namespace MultiXIVLauncher.View
             catch (Exception ex)
             {
                 Logger.Error("Error while saving presets: " + ex.Message);
-                MessageBox.Show("An error occurred while saving preset folders.\n\n" + ex.Message,
-                    "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(LanguageManager.T("Preset_Save_Failed", ex.Message),
+                    LanguageManager.T("Message_Title_Error"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -323,8 +323,8 @@ namespace MultiXIVLauncher.View
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Failed to open preset download window:\n{ex.Message}",
-                    "Error",
+                MessageBox.Show(LanguageManager.T("Preset_Download_OpenFailed", ex.Message),
+                    LanguageManager.T("Message_Title_Error"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }

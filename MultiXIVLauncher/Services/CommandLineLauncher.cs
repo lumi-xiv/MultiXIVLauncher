@@ -27,7 +27,7 @@ namespace MultiXIVLauncher.Services
             {
                 Logger.Warn("Command line: " + request.Error);
                 MessageBox.Show(owner,
-                    request.Error + "\n\nExemples :\n  -launchcharacter 45\n  -launchgroup \"Bard\"",
+                    LanguageManager.T("CommandLine_Examples", LanguageManager.T(request.Error)),
                     "MultiXIVLauncher", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
@@ -41,9 +41,9 @@ namespace MultiXIVLauncher.Services
 
             if (characters == null || characters.Count == 0)
             {
-                string reason = request.Kind == LaunchKind.Character ? "Personnage introuvable" : "Groupe introuvable ou vide";
-                Logger.Warn("Command line: " + reason + " : " + request.Value);
-                MessageBox.Show(owner, reason + " : " + request.Value,
+                Logger.Warn($"Command line: {request.Kind} '{request.Value}' not found or empty.");
+                string messageKey = request.Kind == LaunchKind.Character ? "CommandLine_CharacterNotFound" : "CommandLine_GroupNotFound";
+                MessageBox.Show(owner, LanguageManager.T(messageKey, request.Value),
                     "MultiXIVLauncher", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
