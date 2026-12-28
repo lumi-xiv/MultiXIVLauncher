@@ -25,6 +25,11 @@ public static class DalamudConfigEditor
 	/// <summary>"Never update this plugin", in the update preferences of Dalamud. The only other kind is "always".</summary>
 	private const int NeverUpdate = 0;
 
+	/// <summary>Values of "AutoUpdateBehavior". The higher ones install the updates, from the official repository or from all.</summary>
+	private const int NoUpdate = 0;
+
+	private const int TellAboutUpdates = 1;
+
 	public static readonly IReadOnlySet<string> ProtectedKeys = new HashSet<string>(StringComparer.Ordinal) { "DefaultProfile", "SavedProfiles", "ProfilesEnabled", "ProfilesHasSeenTutorial" };
 
 	/// <summary>
@@ -144,7 +149,7 @@ public static class DalamudConfigEditor
 		try
 		{
 			return !File.Exists(configPath) ? new HashSet<Guid>() : UpdatePreferences(JsonNode.Parse(File.ReadAllText(configPath)) as JsonObject)
-				.Where(p => p["Kind"] is JsonValue kind && kind.TryGetValue(out int value) && value == NeverUpdate)
+				.Where(IsNeverUpdate)
 				.Select(p => p["WorkingPluginId"] is JsonValue id && id.TryGetValue(out string? text) && Guid.TryParse(text, out Guid guid) ? guid : Guid.Empty)
 				.Where(id => id != Guid.Empty)
 				.ToHashSet();
@@ -153,6 +158,49 @@ public static class DalamudConfigEditor
 		{
 			return new HashSet<Guid>();
 		}
+	}
+
+	/// <summary>
+	/// Makes Dalamud tell about updates instead of installing them, when it would install some on its own.
+	/// </summary>
+	/// <param name="backup">False when the file was already changed, and saved, for this launch.</param>
+	/// <returns>True when the file was changed.</returns>
+	public static bool NotifyOnly(string configPath, bool backup = true)
+	{
+		if (!File.Exists(configPath))
+		{
+			// Dalamud only tells about updates by default.
+			return false;
+		}
+		JsonObject root = JsonNode.Parse(File.ReadAllText(configPath))!.AsObject();
+		bool installs = root["AutoUpdateBehavior"] switch
+		{
+			// Older setting, which Dalamud converts at its next start.
+			null => root["AutoUpdatePlugins"] is JsonValue old && old.TryGetValue(out bool enabled) && enabled,
+			JsonValue value when value.TryGetValue(out int behavior) => behavior switch
+			{
+				NoUpdate => UpdatePreferences(root).Any(p => !IsNeverUpdate(p)),
+				TellAboutUpdates => false,
+				_ => true
+			},
+			_ => false
+		};
+		if (!installs)
+		{
+			return false;
+		}
+		root["AutoUpdateBehavior"] = TellAboutUpdates;
+		if (backup)
+		{
+			Backup(configPath);
+		}
+		Write(configPath, root);
+		return true;
+	}
+
+	private static bool IsNeverUpdate(JsonObject preference)
+	{
+		return preference["Kind"] is JsonValue kind && kind.TryGetValue(out int value) && value == NeverUpdate;
 	}
 
 	private static IEnumerable<JsonObject> UpdatePreferences(JsonObject? root)

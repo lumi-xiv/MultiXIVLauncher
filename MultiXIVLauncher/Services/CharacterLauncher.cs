@@ -153,7 +153,7 @@ namespace MultiXIVLauncher.Services
 
             var settings = SharedStorage.BuildSettings(character, config);
             foreach (string step in LaunchPreparer.Prepare(layout, SharedStorage.Plugins, settings, config.Launcher.TestingPlugins,
-                error => Logger.Error($"[Character {character.Id}] Not applied, the game starts without it. {error}")))
+                error => Logger.Error($"[Character {character.Id}] Not applied, the game starts without it. {error}"), notifyOnly: config.Launcher.UpdatePluginsBeforeLaunch))
                 Logger.Info($"[Character {character.Id}] {step}");
         }
 

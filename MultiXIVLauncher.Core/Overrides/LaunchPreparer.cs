@@ -14,12 +14,14 @@ public static class LaunchPreparer
 	/// </summary>
 	/// <param name="testing">Testing choices of the Plugins page. Written last, so the Dalamud settings of a group do not erase them.</param>
 	/// <param name="onError">Receives the reason of each failure.</param>
+	/// <param name="notifyOnly">True to keep Dalamud from updating the shared plugins on its own.</param>
 	/// <returns>What was done.</returns>
-	public static IReadOnlyList<string> Prepare(DataLayout layout, PluginStore plugins, CharacterSettings c, IReadOnlyDictionary<string, bool>? testing = null, Action<string>? onError = null)
+	public static IReadOnlyList<string> Prepare(DataLayout layout, PluginStore plugins, CharacterSettings c, IReadOnlyDictionary<string, bool>? testing = null, Action<string>? onError = null, bool notifyOnly = false)
 	{
 		List<string> done = new List<string>();
 		string configPath = layout.CharacterDalamudConfigPath(c.Id);
 		bool templateApplied = false;
+		bool synchronized = false;
 
 		void Step(string what, Func<string?> apply)
 		{
@@ -60,12 +62,17 @@ public static class LaunchPreparer
 		{
 			ISet<string> wanted = OverrideResolver.ResolvePlugins(c);
 			// Already saved above: a second backup would hold the settings of the group instead of those of the character.
-			if (!DalamudConfigEditor.SyncPlugins(configPath, plugins.ListInstalled(), wanted, testing, backup: !templateApplied))
+			synchronized = DalamudConfigEditor.SyncPlugins(configPath, plugins.ListInstalled(), wanted, testing, backup: !templateApplied);
+			if (!synchronized)
 			{
 				return null;
 			}
 			return (wanted == null) ? "Plugins synchronized (no list set)." : $"Plugin list applied ({wanted.Count}).";
 		});
+
+		// After the settings of the group, which could bring the updates back.
+		Step("Plugin updates in game", () => notifyOnly && DalamudConfigEditor.NotifyOnly(configPath, backup: !templateApplied && !synchronized)
+			? "Dalamud set to only tell about plugin updates." : null);
 		return done;
 	}
 }

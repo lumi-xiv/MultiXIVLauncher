@@ -98,6 +98,7 @@ Your characters, groups and presets are kept. The [changelog](CHANGELOG.md) says
 - **More than two clients.** The game refuses to open more than two. Some plugins lift this limit, such as [Simple Tweaks](https://github.com/Caraxi/SimpleTweaksPlugin) with its option "Remove Client Limit". Enable it on every character.
 - **One-time passwords.** XIVLauncher can [receive the code from your phone](https://goatcorp.github.io/faq/mobile_otp.html). Turn on "Enable XL Authenticator app/OTP macro support" in the XIVLauncher of each character that needs it, and allow it in the Windows firewall for private networks only. The launcher waits for the code as long as it takes.
 - **Patch days.** Dalamud downloads its files before the game starts. Choose a longer wait in the settings.
+- **Plugin updates.** The launcher installs them before the first game, and Dalamud then only tells you about new ones. Do not click an update in game while other characters are starting: it can crash them. Wait until every game is open, or better, close them all and launch the group again. A box in the settings turns this off.
 - **Testing versions.** An unstable version of Dalamud or of a plugin applies to all characters.
 - **Deleted characters.** Their folder stays in `Characters`, in case you want it back. Delete it yourself.
 - **Updates.** The launcher does not look for new versions yet.
