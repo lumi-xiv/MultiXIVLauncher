@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Updater", "Updater\Updater.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MultiXIVLauncher.Core", "MultiXIVLauncher.Core\MultiXIVLauncher.Core.csproj", "{4897D022-9731-40A6-98B0-CBD44E68683A}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MultiXIVLauncher.Core.Tests", "tests\MultiXIVLauncher.Core.Tests\MultiXIVLauncher.Core.Tests.csproj", "{7B09A0FC-075C-4E85-BA68-D06389A46204}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +29,10 @@ Global
 		{4897D022-9731-40A6-98B0-CBD44E68683A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4897D022-9731-40A6-98B0-CBD44E68683A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4897D022-9731-40A6-98B0-CBD44E68683A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7B09A0FC-075C-4E85-BA68-D06389A46204}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7B09A0FC-075C-4E85-BA68-D06389A46204}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7B09A0FC-075C-4E85-BA68-D06389A46204}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7B09A0FC-075C-4E85-BA68-D06389A46204}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

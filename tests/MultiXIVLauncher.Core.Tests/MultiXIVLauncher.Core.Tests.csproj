@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>MultiXIVLauncher.Core.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <!--
+    By default the tests run on the rebuilt library. To run the same tests on the library of the
+    published 3.0.2 release, and so prove that both behave alike, from this folder:
+      dotnet test -p:OriginalCore=<full path of MultiXIVLauncher.Core.dll>
+  -->
+  <PropertyGroup Condition="'$(OriginalCore)' != ''">
+    <OutputPath>bin\original\</OutputPath>
+    <IntermediateOutputPath>obj\original\</IntermediateOutputPath>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(OriginalCore)' == ''">
+    <ProjectReference Include="..\..\MultiXIVLauncher.Core\MultiXIVLauncher.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(OriginalCore)' != ''">
+    <Reference Include="MultiXIVLauncher.Core" HintPath="$(OriginalCore)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+  </ItemGroup>
+
+</Project>
