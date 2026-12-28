@@ -32,6 +32,17 @@ public static class FsUtil
 			StringComparison.OrdinalIgnoreCase);
 	}
 
+	/// <summary>
+	/// True when a name can only be a folder inside its parent: no path, no drive, no "..", nothing Windows would trim.
+	/// </summary>
+	public static bool IsPlainFolderName(string? name)
+	{
+		return !string.IsNullOrEmpty(name)
+			&& name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0
+			&& !name.EndsWith('.')
+			&& !name.EndsWith(' ');
+	}
+
 	public static void DeleteDirectorySafe(string path)
 	{
 		if (!Directory.Exists(path))

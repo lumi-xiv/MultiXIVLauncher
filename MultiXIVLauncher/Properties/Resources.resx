@@ -835,4 +835,7 @@ Nothing is lost. Close the game and XIVLauncher, then restart MultiXIVLauncher: 
 
 Space freed: {1}.</value>
   </data>
+  <data name="Plugins_Repo_NotHttps" xml:space="preserve">
+    <value>Repository refused: its address must start with https://.</value>
+  </data>
 </root>

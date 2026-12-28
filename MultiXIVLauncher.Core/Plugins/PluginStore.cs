@@ -64,6 +64,11 @@ public sealed class PluginStore
 
 	public InstalledPlugin InstallFromZip(Stream zip, RemotePlugin meta)
 	{
+		// The name comes from the repository and the version from the archive: both become folder names.
+		if (!FsUtil.IsPlainFolderName(meta.InternalName))
+		{
+			throw new IOException("Invalid plugin name: '" + meta.InternalName + "'.");
+		}
 		string text = Path.Combine(Path.GetDirectoryName(_layout.SharedXivDir), ".tmp-" + Guid.NewGuid().ToString("N"));
 		Directory.CreateDirectory(text);
 		try
@@ -98,6 +103,10 @@ public sealed class PluginStore
 				throw new IOException("The internal name of the plugin does not match the repository.");
 			}
 			string text2 = ((string?)jsonObject["AssemblyVersion"]) ?? meta.Version;
+			if (!FsUtil.IsPlainFolderName(text2) || !Version.TryParse(text2, out _))
+			{
+				throw new IOException("Invalid plugin version: '" + text2 + "'.");
+			}
 			InstalledPlugin installedPlugin = ListInstalled().FirstOrDefault((InstalledPlugin p) => p.InternalName == meta.InternalName);
 			Guid guid;
 			if ((object)installedPlugin != null)
@@ -134,7 +143,7 @@ public sealed class PluginStore
 
 	public void Uninstall(string internalName)
 	{
-		if (!internalName.Contains('/') && !internalName.Contains('\\') && !internalName.Contains(".."))
+		if (FsUtil.IsPlainFolderName(internalName))
 		{
 			FsUtil.DeleteDirectorySafe(Path.Combine(Dir, internalName));
 		}

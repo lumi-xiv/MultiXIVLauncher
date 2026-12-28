@@ -835,4 +835,7 @@ Rien n'est perdu. Fermez le jeu et XIVLauncher, puis relancez MultiXIVLauncher :
 
 Espace libéré : {1}.</value>
   </data>
+  <data name="Plugins_Repo_NotHttps" xml:space="preserve">
+    <value>Dépôt refusé : son adresse doit commencer par https://.</value>
+  </data>
 </root>

@@ -67,6 +67,15 @@ namespace MultiXIVLauncher.View
         /// </summary>
         private async Task LoadRemoteAsync()
         {
+            // Added before https was required.
+            if (!PluginCatalog.IsSecureUrl(CurrentRepo))
+            {
+                _remote = new List<RemotePlugin>();
+                StatusText.Text = LanguageManager.T("Plugins_Repo_NotHttps");
+                RefreshLists();
+                return;
+            }
+
             SetBusy(true, LanguageManager.T("Plugins_Status_Loading"));
             try
             {
@@ -149,9 +158,13 @@ namespace MultiXIVLauncher.View
         private void AddRepo_Click(object sender, RoutedEventArgs e)
         {
             string url = TxtNewRepo.Text?.Trim() ?? "";
-            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)
-                || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
+            if (url.Length == 0)
                 return;
+            if (!PluginCatalog.IsSecureUrl(url))
+            {
+                StatusText.Text = LanguageManager.T("Plugins_Repo_NotHttps");
+                return;
+            }
 
             if (!CmbRepo.Items.Contains(url))
             {

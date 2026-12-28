@@ -30,6 +30,7 @@ public sealed class PluginCatalog
 
 	public async Task<IReadOnlyList<RemotePlugin>> FetchAsync(string repoUrl, CancellationToken ct = default(CancellationToken))
 	{
+		RequireSecureUrl(repoUrl);
 		using HttpRequestMessage req = new HttpRequestMessage(HttpMethod.Get, repoUrl);
 		req.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 		using HttpResponseMessage resp = await _http.SendAsync(req, ct);
@@ -62,6 +63,7 @@ public sealed class PluginCatalog
 
 	public async Task<MemoryStream> DownloadAsync(RemotePlugin plugin, CancellationToken ct = default(CancellationToken))
 	{
+		RequireSecureUrl(plugin.DownloadUrl);
 		using HttpRequestMessage req = new HttpRequestMessage(HttpMethod.Get, plugin.DownloadUrl);
 		req.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/zip"));
 		using HttpResponseMessage resp = await _http.SendAsync(req, ct);
@@ -70,6 +72,22 @@ public sealed class PluginCatalog
 		await resp.Content.CopyToAsync(ms, ct);
 		ms.Position = 0L;
 		return ms;
+	}
+
+	/// <summary>
+	/// True for an https address. Plugins run inside the game: over plain http, anyone on the network could replace them.
+	/// </summary>
+	public static bool IsSecureUrl(string? url)
+	{
+		return Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) && uri.Scheme == Uri.UriSchemeHttps;
+	}
+
+	private static void RequireSecureUrl(string url)
+	{
+		if (!IsSecureUrl(url))
+		{
+			throw new IOException("Refused, the address is not https: " + url);
+		}
 	}
 
 	private static int Int(JsonElement e, string name)

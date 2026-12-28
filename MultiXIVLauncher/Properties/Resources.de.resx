@@ -835,4 +835,7 @@ Es ist nichts verloren. Schließen Sie das Spiel und XIVLauncher und starten Sie
 
 Freigegebener Speicherplatz: {1}.</value>
   </data>
+  <data name="Plugins_Repo_NotHttps" xml:space="preserve">
+    <value>Repository abgelehnt: Die Adresse muss mit https:// beginnen.</value>
+  </data>
 </root>

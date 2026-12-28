@@ -120,27 +120,6 @@ public sealed class PluginStoreTests : IDisposable
         AssertNoTemporaryFolder();
     }
 
-    [Fact, Trait("Known defect", "plugin paths")]
-    public void A_version_that_is_a_path_replaces_a_folder_outside_the_plugins()
-    {
-        _root.Write(@"Characters\1\precious.txt", "x");
-
-        Install("A", @"..\..\..\..\Characters");
-
-        Assert.False(Directory.Exists(_root.At(@"Characters\1")));
-        Assert.True(File.Exists(_root.At(@"Characters\A.dll")));
-    }
-
-    [Fact, Trait("Known defect", "plugin paths")]
-    public void A_plugin_named_dot_dot_replaces_another_shared_folder()
-    {
-        _root.Write(@"Shared\XIVLauncher\addon\precious.txt", "x");
-
-        _store.InstallFromZip(TempRoot.Zip(("...json", Manifest("..", "addon"))), Remote(".."));
-
-        Assert.False(File.Exists(_root.At(@"Shared\XIVLauncher\addon\precious.txt")));
-    }
-
     [Fact]
     public void Uninstalls_every_version_of_one_plugin()
     {
@@ -167,17 +146,5 @@ public sealed class PluginStoreTests : IDisposable
 
         Assert.Single(_store.ListInstalled());
         Assert.True(File.Exists(_root.At(@"Shared\XIVLauncher\addon\precious.txt")));
-    }
-
-    [Theory, Trait("Known defect", "plugin paths")]
-    [InlineData("")]
-    [InlineData(".")]
-    public void Uninstalling_an_empty_name_removes_every_plugin(string name)
-    {
-        Install("A", "1.0.0.0");
-
-        _store.Uninstall(name);
-
-        Assert.False(Directory.Exists(_root.At(Plugins)));
     }
 }
