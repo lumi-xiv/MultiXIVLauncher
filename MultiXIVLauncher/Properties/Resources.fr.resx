@@ -838,4 +838,12 @@ Espace libéré : {1}.</value>
   <data name="Plugins_Repo_NotHttps" xml:space="preserve">
     <value>Dépôt refusé : son adresse doit commencer par https://.</value>
   </data>
+  <data name="Preset_Download_MissingPlugins" xml:space="preserve">
+    <value>Le preset est installé, avec les réglages de ses plugins.
+
+Ces plugins ne sont pas encore installés :
+{0}
+
+Installez-les depuis la page Plugins : ils utiliseront ces réglages sur chaque personnage auquel le preset est appliqué.</value>
+  </data>
 </root>

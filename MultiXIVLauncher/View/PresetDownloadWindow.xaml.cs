@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Net;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -159,8 +160,10 @@ namespace MultiXIVLauncher.View
         private async Task DownloadPresetAsync(RemotePreset preset, ProgressBar progressBar)
         {
             string tempDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "temp");
-            string presetZip = Path.Combine(tempDir, $"{preset.Name}.zip");
-            string extractDir = Path.Combine(tempDir, preset.Name.Replace(' ', '_'));
+            // The name comes from the network: it must not lead out of the temporary folder.
+            string fileName = FsUtil.PresetFolderName(preset.Name);
+            string presetZip = Path.Combine(tempDir, fileName + ".zip");
+            string extractDir = Path.Combine(tempDir, fileName);
 
             try
             {
@@ -192,9 +195,16 @@ namespace MultiXIVLauncher.View
 
                 CopyDirectory(extractDir, targetPreset.FolderPath, true);
 
+                // The copy brings the settings of the plugins, but not the plugins: they are shared by all characters.
+                var missingPlugins = SharedStorage.Plugins.MissingPlugins(extractDir);
+
                 // Clean up temp files
                 File.Delete(presetZip);
                 Directory.Delete(extractDir, true);
+
+                if (missingPlugins.Count > 0)
+                    MessageBox.Show(LanguageManager.T("Preset_Download_MissingPlugins", string.Join("\n", missingPlugins.Select(name => "- " + name))),
+                        LanguageManager.T("Message_Title_Information"), MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {

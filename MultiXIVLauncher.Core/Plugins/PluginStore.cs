@@ -33,12 +33,17 @@ public sealed class PluginStore
 
 	public IReadOnlyList<InstalledPlugin> ListInstalled()
 	{
+		return ListIn(Dir);
+	}
+
+	private static IReadOnlyList<InstalledPlugin> ListIn(string dir)
+	{
 		List<InstalledPlugin> list = new List<InstalledPlugin>();
-		if (!Directory.Exists(Dir))
+		if (!Directory.Exists(dir))
 		{
 			return list;
 		}
-		foreach (string item in Directory.EnumerateDirectories(Dir))
+		foreach (string item in Directory.EnumerateDirectories(dir))
 		{
 			string name = Path.GetFileName(item);
 			Version result2;
@@ -60,6 +65,20 @@ public sealed class PluginStore
 			}
 		}
 		return list.OrderBy<InstalledPlugin, string>((InstalledPlugin p) => p.Name, StringComparer.OrdinalIgnoreCase).ToList();
+	}
+
+	/// <summary>
+	/// Names of the plugins that come with a preset and are not installed here.
+	/// </summary>
+	public IReadOnlyList<string> MissingPlugins(string presetDir)
+	{
+		HashSet<string> installed = ListInstalled().Select(p => p.InternalName).ToHashSet(StringComparer.OrdinalIgnoreCase);
+		return ListIn(Path.Combine(presetDir, "AppData", "Roaming", DataLayout.XivFolderName, FolderName))
+			.Concat(ListIn(Path.Combine(presetDir, "AppData", DataLayout.XivFolderName, FolderName)))
+			.Where(p => !installed.Contains(p.InternalName))
+			.DistinctBy(p => p.InternalName, StringComparer.OrdinalIgnoreCase)
+			.Select(p => p.Name)
+			.ToList();
 	}
 
 	public InstalledPlugin InstallFromZip(Stream zip, RemotePlugin meta)

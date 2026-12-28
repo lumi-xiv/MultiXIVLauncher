@@ -838,4 +838,12 @@ Space freed: {1}.</value>
   <data name="Plugins_Repo_NotHttps" xml:space="preserve">
     <value>Repository refused: its address must start with https://.</value>
   </data>
+  <data name="Preset_Download_MissingPlugins" xml:space="preserve">
+    <value>The preset is installed, with the settings of its plugins.
+
+These plugins are not installed yet:
+{0}
+
+Install them from the Plugins page: they will use these settings on every character the preset is applied to.</value>
+  </data>
 </root>
