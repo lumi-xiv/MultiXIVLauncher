@@ -1,216 +1,188 @@
-﻿using MultiXIVLauncher.Core.Update;
+﻿using MultiXIVLauncher.Core.Services;
+using MultiXIVLauncher.Core.Update;
 using System;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
-using System.Security.Principal;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 
 namespace MultiXIVLauncher.Updater
 {
     /// <summary>
-    /// Waits for the launcher to close, checks the downloaded package, installs it with progress,
-    /// and starts the launcher again. The previous version is restored if something fails.
+    /// Waits for the launcher to close, installs the new version or puts the previous one back, then opens the launcher again.
     /// </summary>
     public partial class MainWindow : Window
     {
-        private readonly int _pid;
-        private readonly string _appDir;
-        private readonly string _zipPath;
-        private readonly string _exeToRelaunch;
-        private readonly string? _sha256;
-        private readonly string[] _allArgs;
+        /// <summary>
+        /// Longest wait for the launcher to close, then for the lock it holds during a download.
+        /// </summary>
+        private static readonly TimeSpan LauncherLimit = TimeSpan.FromSeconds(30);
+
+        private static readonly TimeSpan FilePatience = TimeSpan.FromSeconds(5);
+
+        private readonly UpdaterCommand _command;
+        private readonly UpdateFolder _folder;
 
         /// <summary>
-        /// Creates the updater window with all required execution parameters.
+        /// Kept until the program ends, so that the launcher does not clean up too early.
         /// </summary>
-        /// <param name="pid">PID of the running launcher to wait for.</param>
-        /// <param name="appDir">Application directory where files will be replaced.</param>
-        /// <param name="zipPath">Absolute path to the downloaded update ZIP.</param>
-        /// <param name="exeToRelaunch">Executable to relaunch after update.</param>
-        /// <param name="sha256">Expected SHA-256 of the ZIP, or null to skip the check.</param>
-        /// <param name="allArgs">Full command line, used to start again as administrator.</param>
-        public MainWindow(string pid, string appDir, string zipPath, string exeToRelaunch, string? sha256, string[] allArgs)
+        private FileLock? _lock;
+
+        /// <summary>
+        /// Closing the window now would leave files of both versions.
+        /// </summary>
+        private bool _working = true;
+
+        /// <summary>
+        /// After a failure, the launcher waits until the message was read.
+        /// </summary>
+        private bool _openLauncherOnClose;
+
+        public MainWindow(UpdaterCommand command, UpdateFolder folder)
         {
             InitializeComponent();
-
-            if (!int.TryParse(pid, out _pid)) _pid = -1;
-            _appDir = appDir;
-            _zipPath = zipPath;
-            _exeToRelaunch = exeToRelaunch;
-            _sha256 = string.IsNullOrWhiteSpace(sha256) ? null : sha256;
-            _allArgs = allArgs;
+            _command = command;
+            _folder = folder;
 
             Title = Strings.WindowTitle;
             HeadingText.Text = Strings.Heading;
             StatusText.Text = Strings.Preparing;
             CloseBtn.Content = Strings.Close;
 
-            Loaded += async (_, __) => await RunUpdateAsync();
+            Loaded += async (_, _) => await RunAsync();
         }
 
-        /// <summary>
-        /// Main update flow: wait for the launcher to exit, check, install, relaunch.
-        /// </summary>
-        private async Task RunUpdateAsync()
+        private async Task RunAsync()
         {
-            bool updated = false;
             try
             {
-                SetStatus(Strings.Waiting);
-                if (!await WaitForProcessToExitAsync(_pid, 30000))
-                    Log(Strings.StillRunning);
+                StatusText.Text = Strings.Waiting;
+                await WaitForLauncherAsync(_command.LauncherId);
 
-                // Program Files, for example, needs administrator rights.
-                if (!IsWritable(_appDir) && !IsAdministrator())
+                _lock = await TakeLockAsync();
+                if (_lock == null)
                 {
-                    Log(Strings.NeedsAdmin);
-                    RestartElevated();
+                    Stop(Strings.AlreadyRunning);
                     return;
                 }
 
-                SetStatus(Strings.Installing);
-                var progress = new Progress<double>(p => Progress.Value = p * 100.0);
-                int count = await Task.Run(() => UpdateApplier.Install(new UpdateFolder(_appDir), _sha256 ?? "", new Version(0, 0), TimeSpan.FromSeconds(5), progress, Log));
-                Log($"{count} file(s).");
-                updated = true;
+                if (_command.Mode == UpdaterMode.Install)
+                {
+                    StatusText.Text = Strings.Installing;
+                    var progress = new Progress<double>(value => Progress.Value = value * 100);
+                    await Task.Run(() => UpdateApplier.Install(_folder, _command.Sha256, _command.Version!, FilePatience, progress, Log));
+                    StatusText.Text = Strings.Done;
+                }
+                else
+                {
+                    // Does nothing when another updater has just finished.
+                    StatusText.Text = Strings.Repairing;
+                    await Task.Run(() => UpdateApplier.Repair(_folder, FilePatience, Log));
+                    StatusText.Text = Strings.Repaired;
+                }
 
-                TryDeleteFile(_zipPath);
-
-                SetStatus(Strings.Relaunching);
-                RelaunchApp();
-
-                SetStatus(Strings.Done);
                 Progress.Value = 100;
+                _working = false;
                 CloseBtn.IsEnabled = true;
+                OpenLauncher();
                 await Task.Delay(2500);
                 Close();
             }
+            catch (UpdateException ex) when (ex.Problem == UpdateProblem.RestoreFailed)
+            {
+                // The launcher would only ask for the same repair again.
+                Fail(Strings.RestoreFailed(ex.File ?? _folder.Old), ex, openLauncher: false);
+            }
+            catch (UpdateException ex)
+            {
+                string message = ex.Problem switch
+                {
+                    UpdateProblem.BadPackage => Strings.NothingChanged + "\n" + Strings.BadPackage,
+                    UpdateProblem.FileInUse => Strings.NothingChanged + "\n" + Strings.InUse(ex.File ?? ""),
+                    UpdateProblem.RolledBack => Strings.RolledBack + "\n" + ex.Message,
+                    _ => Strings.NothingChanged + "\n" + ex.Message
+                };
+                Fail(message, ex, openLauncher: true);
+            }
             catch (Exception ex)
             {
-                Progress.Value = 0;
-                SetStatus(Strings.Failed);
-                Log("ERROR: " + ex.Message);
-                string crashLog = WriteCrashLog(ex);
-                CloseBtn.IsEnabled = true;
-                MessageBox.Show(this, Strings.CrashLog(crashLog) + "\n\n" + ex.Message,
-                    "MultiXIVUpdater", MessageBoxButton.OK, MessageBoxImage.Error);
-
-                // Nothing was replaced: the previous version can start again.
-                if (!updated)
-                {
-                    try { RelaunchApp(); } catch { }
-                }
+                // A repair that cannot start, or a launcher that cannot be opened afterwards.
+                Fail(ex.Message, ex, openLauncher: false);
             }
         }
 
-        /// <summary>
-        /// Updates the status text on the UI thread.
-        /// </summary>
-        private void SetStatus(string msg) => Dispatcher.Invoke(() => StatusText.Text = msg);
+        private static async Task WaitForLauncherAsync(int id)
+        {
+            if (id <= 0)
+                return;
 
-        /// <summary>
-        /// Appends a log line to the on-screen log box.
-        /// </summary>
+            using var limit = new CancellationTokenSource(LauncherLimit);
+            try
+            {
+                using var launcher = Process.GetProcessById(id);
+                await launcher.WaitForExitAsync(limit.Token);
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or Win32Exception or OperationCanceledException)
+            {
+                // Already closed. If it is still open, its files are in use, and the installation says so.
+            }
+        }
+
+        /// <returns>Null when another updater is at work.</returns>
+        private async Task<FileLock?> TakeLockAsync()
+        {
+            if (_command.Mode != UpdaterMode.Install)
+                return FileLock.TryAcquire(_folder.LockFile);
+
+            using var limit = new CancellationTokenSource(LauncherLimit);
+            try
+            {
+                return await FileLock.AcquireAsync(_folder.LockFile, limit.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                return null;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                throw new UpdateException(UpdateProblem.NotInstalled, ex.Message, null, ex);
+            }
+        }
+
+        private void Fail(string message, Exception ex, bool openLauncher)
+        {
+            Log(Strings.CrashLog(WriteCrashLog(ex)));
+            _openLauncherOnClose = openLauncher;
+            Stop(message);
+        }
+
+        private void Stop(string message)
+        {
+            HeadingText.Text = Strings.WindowTitle;
+            Progress.Value = 0;
+            StatusText.Text = message;
+            _working = false;
+            CloseBtn.IsEnabled = true;
+        }
+
         private void Log(string line)
         {
-            Dispatcher.Invoke(() =>
+            Dispatcher.BeginInvoke(() =>
             {
                 LogBox.AppendText(line + Environment.NewLine);
                 LogBox.ScrollToEnd();
             });
         }
 
-        /// <summary>
-        /// Waits for a process to exit.
-        /// </summary>
-        /// <returns>False when it is still running after the timeout.</returns>
-        private static async Task<bool> WaitForProcessToExitAsync(int pid, int timeoutMs)
+        private void OpenLauncher()
         {
-            if (pid <= 0) return true;
-            try
-            {
-                using var proc = Process.GetProcessById(pid);
-                bool exited = await Task.Run(() => proc.WaitForExit(timeoutMs));
-                await Task.Delay(250);
-                return exited;
-            }
-            catch
-            {
-                return true; // already closed or inaccessible
-            }
+            Process.Start(new ProcessStartInfo(Path.Combine(_folder.AppDir, "MultiXIVLauncher.exe")) { WorkingDirectory = _folder.AppDir })?.Dispose();
         }
 
         /// <summary>
-        /// Quick write test to detect if the target directory is writable.
-        /// </summary>
-        private static bool IsWritable(string path)
-        {
-            try
-            {
-                var test = Path.Combine(path, ".write_test.tmp");
-                File.WriteAllText(test, "ok");
-                File.Delete(test);
-                return true;
-            }
-            catch { return false; }
-        }
-
-        private static bool IsAdministrator()
-        {
-            using var identity = WindowsIdentity.GetCurrent();
-            return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
-        }
-
-        /// <summary>
-        /// Starts the updater again with administrator rights and closes this one.
-        /// </summary>
-        private void RestartElevated()
-        {
-            var psi = new ProcessStartInfo(Environment.ProcessPath!)
-            {
-                UseShellExecute = true,
-                Verb = "runas"
-            };
-            foreach (string arg in _allArgs)
-                psi.ArgumentList.Add(arg);
-
-            try
-            {
-                Process.Start(psi);
-                Close();
-            }
-            catch (Win32Exception)
-            {
-                // The user refused.
-                throw new UnauthorizedAccessException(Strings.NeedsAdmin);
-            }
-        }
-
-        /// <summary>
-        /// Best-effort deletion of a file.
-        /// </summary>
-        private static void TryDeleteFile(string path)
-        {
-            try { if (File.Exists(path)) File.Delete(path); } catch { }
-        }
-
-        /// <summary>
-        /// Relaunches the main application executable.
-        /// </summary>
-        private void RelaunchApp()
-        {
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = _exeToRelaunch,
-                WorkingDirectory = _appDir,
-                UseShellExecute = true
-            });
-        }
-
-        /// <summary>
-        /// Writes a crash log to %TEMP% for troubleshooting, and returns its path.
+        /// Writes the details to %TEMP% for troubleshooting, and returns the path of the file.
         /// </summary>
         private static string WriteCrashLog(Exception ex)
         {
@@ -221,6 +193,27 @@ namespace MultiXIVLauncher.Updater
             }
             catch { }
             return path;
+        }
+
+        protected override void OnClosing(CancelEventArgs e)
+        {
+            e.Cancel = _working;
+            base.OnClosing(e);
+        }
+
+        protected override void OnClosed(EventArgs e)
+        {
+            base.OnClosed(e);
+            if (!_openLauncherOnClose)
+                return;
+            try
+            {
+                OpenLauncher();
+            }
+            catch (Exception ex) when (ex is Win32Exception or IOException)
+            {
+                MessageBox.Show(ex.Message, "MultiXIVUpdater", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void CloseBtn_Click(object sender, RoutedEventArgs e) => Close();

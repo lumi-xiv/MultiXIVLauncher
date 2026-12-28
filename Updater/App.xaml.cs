@@ -1,42 +1,65 @@
-﻿using System;
-using System.Linq;
+﻿using MultiXIVLauncher.Core.Update;
+using System;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
 using System.Windows;
 
 namespace MultiXIVLauncher.Updater
 {
     /// <summary>
-    /// Entry point of the updater. Reads the command line written by the launcher and opens the update window.
+    /// Entry point of the updater. The launcher starts it from its copy in the ".update" folder, to install a new version
+    /// or to repair one that was interrupted. Opened by hand, it repairs a launcher that no longer starts.
     /// </summary>
     public partial class App : Application
     {
-        /// <summary>
-        /// Expects <c>&lt;pid&gt; &lt;appDir&gt; &lt;zipPath&gt; &lt;exeToRelaunch&gt; [sha256] [--lang=fr]</c>.
-        /// If arguments are missing, shows an error and exits with code 2.
-        /// </summary>
-        /// <param name="e">Startup event args carrying the command-line parameters.</param>
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
 
-            const string langOption = "--lang=";
-            var values = e.Args.Where(a => !a.StartsWith("--", StringComparison.Ordinal)).ToList();
-            Strings.Init(e.Args
-                .FirstOrDefault(a => a.StartsWith(langOption, StringComparison.OrdinalIgnoreCase))
-                ?.Substring(langOption.Length));
+            var command = UpdaterCommand.Parse(e.Args);
+            Strings.Init(command.Language);
+            string programDir = Path.GetDirectoryName(Environment.ProcessPath)!;
+            var folder = UpdateFolder.FromProgram(programDir);
 
-            if (values.Count < 4)
+            if (command.Mode == UpdaterMode.None)
             {
-                MessageBox.Show(
-                    $"Missing arguments ({values.Count}/4).\n{Strings.Usage}",
-                    "MultiXIVUpdater", MessageBoxButton.OK, MessageBoxImage.Error);
-                Shutdown(2);
+                if (!folder.NeedsRepair)
+                {
+                    MessageBox.Show(Strings.NothingToRepair, "MultiXIVUpdater", MessageBoxButton.OK, MessageBoxImage.Information);
+                    Shutdown();
+                    return;
+                }
+                command = command with { Mode = UpdaterMode.Repair };
+            }
+
+            if (command.Mode == UpdaterMode.Repair && !string.Equals(programDir, folder.Dir, StringComparison.OrdinalIgnoreCase)
+                && HandOver(command, folder))
+            {
+                Shutdown();
                 return;
             }
 
-            string? sha256 = values.Count > 4 ? values[4] : null;
-            var window = new MainWindow(values[0], values[1], values[2], values[3], sha256, e.Args);
-            MainWindow = window;
-            window.Show();
+            MainWindow = new MainWindow(command, folder);
+            MainWindow.Show();
+        }
+
+        /// <summary>
+        /// The installed updater may have to be replaced too: its copy does the repair.
+        /// </summary>
+        /// <returns>False when the copy cannot be started. The repair is then tried from here.</returns>
+        private static bool HandOver(UpdaterCommand command, UpdateFolder folder)
+        {
+            try
+            {
+                folder.CopyUpdater(overwrite: false);
+                Process.Start(new ProcessStartInfo(folder.Updater, command.ToArguments()))?.Dispose();
+                return true;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Win32Exception)
+            {
+                return false;
+            }
         }
     }
 }
