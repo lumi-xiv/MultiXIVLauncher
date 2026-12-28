@@ -21,6 +21,17 @@
         /// Gets or sets the selected Dalamud beta channel or build type (e.g. “stg”, “canary”).
         /// </summary>
         public string DalamudBetaKind { get; set; }
+
+        /// <summary>
+        /// XIVLauncher folders kept once for all characters. "installedPlugins" is always added to them.
+        /// </summary>
+        public string[] SharedFolders { get; set; } = ["runtime", "dalamudAssets", "addon"];
+
+        /// <summary>
+        /// Third-party plugin repositories added by the user.
+        /// </summary>
+        public string[] PluginRepos { get; set; } = [];
+
         public LauncherConfig()
         {
             Path = "";

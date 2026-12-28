@@ -1,4 +1,6 @@
-﻿using MultiXIVLauncher.Models;
+﻿using MultiXIVLauncher.Core.Overrides;
+using MultiXIVLauncher.Core.Services;
+using MultiXIVLauncher.Models;
 using MultiXIVLauncher.View;
 using System;
 using System.Collections.Generic;
@@ -42,6 +44,34 @@ namespace MultiXIVLauncher.Services
 
             Directory.CreateDirectory(appDataDir);
             Directory.CreateDirectory(ffxivDocs);
+
+            // Shared folders: missing links are created again before every launch.
+            try
+            {
+                var notMigrated = SharedStorage.Store.EnsureLinks(SharedStorage.Folders(config), character.Id)
+                    .Where(link => link.State == LinkState.NeedsMigration)
+                    .Select(link => link.Folder)
+                    .ToList();
+
+                if (notMigrated.Count > 0)
+                    Logger.Warn($"Dossiers dupliqués non migrés pour le personnage {character.Id} : {string.Join(", ", notMigrated)}");
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Shared folder linking failed (le jeu sera lancé avec des dossiers locaux) : " + ex.Message);
+            }
+
+            // Plugin lists and settings of the character and of its groups.
+            try
+            {
+                var settings = SharedStorage.BuildSettings(character, config);
+                foreach (string step in LaunchPreparer.Prepare(SharedStorage.Layout, SharedStorage.Plugins, settings))
+                    Logger.Info($"[Character {character.Id}] {step}");
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Applying plugin lists / configs failed (le jeu sera lancé sans) : " + ex.Message);
+            }
 
             // Baseline: PIDs des jeux déjà présents pour les exclure.
             var baseline = SnapshotGamePids();

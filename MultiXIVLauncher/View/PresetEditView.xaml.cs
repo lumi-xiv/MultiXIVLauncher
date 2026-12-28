@@ -1,4 +1,6 @@
-﻿using MultiXIVLauncher.Models;
+﻿using MultiXIVLauncher.Core.Services;
+using MultiXIVLauncher.Models;
+using MultiXIVLauncher.Services;
 using MultiXIVLauncher.Utils;
 using System;
 using System.Diagnostics;
@@ -45,7 +47,7 @@ namespace MultiXIVLauncher.View
                 {
                     ApplyChanges(); // ensure preset folder path is correct and exists
 
-                    string sourceDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Characters", selectWindow.SelectedCharacter.Name);
+                    string sourceDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Characters", selectWindow.SelectedCharacter.Id.ToString());
                     string targetDir = currentPreset.FolderPath;
 
                     if (!Directory.Exists(sourceDir))
@@ -201,23 +203,11 @@ namespace MultiXIVLauncher.View
         }
 
         /// <summary>
-        /// Recursively copies a directory and its contents to a target location.
+        /// Copies a folder and its content, without the folders shared by all characters.
         /// </summary>
         private static void CopyDirectory(string sourceDir, string destDir, bool overwrite)
         {
-            Directory.CreateDirectory(destDir);
-
-            foreach (string file in Directory.GetFiles(sourceDir))
-            {
-                string targetFile = Path.Combine(destDir, Path.GetFileName(file));
-                File.Copy(file, targetFile, overwrite);
-            }
-
-            foreach (string folder in Directory.GetDirectories(sourceDir))
-            {
-                string targetFolder = Path.Combine(destDir, Path.GetFileName(folder));
-                CopyDirectory(folder, targetFolder, overwrite);
-            }
+            FsUtil.CopyDirectory(sourceDir, destDir, overwrite, SharedStorage.Folders(ConfigManager.Current));
         }
 
         /// <summary>

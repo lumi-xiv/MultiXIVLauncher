@@ -1,4 +1,5 @@
-﻿using MultiXIVLauncher.Models;
+﻿using MultiXIVLauncher.Core.Services;
+using MultiXIVLauncher.Models;
 using MultiXIVLauncher.Services;
 using MultiXIVLauncher.Utils;
 using System;
@@ -202,21 +203,12 @@ namespace MultiXIVLauncher.View
             }
         }
 
+        /// <summary>
+        /// Copies a folder and its content, without the folders shared by all characters.
+        /// </summary>
         private static void CopyDirectory(string sourceDir, string destDir, bool overwrite)
         {
-            Directory.CreateDirectory(destDir);
-
-            foreach (string file in Directory.GetFiles(sourceDir))
-            {
-                string targetFile = Path.Combine(destDir, Path.GetFileName(file));
-                File.Copy(file, targetFile, overwrite);
-            }
-
-            foreach (string folder in Directory.GetDirectories(sourceDir))
-            {
-                string targetFolder = Path.Combine(destDir, Path.GetFileName(folder));
-                CopyDirectory(folder, targetFolder, overwrite);
-            }
+            FsUtil.CopyDirectory(sourceDir, destDir, overwrite, SharedStorage.Folders(ConfigManager.Current));
         }
 
         private void BtnClose_Click(object sender, RoutedEventArgs e)

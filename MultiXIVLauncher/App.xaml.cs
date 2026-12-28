@@ -10,31 +10,11 @@ namespace MultiXIVLauncher
         [System.Runtime.InteropServices.DllImport("kernel32.dll")]
         private static extern bool AllocConsole();
 #endif
-        protected override async void OnStartup(StartupEventArgs e)
+        protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
 #if DEBUG
             AllocConsole();
-#endif
-
-#if !DEBUG
-            try
-            {
-                var updater = new UpdateService
-                {
-                    PrepareForUpdate = () =>
-                    {
-
-                    }
-                };
-
-                var result = await updater.CheckAndOfferAsync(
-                    new Uri("https://raw.githubusercontent.com/TheNickoos/MultiXIVUpdater/main/latest.json"));
-
-                if (result == UpdateResult.LaunchedUpdater)
-                    return;
-            }
-            catch { /* ignore in prod */ }
 #endif
 
             ErrorManager.Initialize();

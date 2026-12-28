@@ -47,6 +47,21 @@ namespace MultiXIVLauncher.Models
         /// </summary>
         public int Level { get; set; }
 
+        /// <summary>
+        /// Plugins enabled for this character only. Null when the lists of its groups apply.
+        /// </summary>
+        public List<string>? Plugins { get; set; }
+
+        /// <summary>
+        /// Keeps the character's own game settings instead of those of its groups.
+        /// </summary>
+        public bool OwnGameConfig { get; set; }
+
+        /// <summary>
+        /// Keeps the character's own Dalamud settings instead of those of its groups.
+        /// </summary>
+        public bool OwnDalamudConfig { get; set; }
+
 #pragma warning disable CS8618
         public Character()
 #pragma warning restore CS8618

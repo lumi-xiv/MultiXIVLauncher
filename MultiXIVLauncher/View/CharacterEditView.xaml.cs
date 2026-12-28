@@ -111,7 +111,7 @@ namespace MultiXIVLauncher.View
             if (preset == null)
                 return;
 
-            var layout = new DataLayout(AppDomain.CurrentDomain.BaseDirectory);
+            var layout = SharedStorage.Layout;
             string presetDir = System.IO.Path.Combine(layout.PresetsDir, preset.Name);
             if (!System.IO.Directory.Exists(presetDir))
             {
@@ -145,7 +145,8 @@ namespace MultiXIVLauncher.View
             try
             {
                 string characterDir = layout.CharacterRoot(CurrentCharacter.Id);
-                await Task.Run(() => FsUtil.CopyDirectory(presetDir, characterDir, true, Array.Empty<string>()));
+                string[] sharedFolders = SharedStorage.Folders(ConfigManager.Current);
+                await Task.Run(() => FsUtil.CopyDirectory(presetDir, characterDir, true, sharedFolders));
                 Logger.Info($"Preset '{preset.Name}' applied to '{CurrentCharacter.Name}' (ID: {CurrentCharacter.Id}).");
             }
             catch (Exception ex)

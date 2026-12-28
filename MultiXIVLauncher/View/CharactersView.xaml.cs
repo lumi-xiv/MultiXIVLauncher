@@ -45,7 +45,10 @@ namespace MultiXIVLauncher.View
                     GroupIds = new List<int>(c.GroupIds),
                     Class = c.Class,
                     Server = c.Server,
-                    Level = c.Level
+                    Level = c.Level,
+                    Plugins = c.Plugins == null ? null : new List<string>(c.Plugins),
+                    OwnGameConfig = c.OwnGameConfig,
+                    OwnDalamudConfig = c.OwnDalamudConfig
                 })
                 .ToList();
         }

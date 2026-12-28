@@ -79,7 +79,10 @@ namespace MultiXIVLauncher.View
                 ConfigManager.Current.Groups.Select(g => new Group
                 {
                     Id = g.Id,
-                    Name = g.Name
+                    Name = g.Name,
+                    Plugins = g.Plugins?.ToList(),
+                    UseGameConfig = g.UseGameConfig,
+                    UseDalamudConfig = g.UseDalamudConfig
                 })
             );
 
@@ -94,7 +97,10 @@ namespace MultiXIVLauncher.View
                     GroupIds = [.. c.GroupIds],
                     Class = c.Class,
                     Server = c.Server,
-                    Level = c.Level
+                    Level = c.Level,
+                    Plugins = c.Plugins?.ToList(),
+                    OwnGameConfig = c.OwnGameConfig,
+                    OwnDalamudConfig = c.OwnDalamudConfig
                 })];
         }
 

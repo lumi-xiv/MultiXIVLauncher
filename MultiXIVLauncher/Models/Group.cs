@@ -1,4 +1,5 @@
-﻿using System.ComponentModel;
+﻿using System.Collections.Generic;
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
 namespace MultiXIVLauncher.Models
@@ -19,6 +20,21 @@ namespace MultiXIVLauncher.Models
             get => _name;
             set { _name = value; OnPropertyChanged(); }
         }
+
+        /// <summary>
+        /// Plugins enabled for the members of this group. Null when the group does not manage them.
+        /// </summary>
+        public List<string>? Plugins { get; set; }
+
+        /// <summary>
+        /// Copies the game settings of the group over those of its members at every launch.
+        /// </summary>
+        public bool UseGameConfig { get; set; }
+
+        /// <summary>
+        /// Copies the Dalamud settings of the group over those of its members at every launch.
+        /// </summary>
+        public bool UseDalamudConfig { get; set; }
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
