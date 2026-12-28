@@ -1,4 +1,5 @@
-﻿using MultiXIVLauncher.Models;
+﻿using MultiXIVLauncher.Core.Services;
+using MultiXIVLauncher.Models;
 using MultiXIVLauncher.Services;
 using MultiXIVLauncher.Utils;
 using MultiXIVLauncher.Utils.Interfaces;
@@ -234,9 +235,7 @@ namespace MultiXIVLauncher.View
 
         private int GenerateNextCharacterId()
         {
-            if (TemporaryCharacters == null || TemporaryCharacters.Count == 0)
-                return 1;
-            return TemporaryCharacters.Max(c => c.Id) + 1;
+            return DataLayout.NextFreeId(SharedStorage.Layout.CharactersDir, TemporaryCharacters?.Select(c => c.Id) ?? []);
         }
 
         public async void Save()

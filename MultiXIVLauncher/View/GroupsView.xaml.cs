@@ -1,4 +1,5 @@
-﻿using MultiXIVLauncher.Models;
+﻿using MultiXIVLauncher.Core.Services;
+using MultiXIVLauncher.Models;
 using MultiXIVLauncher.Services;
 using MultiXIVLauncher.Utils;
 using MultiXIVLauncher.Utils.Interfaces;
@@ -300,10 +301,7 @@ namespace MultiXIVLauncher.View
         /// </summary>
         private int GenerateNextGroupId()
         {
-            if (TemporaryGroups == null || TemporaryGroups.Count == 0)
-                return 1;
-
-            return TemporaryGroups.Max(g => g.Id) + 1;
+            return DataLayout.NextFreeId(SharedStorage.Layout.GroupsDir, TemporaryGroups?.Select(g => g.Id) ?? []);
         }
 
 

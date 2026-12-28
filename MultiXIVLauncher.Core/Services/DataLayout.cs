@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
@@ -10,6 +11,8 @@ public sealed class DataLayout
 	public string Root { get; }
 
 	public string CharactersDir => Path.Combine(Root, "Characters");
+
+	public string GroupsDir => Path.Combine(Root, "Groups");
 
 	public string PresetsDir => Path.Combine(Root, "Presets");
 
@@ -35,6 +38,20 @@ public sealed class DataLayout
 			}
 		}
 		return Path.Combine(PresetsDir, FsUtil.PresetFolderName(presetName));
+	}
+
+	/// <summary>
+	/// Number for a new character or group. A deleted one leaves its folder behind: its number is not used again,
+	/// so that the new one does not inherit its files.
+	/// </summary>
+	/// <param name="dir">Folder that holds one numbered folder for each.</param>
+	/// <param name="used">Numbers in use.</param>
+	public static int NextFreeId(string dir, IEnumerable<int> used)
+	{
+		IEnumerable<int> onDisk = !Directory.Exists(dir)
+			? Enumerable.Empty<int>()
+			: Directory.EnumerateDirectories(dir).Select(d => int.TryParse(Path.GetFileName(d), out int id) ? id : 0);
+		return used.Concat(onDisk).DefaultIfEmpty(0).Max() + 1;
 	}
 
 	public string CharacterRoot(int id)
@@ -93,7 +110,7 @@ public sealed class DataLayout
 
 	public string GroupDir(int id)
 	{
-		return Path.Combine(Root, "Groups", id.ToString());
+		return Path.Combine(GroupsDir, id.ToString());
 	}
 
 	public string GroupGameConfigDir(int id)
