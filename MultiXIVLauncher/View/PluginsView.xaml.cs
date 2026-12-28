@@ -25,7 +25,7 @@ namespace MultiXIVLauncher.View
         private sealed record InstalledItem(string InternalName, string Name, string Version, string ButtonText);
 
         /// <summary>
-        /// One line of the plugins offered by the repository.
+        /// One line of the plugins offered by the repositories.
         /// </summary>
         private sealed record AvailableItem(RemotePlugin Listed, PluginOffer Offer, string Subtitle, string ButtonText)
         {
@@ -46,6 +46,16 @@ namespace MultiXIVLauncher.View
         private bool _busy;
 
         /// <summary>
+        /// True when the list comes from several repositories: each line then tells its own.
+        /// </summary>
+        private bool _severalRepos;
+
+        /// <summary>
+        /// Shorter than for a single repository: one that is down must not hold the others back.
+        /// </summary>
+        private static readonly TimeSpan RepoLimit = TimeSpan.FromSeconds(15);
+
+        /// <summary>
         /// True during an installation. A list that finishes loading meanwhile must not allow a second one,
         /// nor does leaving the page and opening it again.
         /// </summary>
@@ -61,17 +71,21 @@ namespace MultiXIVLauncher.View
             InitializeComponent();
             ((LauncherWindow)Application.Current.MainWindow).SetHeaderContent(new SettingsHeader());
 
+            CmbRepo.Items.Add(LanguageManager.T("Plugins_Repo_All"));
             foreach (string repo in PluginCatalog.Repositories(ConfigManager.Current.Launcher.PluginRepos, SharedStorage.Plugins.ListInstalled()))
                 CmbRepo.Items.Add(repo);
 
             Loaded += (s, e) => InstallationEnded += ShowInstallationEnded;
             Unloaded += (s, e) => InstallationEnded -= ShowInstallationEnded;
 
-            // Loads the plugins of the repository.
+            // Loads the plugins of every repository.
             CmbRepo.SelectedIndex = 0;
         }
 
-        private string CurrentRepo => CmbRepo.SelectedItem as string ?? PluginCatalog.OfficialRepoUrl;
+        /// <summary>
+        /// Address of the selected repository, or null for all of them.
+        /// </summary>
+        private string? CurrentRepo => CmbRepo.SelectedIndex > 0 ? (string)CmbRepo.SelectedItem : null;
 
         /// <summary>
         /// Everything on this page is applied at once; the header still offers to save.
@@ -90,14 +104,14 @@ namespace MultiXIVLauncher.View
         }
 
         /// <summary>
-        /// Downloads the plugin list of the selected repository.
+        /// Downloads the plugin list of the selected repository, or of all of them.
         /// </summary>
         private async Task LoadRemoteAsync()
         {
-            string repo = CurrentRepo;
+            string? repo = CurrentRepo;
 
             // Added before https was required.
-            if (!PluginCatalog.IsSecureUrl(repo))
+            if (repo != null && !PluginCatalog.IsSecureUrl(repo))
             {
                 _remote = new List<RemotePlugin>();
                 SetBusy(false, LanguageManager.T("Plugins_Repo_NotHttps"));
@@ -108,14 +122,18 @@ namespace MultiXIVLauncher.View
             SetBusy(true, LanguageManager.T("Plugins_Status_Loading"));
             try
             {
-                var plugins = await _catalog.FetchAsync(repo);
+                IReadOnlyList<RepositoryAnswer> answers = repo != null
+                    ? [new RepositoryAnswer(repo, await _catalog.FetchAsync(repo), null)]
+                    : await AllRepositories.FetchAsync(_catalog, CmbRepo.Items.Cast<string>().Skip(1).ToList(), RepoLimit);
                 // Another repository was selected in the meantime: its own answer fills the page.
                 if (repo != CurrentRepo)
                     return;
-                _remote = plugins.ToList();
 
                 var dalamud = DalamudApi.Installed(SharedStorage.Layout);
                 var installed = InstalledByName(SharedStorage.Plugins.ListInstalled());
+                _severalRepos = repo == null;
+                _remote = (repo != null ? answers[0].Plugins : AllRepositories.Merge(answers, installed.Values, dalamud?.Level)).ToList();
+
                 int incompatible = _remote.Count(p => OfferFor(p, installed, dalamud?.Level).Action == PluginAction.Incompatible);
                 string status = incompatible == 0
                     ? LanguageManager.T("Plugins_Status_Loaded", _remote.Count)
@@ -123,6 +141,12 @@ namespace MultiXIVLauncher.View
                 // The level is the one of the last launch: with another version chosen since then, it says nothing about the next one.
                 if (dalamud?.Track != null && dalamud.Track != ConfigManager.Current.Launcher.DalamudBranch)
                     status += "\n" + LanguageManager.T("Plugins_Status_OtherDalamud");
+
+                var silent = answers.Where(a => a.Error != null).ToList();
+                foreach (RepositoryAnswer answer in silent)
+                    Logger.Error($"Plugin repo fetch failed ({answer.Url}): {answer.Error}");
+                if (silent.Count > 0)
+                    status += "\n" + LanguageManager.T("Plugins_Status_NoAnswer", string.Join(", ", silent.Select(a => RepoName(a.Url))));
                 SetBusy(false, status);
             }
             catch (Exception ex)
@@ -187,7 +211,12 @@ namespace MultiXIVLauncher.View
             return PluginOffer.For(plugin, installedByName.GetValueOrDefault(plugin.InternalName), choice, dalamud);
         }
 
-        private static AvailableItem ToItem(RemotePlugin plugin, Dictionary<string, InstalledPlugin> installedByName, int? dalamud)
+        private static string RepoName(string url)
+        {
+            return url == PluginCatalog.OfficialRepoUrl ? LanguageManager.T("Plugins_Repo_Official") : AllRepositories.ShortName(url);
+        }
+
+        private AvailableItem ToItem(RemotePlugin plugin, Dictionary<string, InstalledPlugin> installedByName, int? dalamud)
         {
             PluginOffer offer = OfferFor(plugin, installedByName, dalamud);
             RemotePlugin release = offer.Release;
@@ -196,6 +225,7 @@ namespace MultiXIVLauncher.View
                 {
                     WithNotes(release.Version, release.IsTesting && !plugin.IsTestingExclusive, release.DalamudApiLevel, dalamud),
                     plugin.IsTestingExclusive ? LanguageManager.T("Plugins_TestingOnly") : null,
+                    _severalRepos ? RepoName(plugin.RepoUrl) : null,
                     plugin.Author,
                     plugin.Punchline
                 }

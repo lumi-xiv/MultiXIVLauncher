@@ -88,7 +88,7 @@
                 </Grid>
             </Border>
 
-            <!-- Plugins of the selected repository -->
+            <!-- Plugins of the selected repositories -->
             <Border Grid.Column="2" Background="{StaticResource ClrBgCard}" CornerRadius="10" Padding="12"
                     Effect="{StaticResource GlowEffect}">
                 <Grid>

@@ -829,6 +829,15 @@ Freigegebener Speicherplatz: {1}.</value>
   <data name="Plugins_Repo_NotHttps" xml:space="preserve">
     <value>Repository abgelehnt: Die Adresse muss mit https:// beginnen.</value>
   </data>
+  <data name="Plugins_Repo_All" xml:space="preserve">
+    <value>Alle Repositories</value>
+  </data>
+  <data name="Plugins_Repo_Official" xml:space="preserve">
+    <value>offiziell</value>
+  </data>
+  <data name="Plugins_Status_NoAnswer" xml:space="preserve">
+    <value>Keine Antwort von: {0}. Deren Plugins werden nicht angezeigt.</value>
+  </data>
   <data name="Preset_Download_MissingPlugins" xml:space="preserve">
     <value>Das Preset ist installiert, mit den Einstellungen seiner Plugins.
 

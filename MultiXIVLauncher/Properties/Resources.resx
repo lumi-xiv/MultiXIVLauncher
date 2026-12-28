@@ -829,6 +829,15 @@ Space freed: {1}.</value>
   <data name="Plugins_Repo_NotHttps" xml:space="preserve">
     <value>Repository refused: its address must start with https://.</value>
   </data>
+  <data name="Plugins_Repo_All" xml:space="preserve">
+    <value>All repositories</value>
+  </data>
+  <data name="Plugins_Repo_Official" xml:space="preserve">
+    <value>official</value>
+  </data>
+  <data name="Plugins_Status_NoAnswer" xml:space="preserve">
+    <value>No answer from: {0}. Their plugins are not listed.</value>
+  </data>
   <data name="Preset_Download_MissingPlugins" xml:space="preserve">
     <value>The preset is installed, with the settings of its plugins.
 

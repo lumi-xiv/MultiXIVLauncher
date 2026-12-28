@@ -26,7 +26,7 @@ A group can have its own plugin list, game settings and Dalamud settings. They r
 
 ![The Plugins page: installed plugins on the left, plugins to install on the right](docs/images/plugins.png)
 
-The official plugins are listed, along with the repositories of the plugins you already have, and you can add others. A plugin is installed for all characters, then enabled for the ones you choose. Plugins that your version of Dalamud cannot load are marked and cannot be installed.
+The official plugins are listed, along with those of the repositories you already use, and you can add other repositories. They are searched together: each plugin tells where it comes from, and an installed one stays with its own repository. A plugin is installed for all characters, then enabled for the ones you choose. Plugins that your version of Dalamud cannot load are marked and cannot be installed.
 
 ### Characters and presets
 

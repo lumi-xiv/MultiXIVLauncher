@@ -829,6 +829,15 @@ Espace libéré : {1}.</value>
   <data name="Plugins_Repo_NotHttps" xml:space="preserve">
     <value>Dépôt refusé : son adresse doit commencer par https://.</value>
   </data>
+  <data name="Plugins_Repo_All" xml:space="preserve">
+    <value>Tous les dépôts</value>
+  </data>
+  <data name="Plugins_Repo_Official" xml:space="preserve">
+    <value>officiel</value>
+  </data>
+  <data name="Plugins_Status_NoAnswer" xml:space="preserve">
+    <value>Pas de réponse de : {0}. Leurs plugins ne sont pas affichés.</value>
+  </data>
   <data name="Preset_Download_MissingPlugins" xml:space="preserve">
     <value>Le preset est installé, avec les réglages de ses plugins.
 
