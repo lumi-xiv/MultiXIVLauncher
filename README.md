@@ -1,0 +1,131 @@
+# MultiXIVLauncher
+
+A Windows launcher that starts several Final Fantasy XIV clients on one computer, each with its own XIVLauncher account, game settings and Dalamud plugins. It is made for people who play several characters at once, such as bards who perform as a band.
+
+![The main window: four characters with a Launch button each, and a list to launch a whole group](docs/images/main.png)
+
+> [!WARNING]
+> Square Enix forbids third-party tools, XIVLauncher and Dalamud plugins included. Using them can get your accounts suspended or banned. Use this launcher at your own risk.
+
+## What it does
+
+- Launches one character, or a whole group, one client after the other
+- Keeps everything separate for each character: login, game settings, window position, plugin settings
+- Stores the large files (Dalamud, its runtime and the plugins) only once for all characters
+- Installs, updates and removes plugins without starting the game
+- Gives a group of characters the same plugins and the same settings
+- Speaks English, French and German
+
+### Groups
+
+![The page of the group "Bards", with the list of the plugins enabled for its members](docs/images/group.png)
+
+A group can have its own plugin list, game settings and Dalamud settings. They replace those of its members **at every launch**. A character can keep its own instead.
+
+### Plugins
+
+![The Plugins page: installed plugins on the left, plugins to install on the right](docs/images/plugins.png)
+
+The official plugins are listed, and you can add other repositories. A plugin is installed for all characters, then enabled for the ones you choose. Plugins that your version of Dalamud cannot load are marked and cannot be installed.
+
+### Characters and presets
+
+![The page of a character, with its Lodestone ID, its preset and its folder](docs/images/character.png)
+
+A preset is a set of game, Dalamud and plugin settings that you can reuse. Choosing one changes nothing: **Apply preset** copies it over the settings of that character, once, after asking you.
+
+### Settings
+
+![The settings: path of XIVLauncher, language, longest wait for the game, version of Dalamud](docs/images/settings.png)
+
+## Before you start
+
+You need:
+
+- Windows 10 or 11, 64-bit
+- the [.NET Desktop Runtime 10](https://dotnet.microsoft.com/download/dotnet/10.0) (x64)
+- [XIVLauncher](https://goatcorp.github.io/) and the game, already installed
+- one game account for each character you want online at the same time
+
+## Installation
+
+1. Download `MultiXIVLauncher.zip` from the [latest release](../../releases/latest).
+2. Extract it to a folder of its own on an NTFS drive, outside `Program Files`. Your characters are stored in that folder.
+3. Start `MultiXIVLauncher.exe`, open **Settings**, choose your `XIVLauncher.exe` and save.
+4. Open **Characters** and add your characters. **Edit** lets you enter their Lodestone ID, the number in the address of their Lodestone page, to show their portrait, server and job. Go **Back**, then **Save**: nothing is kept before that.
+5. Launch each character once. XIVLauncher opens as if it were new: choose the folder of your game, then log in.
+
+To launch a group without typing anything, turn on automatic login in the XIVLauncher of each character. Passwords stay in XIVLauncher: this launcher never sees them.
+
+### Coming from version 3.0.2
+
+1. Close every game, XIVLauncher and the launcher.
+2. Make a copy of `config.json` and of the `Characters` and `Presets` folders.
+3. Extract the new version over the old one.
+
+Your characters, groups and presets are kept. The [changelog](CHANGELOG.md) says what is different.
+
+## Good to know
+
+- **More than two clients.** The game refuses to open more than two. Some plugins lift this limit, such as [Simple Tweaks](https://github.com/Caraxi/SimpleTweaksPlugin) with its option "Remove Client Limit". Enable it on every character.
+- **One-time passwords.** XIVLauncher can [receive the code from your phone](https://goatcorp.github.io/faq/mobile_otp.html). Turn on "Enable XL Authenticator app/OTP macro support" in the XIVLauncher of each character that needs it, and allow it in the Windows firewall for private networks only. The launcher waits for the code as long as it takes.
+- **Patch days.** Dalamud downloads its files before the game starts. Choose a longer wait in the settings.
+- **Testing versions.** An unstable version of Dalamud or of a plugin applies to all characters.
+- **Deleted characters.** Their folder stays in `Characters`, in case you want it back. Delete it yourself.
+- **Updates.** The launcher does not look for new versions yet.
+
+## Shortcuts
+
+Create a shortcut to `MultiXIVLauncher.exe` and add one of these options after its path:
+
+| Option | |
+| --- | --- |
+| `-launchcharacter "Bard One"` | launch a character, by name or by the number of its folder |
+| `-launchgroup "Bards"` | launch every member of a group |
+| `-quit` | with one of the above, close the launcher once the games have started |
+
+## If it fails
+
+| What you see | What to do |
+| --- | --- |
+| "The game took too long to start" | Choose a longer wait in **Settings** |
+| "XIVLauncher.exe was not found" | Choose its path again in **Settings** |
+| A plugin marked "Incompatible" | Wait for its update, which often takes a few days after a game patch |
+| Settings that come back at every launch | They come from a group: change them there, or tick "Keep its own…" on the page of the character |
+
+If you report a problem, these files help. `<N>` is the number of the character. Read them before sharing: they can contain the names of your characters and folders.
+
+- `MultiXIVLauncher.log`, next to the launcher
+- `output.log` and `dalamud.log`, in `Characters\<N>\AppData\Roaming\XIVLauncher`
+
+## How it works
+
+Each character has a folder in `Characters`, and XIVLauncher is started with that folder as its Windows profile. XIVLauncher, the game and the plugins therefore read and write there, without knowing it.
+
+Four folders are the same for everyone, so they are kept once in `Shared` and linked to each character: `addon` (Dalamud), `dalamudAssets`, `runtime` and `installedPlugins`. Plugin settings are not shared, because some plugins store data about each account there.
+
+## Building it
+
+With the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0):
+
+```powershell
+dotnet test --solution MultiXIVLauncher.sln -c Release
+pwsh .github/package.ps1    # writes artifacts\MultiXIVLauncher.zip
+```
+
+| Folder | |
+| --- | --- |
+| `MultiXIVLauncher` | the interface (WPF) |
+| `MultiXIVLauncher.Core` | everything that does not need the interface: folders, links, plugins, Dalamud settings |
+| `Updater` | the program that installs a new version, not used yet |
+| `tests` | the tests of `MultiXIVLauncher.Core` |
+
+## Credits and license
+
+MultiXIVLauncher was created by [TheNickoos](https://github.com/TheNickoos/MultiXIVLauncher). This version continues their work. The source of the 3.x versions was never published, so it was rebuilt from the released 3.0.2 program, as its license allows.
+
+It uses [NetStone](https://github.com/xivapi/NetStone) to read the Lodestone, and [Json.NET](https://www.newtonsoft.com/json).
+
+License: [GPL-3.0](LICENSE.txt).
+
+FINAL FANTASY XIV © SQUARE ENIX CO., LTD. This project is not affiliated with Square Enix, XIVLauncher or Dalamud.

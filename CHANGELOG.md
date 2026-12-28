@@ -1,0 +1,52 @@
+# Changelog
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+For the versions up to 3.0.2, see the [releases of the original project](https://github.com/TheNickoos/MultiXIVLauncher/releases).
+
+## [Unreleased]
+
+First version after 3.0.2. The source of the 3.x versions was never published, so it was rebuilt from the released program. Your `config.json`, characters, groups and presets are kept.
+
+### Added
+
+- "Apply preset" button on the page of a character
+- Choice of the Dalamud version, for all characters: stable, beta or a preview of the next one
+- Choice of the testing version of a plugin, which in-game updates follow too
+- Choice of how long to wait for the game, up to 10 minutes; it was always 90 seconds
+- One-time codes: while XIVLauncher waits for a code, the launch window says so and the time limit is paused
+- After downloading a preset, list of the plugins it needs and that are not installed
+- German names of the jobs, and nine jobs that had no name at all
+
+### Changed
+
+- **The .NET Desktop Runtime 10 is now required**, instead of 8
+- Saving the Characters page no longer copies presets over the settings of your characters. Use "Apply preset".
+- Plugins made for another version of Dalamud can no longer be installed, and are marked when they already are
+- A new language is applied at once, without a restart
+- All texts now follow the chosen language; many were always in French or always in English
+
+### Fixed
+
+- Dalamud failing to download its files after the launcher folder was renamed, moved or copied
+- Plugins lost when duplicated folders were merged, or when a preset was renamed
+- Presets of another copy of the launcher changed by mistake
+- "Done" shown after an incomplete merge of the shared folders; what is left is now listed
+- New characters and groups starting with the files of a deleted one
+- Shared folders when the path of the launcher contains `&` or `%`
+- Preset downloads that could not be tried again after a failure
+- Changes made after saving that were applied without saving them
+- Lodestone updates stuck until a restart after a slow connection, and new Lodestone IDs ignored for 15 minutes
+- Wrong or missing job names and icons, "White Mahe" among them
+- Dropdown lists written in white on white
+- Text of the "Remove" button cut off in the list of members of a group
+
+### Removed
+
+- The two Dalamud beta fields of the settings, which had no effect
+- Automatic updates, for now: they would have installed the original 3.0.2 over this version
+
+### Security
+
+- A plugin repository can no longer make the launcher write or delete files outside the plugins folder
+- Plugin repositories and downloads must use `https://`
