@@ -101,7 +101,8 @@ Your characters, groups and presets are kept. The [changelog](CHANGELOG.md) says
 - **Plugin updates.** The launcher installs them before the first game, and Dalamud then only tells you about new ones. Do not click an update in game while other characters are starting: it can crash them. Wait until every game is open, or better, close them all and launch the group again. A box in the settings turns this off.
 - **Testing versions.** An unstable version of Dalamud or of a plugin applies to all characters.
 - **Deleted characters.** Their folder stays in `Characters`, in case you want it back. Delete it yourself.
-- **Updates.** The launcher does not look for new versions yet.
+- **Updates.** Each time it opens, the launcher asks GitHub whether a new version is out, and offers it on the main page. Nothing is installed without your click, and a box in the settings turns this off. Your characters and settings are kept. If an update is interrupted, for example by a power cut, the previous version is put back the next time you open the launcher. If the launcher no longer opens, start `MultiXIVUpdater.exe`, next to it.
+- **Coming from 4.0.0 or 4.0.1.** These versions do not look for updates. Extract the new zip over them, one last time.
 
 ## Shortcuts
 
@@ -147,7 +148,7 @@ pwsh .github/package.ps1    # writes artifacts\MultiXIVLauncher.zip
 | --- | --- |
 | `MultiXIVLauncher` | the interface (WPF) |
 | `MultiXIVLauncher.Core` | everything that does not need the interface: folders, links, plugins, Dalamud settings |
-| `Updater` | the program that installs a new version, not used yet |
+| `Updater` | the program that installs a new version, or puts the previous one back |
 | `tests` | the tests of `MultiXIVLauncher.Core` |
 
 ## Credits and license

@@ -4,6 +4,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 For the versions up to 3.0.2, see the [releases of the original project](https://github.com/TheNickoos/MultiXIVLauncher/releases).
 
+## [4.1.0] - 2026-12-29
+
+Versions 4.0.0 and 4.0.1 do not look for updates: extract this one over them, one last time.
+
+### Added
+
+- New versions of the launcher are offered on the main page, and installed in one click. The launcher asks GitHub each time it opens; a box in the settings turns this off.
+- The previous version is put back when an update fails or is interrupted. If the launcher no longer opens, start `MultiXIVUpdater.exe`, next to it.
+
 ## [4.0.1] - 2026-12-28
 
 ### Changed
