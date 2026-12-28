@@ -34,6 +34,7 @@ namespace MultiXIVLauncher.View
             XIVLauncherPath.Text = ConfigManager.Current.Launcher.Path;
             ShowDalamudBranch();
             UpdatePluginsCheck.IsChecked = ConfigManager.Current.Launcher.UpdatePluginsBeforeLaunch;
+            CheckForUpdatesCheck.IsChecked = ConfigManager.Current.Launcher.CheckForUpdates;
 
             // A value typed in the file and missing from the list stays as it is until another one is chosen.
             foreach (ComboBoxItem item in LaunchTimeoutSelect.Items)
@@ -144,6 +145,7 @@ namespace MultiXIVLauncher.View
             DalamudBranchRetired.Visibility = Visibility.Collapsed;
 
             ConfigManager.Current.Launcher.UpdatePluginsBeforeLaunch = UpdatePluginsCheck.IsChecked == true;
+            ConfigManager.Current.Launcher.CheckForUpdates = CheckForUpdatesCheck.IsChecked == true;
 
             if (LaunchTimeoutSelect.SelectedItem is ComboBoxItem timeout)
                 ConfigManager.Current.Launcher.LaunchTimeoutSeconds = int.Parse((string)timeout.Tag);

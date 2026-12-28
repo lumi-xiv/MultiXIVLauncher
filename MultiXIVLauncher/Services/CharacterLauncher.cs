@@ -18,6 +18,13 @@ namespace MultiXIVLauncher.Services
     {
         private static readonly string[] GameProcessNames = { "ffxiv_dx11", "ffxiv" };
 
+        private static int _launches;
+
+        /// <summary>
+        /// True from the first character of a launch to the last. Used on the interface thread only.
+        /// </summary>
+        public static bool IsLaunching => _launches > 0;
+
         /// <summary>
         /// Checks that XIVLauncher is where the settings say, and tells the user when it is not.
         /// </summary>
@@ -49,9 +56,17 @@ namespace MultiXIVLauncher.Services
                 return true;
             }
 
-            // The plugins are updated once, even if the first game does not start.
-            return await GroupLaunch.RunAsync(toLaunch, (character, left) =>
-                LaunchCharacterAsync(character, config, owner, CancellationToken.None, left, updatePlugins: character == toLaunch[0]));
+            _launches++;
+            try
+            {
+                // The plugins are updated once, even if the first game does not start.
+                return await GroupLaunch.RunAsync(toLaunch, (character, left) =>
+                    LaunchCharacterAsync(character, config, owner, CancellationToken.None, left, updatePlugins: character == toLaunch[0]));
+            }
+            finally
+            {
+                _launches--;
+            }
         }
 
         /// <summary>
@@ -74,6 +89,7 @@ namespace MultiXIVLauncher.Services
             string error;
             LoadingWindow loading = null;
             ToggleInteractivity(ownerWindow, false);
+            _launches++;
             // Both the caller and the waiting window can cancel.
             using (var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
             {
@@ -108,6 +124,7 @@ namespace MultiXIVLauncher.Services
                 finally
                 {
                     try { loading?.Close(); } catch { /* ignore */ }
+                    _launches--;
                     ToggleInteractivity(ownerWindow, true);
                 }
             }

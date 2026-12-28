@@ -45,6 +45,7 @@
 
         <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button x:Name="CloseBtn" Style="{StaticResource RoundedButton}" Content="Close"
+                    MinWidth="100" Height="30"
                     Click="CloseBtn_Click" IsEnabled="False"/>
         </StackPanel>
     </Grid>

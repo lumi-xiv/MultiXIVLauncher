@@ -60,6 +60,11 @@ namespace MultiXIVLauncher.Models
         public bool UpdatePluginsBeforeLaunch { get; set; } = true;
 
         /// <summary>
+        /// Asks GitHub for a new version of the launcher each time it opens.
+        /// </summary>
+        public bool CheckForUpdates { get; set; } = true;
+
+        /// <summary>
         /// Seconds to wait for the game before giving up. On patch days Dalamud downloads its files first.
         /// </summary>
         public int LaunchTimeoutSeconds { get; set; } = DefaultLaunchTimeout;

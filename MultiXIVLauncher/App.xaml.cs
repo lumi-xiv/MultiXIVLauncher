@@ -5,6 +5,7 @@ using MultiXIVLauncher.Services;
 using System;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Windows;
 
@@ -16,9 +17,24 @@ namespace MultiXIVLauncher
         [System.Runtime.InteropServices.DllImport("kernel32.dll")]
         private static extern bool AllocConsole();
 #endif
-        protected override async void OnStartup(StartupEventArgs e)
+        protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
+
+            if (InterruptedUpdate.StartRepair())
+            {
+                Shutdown();
+                return;
+            }
+            Start(e.Args);
+        }
+
+        /// <summary>
+        /// Everything else. Kept apart so that Core is not loaded before <see cref="InterruptedUpdate"/> has looked.
+        /// </summary>
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private async void Start(string[] args)
+        {
 #if DEBUG
             AllocConsole();
 #endif
@@ -31,36 +47,24 @@ namespace MultiXIVLauncher
             }
 
             // A shortcut that starts a character must not stop on a question.
-            LaunchRequest request = CommandLine.Parse(e.Args);
+            LaunchRequest request = CommandLine.Parse(args);
             bool launchedFromCommandLine = request.Kind != LaunchKind.None || request.Error != null;
 
-            // Files left by an older updater. Nothing depends on it.
-            _ = Task.Run(() =>
+            // Files left by an update, or by an older updater. Nothing depends on it.
+            _ = Task.Run(async () =>
             {
                 try
                 {
-                    LegacyCleanup.Run(AppDomain.CurrentDomain.BaseDirectory);
+                    string appDir = AppDomain.CurrentDomain.BaseDirectory;
+                    LegacyCleanup.Run(appDir);
+                    // The updater closes a few seconds after it opened the launcher.
+                    await new UpdateFolder(appDir).CleanUpAsync(TimeSpan.FromSeconds(10));
                 }
                 catch { /* tried again at the next start */ }
             });
 
             if (!launchedFromCommandLine)
-            {
-                try
-                {
-                    if (await UpdateService.CheckAndOfferAsync())
-                    {
-                        Environment.Exit(0);
-                        return;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Logger.Error("Update check failed: " + ex.Message);
-                }
-
                 await OfferSharedFolderMigrationAsync();
-            }
 
             // After the merge, which moves the same folders.
             _ = Task.Run(SharedStorage.RemoveOldDalamud);
@@ -70,6 +74,8 @@ namespace MultiXIVLauncher
 
             if (launchedFromCommandLine)
                 await CommandLineLauncher.RunAsync(request);
+            else
+                await UpdateService.LookForUpdateAsync();
         }
 
         /// <summary>

@@ -610,18 +610,8 @@ Close this character's game first.</value>
   <data name="Overrides_Dalamud_Title" xml:space="preserve">
     <value>Dalamud configuration</value>
   </data>
-  <data name="Update_Title" xml:space="preserve">
-    <value>Update</value>
-  </data>
   <data name="Update_Error_Integrity" xml:space="preserve">
     <value>The downloaded update failed the integrity check (SHA-256). Nothing was installed.</value>
-  </data>
-  <data name="Update_Prompt" xml:space="preserve">
-    <value>Version {0} is available.
-
-{1}
-
-Install now?</value>
   </data>
   <data name="Update_Error_NoUpdater" xml:space="preserve">
     <value>MultiXIVUpdater.exe was not found next to the launcher. Reinstall from the latest release.</value>
@@ -962,5 +952,32 @@ Launch the next characters anyway? Left: {2}</value>
   </data>
   <data name="Parameter_View_UpdatePlugins_Help" xml:space="preserve">
     <value>In game, Dalamud then only tells you about updates. Clearing this box does not bring automatic updates back: turn them on again in game, for each character. Games launched together may then crash.</value>
+  </data>
+  <data name="Update_Available" xml:space="preserve">
+    <value>Version {0} is available.</value>
+  </data>
+  <data name="Update_Button_News" xml:space="preserve">
+    <value>What's new</value>
+  </data>
+  <data name="Update_Button_Install" xml:space="preserve">
+    <value>Install</value>
+  </data>
+  <data name="Update_Button_Later" xml:space="preserve">
+    <value>Later</value>
+  </data>
+  <data name="Update_Status_Download" xml:space="preserve">
+    <value>Downloading version {0}…</value>
+  </data>
+  <data name="Update_Error_Download" xml:space="preserve">
+    <value>The download failed. Nothing was changed. {0}</value>
+  </data>
+  <data name="Update_Error_Folder" xml:space="preserve">
+    <value>The launcher cannot write in its own folder. Move it to a folder of your own, or install the new version by hand from "What's new".</value>
+  </data>
+  <data name="Parameter_View_CheckUpdates" xml:space="preserve">
+    <value>Look for new versions of the launcher</value>
+  </data>
+  <data name="Parameter_View_CheckUpdates_Help" xml:space="preserve">
+    <value>Asks GitHub each time the launcher opens. Nothing is installed without your click.</value>
   </data>
 </root>
