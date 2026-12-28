@@ -70,16 +70,9 @@ namespace MultiXIVLauncher.Updater
                     return;
                 }
 
-                if (_sha256 != null)
-                {
-                    SetStatus(Strings.Verifying);
-                    if (!await UpdateApplier.VerifySha256Async(_zipPath, _sha256))
-                        throw new InvalidDataException(Strings.BadChecksum);
-                }
-
                 SetStatus(Strings.Installing);
                 var progress = new Progress<double>(p => Progress.Value = p * 100.0);
-                int count = await Task.Run(() => UpdateApplier.Apply(_zipPath, _appDir, progress, Log));
+                int count = await Task.Run(() => UpdateApplier.Install(new UpdateFolder(_appDir), _sha256 ?? "", new Version(0, 0), TimeSpan.FromSeconds(5), progress, Log));
                 Log($"{count} file(s).");
                 updated = true;
 

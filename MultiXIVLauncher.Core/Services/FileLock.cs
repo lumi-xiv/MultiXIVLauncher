@@ -28,18 +28,30 @@ public sealed class FileLock : IDisposable
 	/// <exception cref="IOException">The file cannot be created, for a reason that waiting does not solve.</exception>
 	public static async Task<FileLock> AcquireAsync(string path, CancellationToken ct)
 	{
-		Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 		while (true)
 		{
 			ct.ThrowIfCancellationRequested();
-			try
+			FileLock? free = TryAcquire(path);
+			if (free != null)
 			{
-				return new FileLock(new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None));
+				return free;
 			}
-			catch (IOException ex) when (ex.HResult == SharingViolation)
-			{
-				await Task.Delay(Retry, ct);
-			}
+			await Task.Delay(Retry, ct);
+		}
+	}
+
+	/// <returns>Null when someone else holds the file.</returns>
+	/// <exception cref="IOException">The file cannot be created, for another reason.</exception>
+	public static FileLock? TryAcquire(string path)
+	{
+		Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+		try
+		{
+			return new FileLock(new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None));
+		}
+		catch (IOException ex) when (ex.HResult == SharingViolation)
+		{
+			return null;
 		}
 	}
 

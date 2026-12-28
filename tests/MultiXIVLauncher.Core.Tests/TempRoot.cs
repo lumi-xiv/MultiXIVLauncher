@@ -40,12 +40,36 @@ public sealed class TempRoot : IDisposable
     public void Dalamud(string folder, string assemblyVersion, string track, DateTime lastLaunch)
     {
         string dir = Folder(@"Shared\XIVLauncher\addon\Hooks\" + folder);
-        PersistedAssemblyBuilder library = new(new AssemblyName("Dalamud") { Version = Version.Parse(assemblyVersion) }, typeof(object).Assembly);
-        library.DefineDynamicModule("Dalamud");
-        library.Save(Path.Combine(dir, "Dalamud.dll"));
+        using (FileStream file = File.Create(Path.Combine(dir, "Dalamud.dll")))
+            Library("Dalamud", assemblyVersion, file);
         string info = Path.Combine(dir, "version.json");
         File.WriteAllText(info, $$"""{"AssemblyVersion":"{{folder}}","Track":"{{track}}"}""");
         File.SetLastWriteTimeUtc(info, lastLaunch);
+    }
+
+    private static void Library(string name, string version, Stream destination)
+    {
+        PersistedAssemblyBuilder library = new(new AssemblyName(name) { Version = Version.Parse(version) }, typeof(object).Assembly);
+        library.DefineDynamicModule(name);
+        library.Save(destination);
+    }
+
+    /// <summary>A package of the launcher as GitHub publishes it, with a real library that carries its version.</summary>
+    public string Package(string relative, string version, params (string Name, string Content)[] extra) => Package(relative, version, "", extra);
+
+    public string Package(string relative, string version, string without, params (string Name, string Content)[] extra)
+    {
+        string path = At(relative);
+        using MemoryStream zip = Zip([.. new[] { "MultiXIVLauncher.exe", "MultiXIVUpdater.exe" }.Where(f => f != without).Select(f => (f, "new " + f)), .. extra]);
+        using (ZipArchive archive = new(zip, ZipArchiveMode.Update, leaveOpen: true))
+        using (MemoryStream library = new())
+        {
+            Library("MultiXIVLauncher", version, library);
+            using Stream entry = archive.CreateEntry("MultiXIVLauncher.dll").Open();
+            entry.Write(library.ToArray());
+        }
+        File.WriteAllBytes(path, zip.ToArray());
+        return path;
     }
 
     public static MemoryStream Zip(params (string Name, string Content)[] entries)

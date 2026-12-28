@@ -1,56 +1,70 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Reflection;
 using System.Security.Cryptography;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading;
-using System.Threading.Tasks;
+using MultiXIVLauncher.Core.Services;
 
 namespace MultiXIVLauncher.Core.Update;
 
+/// <summary>
+/// Replaces the files of the launcher, and puts the previous ones back after a failure or a power cut.
+/// The caller holds the lock of the update folder.
+/// </summary>
 public static class UpdateApplier
 {
-	private const string StagingPrefix = ".update-staging-";
+	private const string LauncherLibrary = "MultiXIVLauncher.dll";
 
-	private const string BackupPrefix = ".update-backup-";
+	private static readonly string[] ProtectedTopLevel = ["config.json", "config.json.bak", "Characters", "Presets", "Groups", "Shared", "cache", UpdateFolder.Name];
 
-	private static readonly string[] ProtectedTopLevel = new string[7] { "config.json", "config.json.bak", "Characters", "Presets", "Groups", "Shared", "cache" };
+	/// <summary>
+	/// Folders of the updater of 3.0.2.
+	/// </summary>
+	private static readonly string[] LeftoverPrefixes = [".update-staging-", ".update-backup-"];
 
+	private static readonly string[] Required = ["MultiXIVLauncher.exe", LauncherLibrary, LegacyCleanup.UpdaterExeName];
+
+	/// <summary>
+	/// Names the files an installation in progress replaces and adds, relative to the folder of the launcher.
+	/// </summary>
+	private sealed record InProgress(
+		[property: JsonPropertyName("version")] string Version,
+		[property: JsonPropertyName("replaced")] IReadOnlyList<string> Replaced,
+		[property: JsonPropertyName("added")] IReadOnlyList<string> Added);
+
+	/// <summary>
+	/// True for what belongs to the player: an update never touches it.
+	/// </summary>
 	public static bool IsProtected(string relativePath)
 	{
-		string text = relativePath.Replace('\\', '/').Split('/', 2)[0];
-		if (!ProtectedTopLevel.Contains<string>(text, StringComparer.OrdinalIgnoreCase) && !text.EndsWith(".log", StringComparison.OrdinalIgnoreCase) && !text.StartsWith(".update-staging-", StringComparison.OrdinalIgnoreCase))
-		{
-			return text.StartsWith(".update-backup-", StringComparison.OrdinalIgnoreCase);
-		}
-		return true;
+		string top = relativePath.Replace('\\', '/').Split('/', 2)[0];
+		return ProtectedTopLevel.Contains(top, StringComparer.OrdinalIgnoreCase)
+			|| top.EndsWith(".log", StringComparison.OrdinalIgnoreCase)
+			|| LeftoverPrefixes.Any((string prefix) => top.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
 	}
 
-	public static async Task<bool> VerifySha256Async(string file, string expectedHex)
-	{
-		bool result;
-		await using (FileStream fs = File.OpenRead(file))
-		{
-			result = string.Equals(Convert.ToHexString(await SHA256.HashDataAsync(fs)), expectedHex.Trim(), StringComparison.OrdinalIgnoreCase);
-		}
-		return result;
-	}
-
+	/// <summary>
+	/// Deletes what an older updater left.
+	/// </summary>
 	public static void CleanupLeftovers(string appDir)
 	{
 		if (!Directory.Exists(appDir))
 		{
 			return;
 		}
-		foreach (string item in Directory.EnumerateDirectories(appDir))
+		foreach (string dir in Directory.EnumerateDirectories(appDir))
 		{
-			string fileName = Path.GetFileName(item);
-			if (fileName.StartsWith(".update-staging-", StringComparison.Ordinal) || fileName.StartsWith(".update-backup-", StringComparison.Ordinal))
+			if (LeftoverPrefixes.Any((string prefix) => Path.GetFileName(dir).StartsWith(prefix, StringComparison.Ordinal)))
 			{
 				try
 				{
-					Directory.Delete(item, recursive: true);
+					Directory.Delete(dir, recursive: true);
 				}
 				catch
 				{
@@ -59,146 +73,310 @@ public static class UpdateApplier
 		}
 	}
 
-	public static int Apply(string zipPath, string appDir, IProgress<double>? progress = null, Action<string>? log = null)
+	/// <summary>
+	/// Installs the downloaded package. At every moment, each file of the launcher is either the old or the new one.
+	/// </summary>
+	/// <param name="patience">Longest wait for a file in use.</param>
+	/// <param name="log">Receives the name of each file just before it is replaced.</param>
+	/// <returns>The number of files installed.</returns>
+	/// <exception cref="UpdateException">Its problem says in which state the launcher is.</exception>
+	public static int Install(UpdateFolder folder, string sha256, Version version, TimeSpan patience, IProgress<double>? progress = null, Action<string>? log = null)
 	{
-		appDir = Path.GetFullPath(appDir);
-		string text = Guid.NewGuid().ToString("N").Substring(0, 8);
-		string text2 = Path.Combine(appDir, ".update-staging-" + text);
-		string text3 = Path.Combine(appDir, ".update-backup-" + text);
-		List<(string, string)> list = new List<(string, string)>();
+		// The saved files of an interrupted update are the only good ones.
+		Repair(folder, patience, log);
+
+		// Kept open until the end, so that what was checked is what gets installed.
+		FileStream? package = null;
 		try
 		{
-			foreach (string item in Stage(zipPath, appDir, text2, progress, log))
+			List<string> files;
+			InProgress update;
+			try
 			{
-				string src = Path.Combine(text2, item);
-				string dest = Path.Combine(appDir, item);
-				Directory.CreateDirectory(Path.GetDirectoryName(dest));
-				string saved = null;
-				if (File.Exists(dest))
-				{
-					saved = Path.Combine(text3, item);
-					Directory.CreateDirectory(Path.GetDirectoryName(saved));
-					Retry(delegate
-					{
-						File.Move(dest, saved);
-					});
-				}
-				list.Add((dest, saved));
-				Retry(delegate
-				{
-					File.Move(src, dest);
-				});
-				log?.Invoke("✓ " + item);
+				package = new FileStream(folder.Zip, FileMode.Open, FileAccess.Read, FileShare.Read);
+				CheckHash(package, sha256);
+				files = Unpack(package, folder, progress);
+				CheckContent(folder, files, version);
+				update = new InProgress(
+					version.ToString(),
+					files.Where((string f) => File.Exists(Path.Combine(folder.AppDir, f))).ToList(),
+					files.Where((string f) => !File.Exists(Path.Combine(folder.AppDir, f))).ToList());
+				WaitUntilFree(folder, update.Replaced, patience);
+				Save(folder, update);
 			}
+			catch (Exception ex) when (ex is not UpdateException)
+			{
+				UpdateProblem problem = ex is InvalidDataException or BadImageFormatException ? UpdateProblem.BadPackage : UpdateProblem.NotInstalled;
+				throw new UpdateException(problem, ex.Message, null, ex);
+			}
+
+			HashSet<string> done = [];
+			try
+			{
+				foreach (string file in files)
+				{
+					log?.Invoke(file);
+					string dest = Path.Combine(folder.AppDir, file);
+					Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+					FsUtil.Retry(() => { File.Move(Path.Combine(folder.New, file), dest, overwrite: true); return true; });
+					done.Add(file);
+					progress?.Report(0.5 + 0.5 * done.Count / files.Count);
+				}
+				RemoveMarker(folder);
+			}
+			catch (Exception ex)
+			{
+				InProgress changed = new(update.Version, update.Replaced.Where(done.Contains).ToList(), update.Added.Where(done.Contains).ToList());
+				PutBack(folder, changed, patience, log);
+				throw new UpdateException(UpdateProblem.RolledBack, ex.Message, null, ex);
+			}
+			return files.Count;
 		}
-		catch
+		finally
 		{
-			log?.Invoke("Failed: going back to the previous version…");
-			foreach (var (text4, text5) in Enumerable.Reverse(list))
+			package?.Dispose();
+		}
+	}
+
+	/// <summary>
+	/// Puts the previous version back after an update that was interrupted. Does nothing when there is none.
+	/// The saved files are kept until the end, so it can itself be interrupted.
+	/// </summary>
+	public static void Repair(UpdateFolder folder, TimeSpan patience, Action<string>? log = null)
+	{
+		if (!folder.NeedsRepair)
+		{
+			return;
+		}
+		InProgress? update = null;
+		Exception? cause = null;
+		try
+		{
+			update = JsonSerializer.Deserialize<InProgress>(File.ReadAllText(folder.Marker));
+		}
+		catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+		{
+			cause = ex;
+		}
+		if (update?.Replaced == null || update.Added == null || !update.Replaced.Concat(update.Added).All((string f) => IsOurs(folder, f)))
+		{
+			throw new UpdateException(UpdateProblem.RestoreFailed, "The list of the replaced files cannot be used.", folder.Old, cause);
+		}
+		PutBack(folder, update, patience, log);
+	}
+
+	private static void CheckHash(FileStream package, string sha256)
+	{
+		if (!string.Equals(Convert.ToHexString(SHA256.HashData(package)), sha256, StringComparison.OrdinalIgnoreCase))
+		{
+			throw new InvalidDataException("The SHA-256 of the package is not the expected one.");
+		}
+		package.Position = 0;
+	}
+
+	/// <returns>The files of the package, without those of the player.</returns>
+	private static List<string> Unpack(FileStream package, UpdateFolder folder, IProgress<double>? progress)
+	{
+		FsUtil.DeleteDirectorySafe(folder.New);
+		FsUtil.DeleteDirectorySafe(folder.Old);
+		Directory.CreateDirectory(folder.New);
+		Directory.CreateDirectory(folder.Old);
+
+		List<string> files = [];
+		using ZipArchive zip = new(package, ZipArchiveMode.Read, leaveOpen: true);
+		List<ZipArchiveEntry> entries = zip.Entries.Where((ZipArchiveEntry e) => e.Name.Length > 0).ToList();
+		for (int i = 0; i < entries.Count; i++)
+		{
+			string file = Path.GetRelativePath(folder.AppDir, Path.GetFullPath(entries[i].FullName, folder.AppDir));
+			if (!IsInside(file))
+			{
+				throw new InvalidDataException("Path outside the folder of the launcher: " + entries[i].FullName);
+			}
+			if (!IsProtected(file))
+			{
+				using Stream content = entries[i].Open();
+				WriteThrough(content, Path.Combine(folder.New, file));
+				files.Add(file);
+			}
+			progress?.Report(0.5 * (i + 1) / entries.Count);
+		}
+		return files.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+	}
+
+	private static void CheckContent(UpdateFolder folder, List<string> files, Version version)
+	{
+		string? missing = Required.FirstOrDefault((string f) => !files.Contains(f, StringComparer.OrdinalIgnoreCase));
+		if (missing != null)
+		{
+			throw new InvalidDataException(missing + " is missing from the package.");
+		}
+		Version found = AssemblyName.GetAssemblyName(Path.Combine(folder.New, LauncherLibrary)).Version ?? new Version(0, 0);
+		if (LauncherRelease.ThreeParts(found) != LauncherRelease.ThreeParts(version))
+		{
+			throw new InvalidDataException($"The package contains version {found} instead of {version}.");
+		}
+	}
+
+	/// <summary>
+	/// Windows refuses to open for writing a file that another program uses or runs.
+	/// </summary>
+	private static void WaitUntilFree(UpdateFolder folder, IEnumerable<string> files, TimeSpan patience)
+	{
+		Stopwatch waited = Stopwatch.StartNew();
+		foreach (string file in files)
+		{
+			string path = Path.Combine(folder.AppDir, file);
+			AllowWriting(path);
+			while (true)
 			{
 				try
 				{
-					if (File.Exists(text4))
-					{
-						File.Delete(text4);
-					}
-					if (text5 != null && File.Exists(text5))
-					{
-						File.Move(text5, text4);
-					}
+					new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None).Dispose();
+					break;
 				}
-				catch (Exception ex)
+				catch (IOException) when (waited.Elapsed < patience)
 				{
-					log?.Invoke("Could not restore " + text4 + ": " + ex.Message);
+					Thread.Sleep(100);
+				}
+				catch (IOException ex)
+				{
+					throw new UpdateException(UpdateProblem.FileInUse, ex.Message, file, ex);
 				}
 			}
-			TryDelete(text2);
-			TryDelete(text3);
-			throw;
 		}
-		TryDelete(text2);
-		progress?.Report(1.0);
-		TryDelete(text3);
-		return list.Count;
 	}
 
-	private static List<string> Stage(string zipPath, string appDir, string staging, IProgress<double>? progress, Action<string>? log)
+	/// <summary>
+	/// Copies the files that will be replaced. The marker comes last: from then on, the copies are complete.
+	/// </summary>
+	private static void Save(UpdateFolder folder, InProgress update)
 	{
-		Directory.CreateDirectory(staging);
-		string value = Path.GetFullPath(staging) + Path.DirectorySeparatorChar;
-		List<string> list = new List<string>();
-		using ZipArchive zipArchive = ZipFile.OpenRead(zipPath);
-		long num = zipArchive.Entries.Where((ZipArchiveEntry e) => !string.IsNullOrEmpty(e.Name)).Sum((ZipArchiveEntry e) => e.Length);
-		long num2 = 0L;
-		foreach (ZipArchiveEntry entry in zipArchive.Entries)
+		foreach (string file in update.Replaced)
 		{
-			if (string.IsNullOrEmpty(entry.Name))
-			{
-				continue;
-			}
-			string text = entry.FullName.Replace('\\', '/');
-			string fullPath = Path.GetFullPath(Path.Combine(staging, text));
-			if (!fullPath.StartsWith(value, StringComparison.OrdinalIgnoreCase))
-			{
-				throw new InvalidDataException("Invalid archive: path outside the destination folder (" + entry.FullName + ").");
-			}
-			if (IsProtected(text))
-			{
-				log?.Invoke("↷ skipped (user data): " + text);
-				num2 += entry.Length;
-				continue;
-			}
-			Directory.CreateDirectory(Path.GetDirectoryName(fullPath));
-			using (Stream stream = entry.Open())
-			{
-				using FileStream fileStream = new FileStream(fullPath, FileMode.Create, FileAccess.Write, FileShare.None);
-				byte[] array = new byte[131072];
-				int num3;
-				while ((num3 = stream.Read(array, 0, array.Length)) > 0)
-				{
-					fileStream.Write(array, 0, num3);
-					num2 += num3;
-					if (num > 0)
-					{
-						progress?.Report(Math.Min(0.9, 0.9 * (double)num2 / (double)num));
-					}
-				}
-			}
-			list.Add(text);
+			using FileStream source = File.OpenRead(Path.Combine(folder.AppDir, file));
+			WriteThrough(source, Path.Combine(folder.Old, file));
 		}
-		progress?.Report(0.9);
-		return list;
+		string draft = folder.Marker + ".tmp";
+		using (MemoryStream json = new(JsonSerializer.SerializeToUtf8Bytes(update)))
+		{
+			WriteThrough(json, draft);
+		}
+		File.Move(draft, folder.Marker, overwrite: true);
 	}
 
-	private static void Retry(Action action)
+	private static void PutBack(UpdateFolder folder, InProgress update, TimeSpan patience, Action<string>? log)
 	{
-		int num = 1;
-		while (true)
+		Stopwatch waited = Stopwatch.StartNew();
+		Exception? failure = null;
+		void Try(string file, Action<string> action)
+		{
+			log?.Invoke(file);
+			while (true)
+			{
+				try
+				{
+					action(Path.Combine(folder.AppDir, file));
+					return;
+				}
+				catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+				{
+					if (waited.Elapsed >= patience || ex is FileNotFoundException or DirectoryNotFoundException)
+					{
+						// The others are put back all the same.
+						failure ??= ex;
+						return;
+					}
+					Thread.Sleep(100);
+				}
+			}
+		}
+
+		foreach (string file in update.Replaced)
+		{
+			Try(file, delegate(string dest)
+			{
+				byte[] saved = File.ReadAllBytes(Path.Combine(folder.Old, file));
+				if (File.Exists(dest) && File.ReadAllBytes(dest).AsSpan().SequenceEqual(saved))
+				{
+					return;
+				}
+				string draft = Path.Combine(folder.Dir, "back.tmp");
+				using (MemoryStream source = new(saved))
+				{
+					WriteThrough(source, draft);
+				}
+				AllowWriting(dest);
+				File.Move(draft, dest, overwrite: true);
+			});
+		}
+		foreach (string file in update.Added)
+		{
+			Try(file, delegate(string dest)
+			{
+				if (File.Exists(dest))
+				{
+					AllowWriting(dest);
+					File.Delete(dest);
+				}
+				string? dir = Path.GetDirectoryName(dest);
+				if (Directory.Exists(dir) && !FsUtil.SamePath(dir, folder.AppDir) && FsUtil.IsEmpty(dir))
+				{
+					Directory.Delete(dir);
+				}
+			});
+		}
+		if (failure == null)
 		{
 			try
 			{
-				action();
-				break;
+				RemoveMarker(folder);
+				return;
 			}
-			catch (Exception ex) when (((ex is IOException || ex is UnauthorizedAccessException) ? true : false) && num < 5)
+			catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
 			{
-				Thread.Sleep(200 * num);
+				failure = ex;
 			}
-			num++;
+		}
+		throw new UpdateException(UpdateProblem.RestoreFailed, failure.Message, folder.Old, failure);
+	}
+
+	private static void RemoveMarker(UpdateFolder folder)
+	{
+		FsUtil.Retry(() => { File.Delete(folder.Marker); return true; });
+	}
+
+	private static bool IsOurs(UpdateFolder folder, string? file)
+	{
+		if (string.IsNullOrWhiteSpace(file))
+		{
+			return false;
+		}
+		string relative = Path.GetRelativePath(folder.AppDir, Path.GetFullPath(file, folder.AppDir));
+		return IsInside(relative) && !IsProtected(relative);
+	}
+
+	/// <param name="relative">Given by Path.GetRelativePath.</param>
+	private static bool IsInside(string relative)
+	{
+		return relative != "." && relative != ".." && !relative.StartsWith(@"..\", StringComparison.Ordinal) && !Path.IsPathRooted(relative);
+	}
+
+	private static void AllowWriting(string path)
+	{
+		if (File.Exists(path) && (File.GetAttributes(path) & FileAttributes.ReadOnly) != 0)
+		{
+			File.SetAttributes(path, FileAttributes.Normal);
 		}
 	}
 
-	private static void TryDelete(string dir)
+	/// <summary>
+	/// Writes a file and waits until it is really on the disk: a power cut could otherwise leave it empty.
+	/// </summary>
+	private static void WriteThrough(Stream source, string path)
 	{
-		try
-		{
-			if (Directory.Exists(dir))
-			{
-				Directory.Delete(dir, recursive: true);
-			}
-		}
-		catch
-		{
-		}
+		Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+		using FileStream file = new(path, FileMode.Create, FileAccess.Write, FileShare.None);
+		source.CopyTo(file);
+		file.Flush(flushToDisk: true);
 	}
 }
