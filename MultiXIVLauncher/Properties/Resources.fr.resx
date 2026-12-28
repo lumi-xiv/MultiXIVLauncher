@@ -901,4 +901,8 @@ Elle peut ne pas relire des réglages écrits par la version de test.</value>
   <data name="Plugins_Status_OtherDalamud" xml:space="preserve">
     <value>La version de Dalamud a été changée dans les paramètres : cette page en tiendra compte après le prochain lancement.</value>
   </data>
+  <data name="LauncherStatus_WaitingForCode" xml:space="preserve">
+    <value>En attente du code à usage unique de {0}…
+Envoyez-le depuis votre téléphone ou tapez-le dans XIVLauncher.</value>
+  </data>
 </root>

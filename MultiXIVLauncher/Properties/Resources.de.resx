@@ -901,4 +901,8 @@ Sie kann Einstellungen der Testversion möglicherweise nicht lesen.</value>
   <data name="Plugins_Status_OtherDalamud" xml:space="preserve">
     <value>Die Dalamud-Version wurde in den Einstellungen geändert: Diese Seite richtet sich nach dem nächsten Start danach.</value>
   </data>
+  <data name="LauncherStatus_WaitingForCode" xml:space="preserve">
+    <value>Warten auf das Einmalpasswort von {0} …
+Senden Sie es vom Smartphone oder geben Sie es in XIVLauncher ein.</value>
+  </data>
 </root>

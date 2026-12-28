@@ -901,4 +901,8 @@ It may not read settings written by the testing version.</value>
   <data name="Plugins_Status_OtherDalamud" xml:space="preserve">
     <value>The Dalamud version was changed in the settings: this page follows it after the next launch.</value>
   </data>
+  <data name="LauncherStatus_WaitingForCode" xml:space="preserve">
+    <value>Waiting for the one-time code of {0}…
+Send it from your phone or type it in XIVLauncher.</value>
+  </data>
 </root>

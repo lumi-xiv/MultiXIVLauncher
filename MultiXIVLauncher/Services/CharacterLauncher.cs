@@ -134,6 +134,7 @@ namespace MultiXIVLauncher.Services
                 var gameProc = await WaitForGameStartAsync(
                     baseline,
                     effectiveTimeout,
+                    character.Name,
                     progress: title => loading.SetStatus(title),
                     cancellationToken: effectiveToken);
 
@@ -170,10 +171,12 @@ namespace MultiXIVLauncher.Services
         private static async Task<Process> WaitForGameStartAsync(
             HashSet<int> baselinePids,
             TimeSpan timeout,
+            string characterName,
             Action<string> progress = null,
             CancellationToken cancellationToken = default)
         {
-            var start = DateTime.UtcNow;
+            var clock = new LaunchClock(timeout);
+            long lastCheck = Stopwatch.GetTimestamp();
 
             while (true)
             {
@@ -194,10 +197,18 @@ namespace MultiXIVLauncher.Services
                 if (candidate != null)
                     return candidate;
 
-                if (DateTime.UtcNow - start > timeout)
+                // The time spent waiting for the one-time code is not counted.
+                long now = Stopwatch.GetTimestamp();
+                bool codeAwaited = OneTimeCode.IsAwaited();
+                clock.Add(Stopwatch.GetElapsedTime(lastCheck, now), codeAwaited);
+                lastCheck = now;
+
+                if (clock.Expired)
                     throw new TimeoutException(LanguageManager.T("Launch_Error_Timeout"));
 
-                progress?.Invoke(Properties.Resources.LauncherStatus_WaitingForGame); // ex: "Démarrage du jeu…"
+                progress?.Invoke(codeAwaited
+                    ? LanguageManager.T("LauncherStatus_WaitingForCode", characterName)
+                    : Properties.Resources.LauncherStatus_WaitingForGame);
                 await Task.Delay(1500, cancellationToken);
             }
         }
