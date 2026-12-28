@@ -133,6 +133,69 @@ namespace MultiXIVLauncher.Properties {
         }
         
         /// <summary>
+        ///   Recherche une chaîne localisée semblable à Apply preset.
+        /// </summary>
+        internal static string Character_Edit_Button_ApplyPreset {
+            get {
+                return ResourceManager.GetString("Character_Edit_Button_ApplyPreset", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Choosing a preset does not change any file. Apply it to replace this character's settings..
+        /// </summary>
+        internal static string Character_Edit_Label_ApplyPreset {
+            get {
+                return ResourceManager.GetString("Character_Edit_Label_ApplyPreset", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Apply the preset "{0}" to {1}?.
+        /// </summary>
+        internal static string Character_Edit_ApplyPreset_Confirm {
+            get {
+                return ResourceManager.GetString("Character_Edit_ApplyPreset_Confirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à {0} is in game. Close the game before applying a preset..
+        /// </summary>
+        internal static string Character_Edit_ApplyPreset_Running {
+            get {
+                return ResourceManager.GetString("Character_Edit_ApplyPreset_Running", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à Preset "{0}" applied to {1}..
+        /// </summary>
+        internal static string Character_Edit_ApplyPreset_Done {
+            get {
+                return ResourceManager.GetString("Character_Edit_ApplyPreset_Done", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à The folder of the preset "{0}" was not found:.
+        /// </summary>
+        internal static string Character_Edit_ApplyPreset_NotFound {
+            get {
+                return ResourceManager.GetString("Character_Edit_ApplyPreset_NotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Recherche une chaîne localisée semblable à The preset could not be fully applied:.
+        /// </summary>
+        internal static string Character_Edit_ApplyPreset_Failed {
+            get {
+                return ResourceManager.GetString("Character_Edit_ApplyPreset_Failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Recherche une chaîne localisée semblable à Edit Character.
         /// </summary>
         internal static string Character_Edit_Label_Title {

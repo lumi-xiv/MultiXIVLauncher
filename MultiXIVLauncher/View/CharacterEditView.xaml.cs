@@ -1,6 +1,8 @@
-﻿using MultiXIVLauncher.Models;
+﻿using MultiXIVLauncher.Core.Services;
+using MultiXIVLauncher.Models;
 using MultiXIVLauncher.Services;
 using MultiXIVLauncher.Utils;
+using MultiXIVLauncher.View.Components;
 using MultiXIVLauncher.View.Headers;
 using System.Diagnostics;
 using System.Linq;
@@ -37,6 +39,7 @@ namespace MultiXIVLauncher.View
             // Fill preset list and select the correct one
             PopulatePresets();
             SelectCurrentPreset();
+            UpdateApplyButton();
         }
 
         /// <summary>
@@ -84,6 +87,83 @@ namespace MultiXIVLauncher.View
 
             if (CmbPreset.SelectedItem is ComboBoxItem sel && sel.Tag is int id)
                 CurrentCharacter.PresetId = id;
+
+            UpdateApplyButton();
+        }
+
+        /// <summary>
+        /// The preset can only be applied when one is selected.
+        /// </summary>
+        private void UpdateApplyButton()
+        {
+            BtnApplyPreset.IsEnabled = CurrentCharacter.PresetId > 0;
+            BtnApplyPreset.Opacity = BtnApplyPreset.IsEnabled ? 1 : 0.4;
+        }
+
+        /// <summary>
+        /// Copies the files of the selected preset over those of this character, after confirmation.
+        /// This is the only place where a preset overwrites the settings of a character.
+        /// </summary>
+        private async void ApplyPreset_Click(object sender, RoutedEventArgs e)
+        {
+            string title = Properties.Resources.Character_Edit_Button_ApplyPreset;
+            var preset = ConfigManager.Current.Presets.FirstOrDefault(p => p.Id == CurrentCharacter.PresetId);
+            if (preset == null)
+                return;
+
+            var layout = new DataLayout(AppDomain.CurrentDomain.BaseDirectory);
+            string presetDir = System.IO.Path.Combine(layout.PresetsDir, preset.Name);
+            if (!System.IO.Directory.Exists(presetDir))
+            {
+                Logger.Warn($"Preset directory not found for '{preset.Name}' at '{presetDir}'.");
+                MessageBox.Show(string.Format(Properties.Resources.Character_Edit_ApplyPreset_NotFound, preset.Name, presetDir),
+                                title, MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            // The game rewrites its settings when it closes, which would undo the copy.
+            if (CharacterProcessRegistry.TryGetProcess(CurrentCharacter.Id.ToString(), out _))
+            {
+                MessageBox.Show(string.Format(Properties.Resources.Character_Edit_ApplyPreset_Running, CurrentCharacter.Name),
+                                title, MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            var answer = MessageBox.Show(
+                string.Format(Properties.Resources.Character_Edit_ApplyPreset_Confirm, preset.Name, CurrentCharacter.Name),
+                title, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+            if (answer != MessageBoxResult.Yes)
+                return;
+
+            var mainWindow = (LauncherWindow)Application.Current.MainWindow;
+            var overlay = new LoadingOverlay();
+            Panel.SetZIndex(overlay, 9999);
+            mainWindow.OverlayContainer.Children.Add(overlay);
+            overlay.UpdateStatus(title);
+
+            string? error = null;
+            try
+            {
+                string characterDir = layout.CharacterRoot(CurrentCharacter.Id);
+                await Task.Run(() => FsUtil.CopyDirectory(presetDir, characterDir, true, Array.Empty<string>()));
+                Logger.Info($"Preset '{preset.Name}' applied to '{CurrentCharacter.Name}' (ID: {CurrentCharacter.Id}).");
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+                Logger.Error($"Failed to apply preset '{preset.Name}' to '{CurrentCharacter.Name}': {ex.Message}");
+            }
+            finally
+            {
+                mainWindow.OverlayContainer.Children.Remove(overlay);
+            }
+
+            if (error == null)
+                MessageBox.Show(string.Format(Properties.Resources.Character_Edit_ApplyPreset_Done, preset.Name, CurrentCharacter.Name),
+                                title, MessageBoxButton.OK, MessageBoxImage.Information);
+            else
+                MessageBox.Show(string.Format(Properties.Resources.Character_Edit_ApplyPreset_Failed, error),
+                                title, MessageBoxButton.OK, MessageBoxImage.Error);
         }
 
         /// <summary>

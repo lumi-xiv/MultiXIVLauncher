@@ -92,7 +92,18 @@
                             <ComboBoxItem Content="Preset 2"/>
                             <ComboBoxItem Content="Preset 3"/>
                         </ComboBox>
+
+                        <Button x:Name="BtnApplyPreset"
+                                services:LanguageBehavior.Key="Character_Edit_Button_ApplyPreset"
+                                MinWidth="160" Height="34"
+                                Margin="12,0,0,0"
+                                Style="{StaticResource RoundedButton}"
+                                Click="ApplyPreset_Click"/>
                     </StackPanel>
+
+                    <TextBlock services:LanguageBehavior.Key="Character_Edit_Label_ApplyPreset"
+                               Style="{StaticResource BodyText}" Opacity="0.8"
+                               TextWrapping="Wrap"/>
                 </StackPanel>
             </Border>
 

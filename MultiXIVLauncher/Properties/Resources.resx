@@ -201,6 +201,33 @@
   <data name="Character_Edit_Label_Preset" xml:space="preserve">
     <value>Preset:</value>
   </data>
+  <data name="Character_Edit_Button_ApplyPreset" xml:space="preserve">
+    <value>Apply preset</value>
+  </data>
+  <data name="Character_Edit_Label_ApplyPreset" xml:space="preserve">
+    <value>Choosing a preset does not change any file. Apply it to replace this character's settings.</value>
+  </data>
+  <data name="Character_Edit_ApplyPreset_Confirm" xml:space="preserve">
+    <value>Apply the preset "{0}" to {1}?
+
+The game, Dalamud and plugin settings of this character that are also in the preset will be overwritten. This cannot be undone.
+
+Close this character's game first.</value>
+  </data>
+  <data name="Character_Edit_ApplyPreset_Running" xml:space="preserve">
+    <value>{0} is in game. Close the game before applying a preset.</value>
+  </data>
+  <data name="Character_Edit_ApplyPreset_Done" xml:space="preserve">
+    <value>Preset "{0}" applied to {1}.</value>
+  </data>
+  <data name="Character_Edit_ApplyPreset_NotFound" xml:space="preserve">
+    <value>The folder of the preset "{0}" was not found:
+{1}</value>
+  </data>
+  <data name="Character_Edit_ApplyPreset_Failed" xml:space="preserve">
+    <value>The preset could not be fully applied:
+{0}</value>
+  </data>
   <data name="Character_Edit_Label_Folder" xml:space="preserve">
     <value>Character Folder</value>
   </data>

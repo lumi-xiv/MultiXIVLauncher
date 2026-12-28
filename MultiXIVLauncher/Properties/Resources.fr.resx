@@ -201,6 +201,33 @@
   <data name="Character_Edit_Label_Preset" xml:space="preserve">
     <value>Preset :</value>
   </data>
+  <data name="Character_Edit_Button_ApplyPreset" xml:space="preserve">
+    <value>Appliquer le preset</value>
+  </data>
+  <data name="Character_Edit_Label_ApplyPreset" xml:space="preserve">
+    <value>Choisir un preset ne modifie aucun fichier. Appliquez-le pour remplacer les réglages de ce personnage.</value>
+  </data>
+  <data name="Character_Edit_ApplyPreset_Confirm" xml:space="preserve">
+    <value>Appliquer le preset « {0} » à {1} ?
+
+Les réglages du jeu, de Dalamud et des plugins de ce personnage qui existent aussi dans le preset seront écrasés. Cette action est irréversible.
+
+Fermez d'abord le jeu de ce personnage.</value>
+  </data>
+  <data name="Character_Edit_ApplyPreset_Running" xml:space="preserve">
+    <value>{0} est en jeu. Fermez le jeu avant d'appliquer un preset.</value>
+  </data>
+  <data name="Character_Edit_ApplyPreset_Done" xml:space="preserve">
+    <value>Preset « {0} » appliqué à {1}.</value>
+  </data>
+  <data name="Character_Edit_ApplyPreset_NotFound" xml:space="preserve">
+    <value>Le dossier du preset « {0} » est introuvable :
+{1}</value>
+  </data>
+  <data name="Character_Edit_ApplyPreset_Failed" xml:space="preserve">
+    <value>Le preset n'a pas pu être appliqué entièrement :
+{0}</value>
+  </data>
   <data name="Character_Edit_Label_Folder" xml:space="preserve">
     <value>Dossier du personnage</value>
   </data>

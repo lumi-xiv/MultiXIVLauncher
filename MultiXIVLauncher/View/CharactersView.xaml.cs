@@ -283,39 +283,6 @@ namespace MultiXIVLauncher.View
                     {
                         Logger.Error($"Error updating Lodestone for '{character.Name}': {ex.Message}");
                     }
-
-                    try
-                    {
-                        if (character.PresetId > 0)
-                        {
-                            var preset = ConfigManager.Current.Presets.FirstOrDefault(p => p.Id == character.PresetId);
-                            if (preset != null)
-                            {
-                                string presetDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Presets", preset.Name);
-                                if (Directory.Exists(presetDir))
-                                {
-                                    string characterDir = Path.Combine(charactersRoot, character.Id.ToString());
-                                    Directory.CreateDirectory(characterDir);
-                                    overlay.UpdateStatus($"Applying preset '{preset.Name}' to {character.Name}...");
-                                    await CopyDirectoryAsync(presetDir, characterDir, overwrite: true);
-                                }
-                                else
-                                {
-                                    Logger.Warn($"Preset directory not found for '{preset.Name}' at '{presetDir}'.");
-                                }
-                            }
-                            else
-                            {
-                                Logger.Warn($"No preset found for ID {character.PresetId} (Character '{character.Name}').");
-                            }
-                        }
-
-
-                    }
-                    catch (Exception ex)
-                    {
-                        Logger.Error($"Failed to copy preset (Id={character.PresetId}) for '{character.Name}': {ex.Message}");
-                    }
                 }
 
                 overlay.UpdateStatus("Saving configuration...");
@@ -327,23 +294,6 @@ namespace MultiXIVLauncher.View
             {
                 mainWindow.OverlayContainer.Children.Remove(overlay);
             }
-        }
-
-        private static Task CopyDirectoryAsync(string sourceDir, string destDir, bool overwrite)
-        {
-            return Task.Run(() =>
-            {
-                foreach (var dir in Directory.GetDirectories(sourceDir, "*", SearchOption.AllDirectories))
-                    Directory.CreateDirectory(Path.Combine(destDir, Path.GetRelativePath(sourceDir, dir)));
-
-                foreach (var file in Directory.GetFiles(sourceDir, "*", SearchOption.AllDirectories))
-                {
-                    var relative = Path.GetRelativePath(sourceDir, file);
-                    var destFile = Path.Combine(destDir, relative);
-                    Directory.CreateDirectory(Path.GetDirectoryName(destFile)!);
-                    File.Copy(file, destFile, overwrite);
-                }
-            });
         }
 
         private void AnimateCardAppearance(Border card)

@@ -201,6 +201,33 @@
   <data name="Character_Edit_Label_Preset" xml:space="preserve">
     <value>Preset:</value>
   </data>
+  <data name="Character_Edit_Button_ApplyPreset" xml:space="preserve">
+    <value>Preset anwenden</value>
+  </data>
+  <data name="Character_Edit_Label_ApplyPreset" xml:space="preserve">
+    <value>Die Auswahl eines Presets ändert keine Dateien. Wenden Sie es an, um die Einstellungen dieses Charakters zu ersetzen.</value>
+  </data>
+  <data name="Character_Edit_ApplyPreset_Confirm" xml:space="preserve">
+    <value>Preset „{0}“ auf {1} anwenden?
+
+Die Spiel-, Dalamud- und Plugin-Einstellungen dieses Charakters, die auch im Preset enthalten sind, werden überschrieben. Dies kann nicht rückgängig gemacht werden.
+
+Schließen Sie zuerst das Spiel dieses Charakters.</value>
+  </data>
+  <data name="Character_Edit_ApplyPreset_Running" xml:space="preserve">
+    <value>{0} ist im Spiel. Schließen Sie das Spiel, bevor Sie ein Preset anwenden.</value>
+  </data>
+  <data name="Character_Edit_ApplyPreset_Done" xml:space="preserve">
+    <value>Preset „{0}“ wurde auf {1} angewendet.</value>
+  </data>
+  <data name="Character_Edit_ApplyPreset_NotFound" xml:space="preserve">
+    <value>Der Ordner des Presets „{0}“ wurde nicht gefunden:
+{1}</value>
+  </data>
+  <data name="Character_Edit_ApplyPreset_Failed" xml:space="preserve">
+    <value>Das Preset konnte nicht vollständig angewendet werden:
+{0}</value>
+  </data>
   <data name="Character_Edit_Label_Folder" xml:space="preserve">
     <value>Charakter-Ordner</value>
   </data>
