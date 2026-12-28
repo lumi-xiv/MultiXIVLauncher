@@ -35,6 +35,19 @@ public static class FsUtil
 		Directory.Delete(path, recursive: false);
 	}
 
+	/// <summary>
+	/// Name of the folder that holds a preset: its name, with spaces and forbidden characters replaced by "_".
+	/// </summary>
+	public static string PresetFolderName(string? presetName)
+	{
+		if (string.IsNullOrWhiteSpace(presetName))
+		{
+			return "Preset";
+		}
+		char[] invalid = Path.GetInvalidFileNameChars();
+		return new string(presetName.Replace(' ', '_').Trim().Select((char c) => invalid.Contains(c) ? '_' : c).ToArray());
+	}
+
 	public static long SizeOf(string path)
 	{
 		if (!Directory.Exists(path) || IsLink(path))

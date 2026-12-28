@@ -26,7 +26,7 @@ namespace MultiXIVLauncher.Utils
         public static readonly TimeSpan FreshFor = TimeSpan.FromMinutes(15);
 
         /// <summary>
-        /// Returns the client shared by all updates. A client that failed to start is forgotten, so the next call tries again.
+        /// Returns the client shared by all updates. A client that failed or timed out is forgotten, so the next call tries again.
         /// </summary>
         private static Task<LodestoneClient> GetClient()
         {
@@ -40,7 +40,7 @@ namespace MultiXIVLauncher.Utils
                         if (_client == failed)
                             _client = null;
                     }
-                }, TaskContinuationOptions.OnlyOnFaulted);
+                }, TaskContinuationOptions.NotOnRanToCompletion);
                 return client;
             }
         }

@@ -78,7 +78,7 @@ namespace MultiXIVLauncher.View
                 if (!Directory.Exists(presetsBase))
                     Directory.CreateDirectory(presetsBase);
 
-                string normalized = SanitizeFolderName(newPresetName);
+                string normalized = FsUtil.PresetFolderName(newPresetName);
                 string presetDir = Path.Combine(presetsBase, normalized);
 
                 var newPreset = new Preset
@@ -114,15 +114,6 @@ namespace MultiXIVLauncher.View
             int max1 = tempPresets.Count == 0 ? 0 : tempPresets.Max(p => p.Id);
             int max2 = ConfigManager.Current.Presets.Count == 0 ? 0 : ConfigManager.Current.Presets.Max(p => p.Id);
             return Math.Max(max1, max2) + 1;
-        }
-
-        private static string SanitizeFolderName(string input)
-        {
-            if (string.IsNullOrWhiteSpace(input)) return "Preset";
-            string s = input.Replace(' ', '_').Trim();
-            var invalid = Path.GetInvalidFileNameChars();
-            s = new string(s.Select(ch => invalid.Contains(ch) ? '_' : ch).ToArray());
-            return string.IsNullOrWhiteSpace(s) ? "Preset" : s;
         }
 
         private void AddPresetCard(Preset preset, bool animate = true)
@@ -239,7 +230,7 @@ namespace MultiXIVLauncher.View
 
                 foreach (var p in tempPresets)
                 {
-                    string normalized = SanitizeFolderName(p.Name ?? "Preset");
+                    string normalized = FsUtil.PresetFolderName(p.Name ?? "Preset");
                     string desiredPath = Path.Combine(presetsBasePath, normalized);
 
                     // Rename/move folder if necessary

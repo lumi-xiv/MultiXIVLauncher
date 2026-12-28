@@ -110,7 +110,7 @@ namespace MultiXIVLauncher.View
             string oldPath = currentPreset.FolderPath ?? "";
 
             // New normalized folder name
-            string normalized = SanitizeFolderName(newDisplayName);
+            string normalized = FsUtil.PresetFolderName(newDisplayName);
             string newPath = Path.Combine(presetsBase, normalized);
 
             // Ensure base directory exists
@@ -173,21 +173,6 @@ namespace MultiXIVLauncher.View
             downloadWindow.ShowDialog();
         }
 
-
-        private static string SanitizeFolderName(string input)
-        {
-            if (string.IsNullOrWhiteSpace(input)) return "Preset";
-
-            // Replace spaces with underscores
-            string s = input.Replace(' ', '_').Trim();
-
-            // Remove/replace invalid file name chars
-            var invalid = Path.GetInvalidFileNameChars();
-            s = new string(s.Select(ch => invalid.Contains(ch) ? '_' : ch).ToArray());
-
-            // Avoid empty name after sanitization
-            return string.IsNullOrWhiteSpace(s) ? "Preset" : s;
-        }
 
         private static void TryDeleteDirectorySafe(string path)
         {
