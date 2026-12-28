@@ -1,4 +1,5 @@
-﻿using MultiXIVLauncher.Core.Overrides;
+﻿using MultiXIVLauncher.Core.Dalamud;
+using MultiXIVLauncher.Core.Overrides;
 using MultiXIVLauncher.Core.Plugins;
 using MultiXIVLauncher.Core.Services;
 using MultiXIVLauncher.Models;
@@ -115,6 +116,26 @@ namespace MultiXIVLauncher.Services
             string[] folders = Folders(config);
             return config.Characters.Any(c => Store.NeedsMigration(folders, c.Id))
                 || config.Presets.Any(p => PresetDirs(p).Any(dir => Store.PresetNeedsMigration(folders, dir)));
+        }
+
+        /// <summary>
+        /// Removes the old versions of Dalamud from the shared folders, unless an open game may use them.
+        /// </summary>
+        public static void RemoveOldDalamud()
+        {
+            try
+            {
+                if (CharacterLauncher.RunningGames().Any(modules => modules == null || OldDalamud.MayBeUsedBy(Layout, modules)))
+                    return;
+
+                var cleanup = OldDalamud.Remove(Layout);
+                if (cleanup.Removed.Count > 0)
+                    Logger.Info($"Old versions of Dalamud and its assets removed: {string.Join(", ", cleanup.Removed)} ({cleanup.Freed / 1048576} MB).");
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn("Old versions of Dalamud could not be removed: " + ex.Message);
+            }
         }
 
         /// <summary>

@@ -28,16 +28,7 @@ public static class DalamudApi
 	/// </summary>
 	public static InstalledDalamud? Installed(DataLayout layout)
 	{
-		string hooks = Path.Combine(layout.SharedXivDir, "addon", "Hooks");
-		if (!Directory.Exists(hooks))
-		{
-			return null;
-		}
-		string? last = Directory.EnumerateDirectories(hooks)
-			.Where(d => !Path.GetFileName(d).Equals("dev", StringComparison.OrdinalIgnoreCase)
-				&& File.Exists(Path.Combine(d, "Dalamud.dll"))
-				&& File.Exists(Path.Combine(d, "version.json")))
-			.MaxBy(d => File.GetLastWriteTimeUtc(Path.Combine(d, "version.json")));
+		string? last = LastUsedFolder(layout);
 		if (last == null)
 		{
 			return null;
@@ -51,6 +42,23 @@ public static class DalamudApi
 		{
 			return null;
 		}
+	}
+
+	/// <summary>
+	/// Folder of the Dalamud used at the last launch, or null when it is not known.
+	/// </summary>
+	internal static string? LastUsedFolder(DataLayout layout)
+	{
+		string hooks = Path.Combine(layout.SharedXivDir, "addon", "Hooks");
+		if (!Directory.Exists(hooks))
+		{
+			return null;
+		}
+		return Directory.EnumerateDirectories(hooks)
+			.Where(d => !Path.GetFileName(d).Equals("dev", StringComparison.OrdinalIgnoreCase)
+				&& File.Exists(Path.Combine(d, "Dalamud.dll"))
+				&& File.Exists(Path.Combine(d, "version.json")))
+			.MaxBy(d => File.GetLastWriteTimeUtc(Path.Combine(d, "version.json")));
 	}
 
 	private static string? ReadTrack(string versionPath)

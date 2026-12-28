@@ -57,6 +57,9 @@ namespace MultiXIVLauncher
                 await OfferSharedFolderMigrationAsync();
             }
 
+            // After the merge, which moves the same folders.
+            _ = Task.Run(SharedStorage.RemoveOldDalamud);
+
             new LauncherWindow().Show();
             Logger.Info("Application startup complete.");
 

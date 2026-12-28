@@ -221,6 +221,24 @@ namespace MultiXIVLauncher.Services
             return SnapshotGamePids().Count > 0;
         }
 
+        /// <summary>
+        /// Libraries loaded by each open game, or null for a game that Windows does not let us look into.
+        /// </summary>
+        public static List<List<string>?> RunningGames()
+        {
+            return GameProcessNames.SelectMany(Process.GetProcessesByName).Select(game =>
+            {
+                try
+                {
+                    return game.Modules.Cast<ProcessModule>().Select(m => m.FileName).ToList();
+                }
+                catch (Exception)
+                {
+                    return null;
+                }
+            }).ToList();
+        }
+
         private static HashSet<int> SnapshotGamePids()
         {
             return new HashSet<int>(
