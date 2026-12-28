@@ -63,6 +63,14 @@ namespace MultiXIVLauncher
         }
 
         /// <summary>
+        /// Displays the Plugins view.
+        /// </summary>
+        private void ShowPlugins(object sender, RoutedEventArgs e)
+        {
+            MainContent.Content = new PluginsView();
+        }
+
+        /// <summary>
         /// Opens the official Mog Station website.
         /// </summary>
         private void OpenMogStation(object sender, RoutedEventArgs e)

@@ -508,4 +508,112 @@ Close this character's game first.</value>
   <data name="Job_Beastmaster" xml:space="preserve">
     <value>Beastmaster</value>
   </data>
+  <data name="Overrides_Status_NothingToImport" xml:space="preserve">
+    <value>Nothing to import: launch the game once with this character first.</value>
+  </data>
+  <data name="Plugins_Button_Install" xml:space="preserve">
+    <value>Install</value>
+  </data>
+  <data name="Plugins_Title" xml:space="preserve">
+    <value>Plugins</value>
+  </data>
+  <data name="Plugins_Status_Loading" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="Overrides_Plugins_Hint" xml:space="preserve">
+    <value>Only the checked plugins are enabled at launch. Install plugins from the Plugins tab.</value>
+  </data>
+  <data name="Overrides_Plugins_None" xml:space="preserve">
+    <value>No plugin installed yet.</value>
+  </data>
+  <data name="Overrides_Status_Absent" xml:space="preserve">
+    <value>No template yet</value>
+  </data>
+  <data name="Plugins_Status_Loaded" xml:space="preserve">
+    <value>{0} plugins available.</value>
+  </data>
+  <data name="Overrides_Button_OpenFolder" xml:space="preserve">
+    <value>Open folder</value>
+  </data>
+  <data name="Plugins_Label_Repo" xml:space="preserve">
+    <value>Repository:</value>
+  </data>
+  <data name="Plugins_Label_Available" xml:space="preserve">
+    <value>Available</value>
+  </data>
+  <data name="Overrides_Plugins_Group_Check" xml:space="preserve">
+    <value>Own plugin list for this group</value>
+  </data>
+  <data name="Plugins_Button_AddRepo" xml:space="preserve">
+    <value>Add repository</value>
+  </data>
+  <data name="Plugins_Button_Update" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="Plugins_Status_Installed" xml:space="preserve">
+    <value>{0} installed. It is enabled per character from its plugin list or in game.</value>
+  </data>
+  <data name="Plugins_Confirm_Uninstall" xml:space="preserve">
+    <value>Uninstall {0} for all characters?</value>
+  </data>
+  <data name="Overrides_Button_Import" xml:space="preserve">
+    <value>Import from:</value>
+  </data>
+  <data name="Plugins_Label_Installed" xml:space="preserve">
+    <value>Installed (shared by all characters)</value>
+  </data>
+  <data name="Main_Button_Plugins" xml:space="preserve">
+    <value>Plugins</value>
+  </data>
+  <data name="Plugins_Status_Error" xml:space="preserve">
+    <value>Error: {0}</value>
+  </data>
+  <data name="Overrides_Dalamud_Char_Check" xml:space="preserve">
+    <value>Keep its own Dalamud configuration (ignore the group's)</value>
+  </data>
+  <data name="Overrides_Game_Title" xml:space="preserve">
+    <value>Game configuration</value>
+  </data>
+  <data name="Plugins_Hint_Repo" xml:space="preserve">
+    <value>Third-party repository URL (PluginMaster JSON)</value>
+  </data>
+  <data name="Overrides_Status_Present" xml:space="preserve">
+    <value>Template saved</value>
+  </data>
+  <data name="Plugins_Button_Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Overrides_Game_Char_Check" xml:space="preserve">
+    <value>Keep its own game configuration (ignore the group's)</value>
+  </data>
+  <data name="Overrides_Plugins_Char_Check" xml:space="preserve">
+    <value>Own plugin list for this character (otherwise: the groups' list)</value>
+  </data>
+  <data name="Overrides_Game_Group_Check" xml:space="preserve">
+    <value>Apply a game configuration to all members at launch</value>
+  </data>
+  <data name="Overrides_Dalamud_Group_Check" xml:space="preserve">
+    <value>Apply a Dalamud configuration to all members at launch</value>
+  </data>
+  <data name="Overrides_Status_Imported" xml:space="preserve">
+    <value>Imported.</value>
+  </data>
+  <data name="Overrides_Group_Hint" xml:space="preserve">
+    <value>The group's configuration overwrites each member's at every launch (plugin states excluded). Edit it by importing from a character.</value>
+  </data>
+  <data name="Plugins_Label_Search" xml:space="preserve">
+    <value>Search:</value>
+  </data>
+  <data name="Overrides_Plugins_Title" xml:space="preserve">
+    <value>Plugins</value>
+  </data>
+  <data name="Plugins_Status_Installing" xml:space="preserve">
+    <value>Installing {0}…</value>
+  </data>
+  <data name="Plugins_Button_Uninstall" xml:space="preserve">
+    <value>Uninstall</value>
+  </data>
+  <data name="Overrides_Dalamud_Title" xml:space="preserve">
+    <value>Dalamud configuration</value>
+  </data>
 </root>

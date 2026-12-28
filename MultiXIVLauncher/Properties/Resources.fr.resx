@@ -508,4 +508,112 @@ Fermez d'abord le jeu de ce personnage.</value>
   <data name="Job_Beastmaster" xml:space="preserve">
     <value>Dresseur</value>
   </data>
+  <data name="Overrides_Status_NothingToImport" xml:space="preserve">
+    <value>Rien à importer : lancez d'abord le jeu une fois avec ce personnage.</value>
+  </data>
+  <data name="Plugins_Button_Install" xml:space="preserve">
+    <value>Installer</value>
+  </data>
+  <data name="Plugins_Title" xml:space="preserve">
+    <value>Plugins</value>
+  </data>
+  <data name="Plugins_Status_Loading" xml:space="preserve">
+    <value>Chargement…</value>
+  </data>
+  <data name="Overrides_Plugins_Hint" xml:space="preserve">
+    <value>Seuls les plugins cochés sont activés au lancement. Installez des plugins depuis l'onglet Plugins.</value>
+  </data>
+  <data name="Overrides_Plugins_None" xml:space="preserve">
+    <value>Aucun plugin installé pour le moment.</value>
+  </data>
+  <data name="Overrides_Status_Absent" xml:space="preserve">
+    <value>Aucun modèle pour le moment</value>
+  </data>
+  <data name="Plugins_Status_Loaded" xml:space="preserve">
+    <value>{0} plugins disponibles.</value>
+  </data>
+  <data name="Overrides_Button_OpenFolder" xml:space="preserve">
+    <value>Ouvrir le dossier</value>
+  </data>
+  <data name="Plugins_Label_Repo" xml:space="preserve">
+    <value>Dépôt :</value>
+  </data>
+  <data name="Plugins_Label_Available" xml:space="preserve">
+    <value>Disponibles</value>
+  </data>
+  <data name="Overrides_Plugins_Group_Check" xml:space="preserve">
+    <value>Liste de plugins propre à ce groupe</value>
+  </data>
+  <data name="Plugins_Button_AddRepo" xml:space="preserve">
+    <value>Ajouter un dépôt</value>
+  </data>
+  <data name="Plugins_Button_Update" xml:space="preserve">
+    <value>Mettre à jour</value>
+  </data>
+  <data name="Plugins_Status_Installed" xml:space="preserve">
+    <value>{0} installé. Il s'active par personnage via sa liste de plugins ou en jeu.</value>
+  </data>
+  <data name="Plugins_Confirm_Uninstall" xml:space="preserve">
+    <value>Désinstaller {0} pour tous les personnages ?</value>
+  </data>
+  <data name="Overrides_Button_Import" xml:space="preserve">
+    <value>Importer depuis :</value>
+  </data>
+  <data name="Plugins_Label_Installed" xml:space="preserve">
+    <value>Installés (partagés par tous les personnages)</value>
+  </data>
+  <data name="Main_Button_Plugins" xml:space="preserve">
+    <value>Plugins</value>
+  </data>
+  <data name="Plugins_Status_Error" xml:space="preserve">
+    <value>Erreur : {0}</value>
+  </data>
+  <data name="Overrides_Dalamud_Char_Check" xml:space="preserve">
+    <value>Garder sa propre configuration Dalamud (ignorer celle du groupe)</value>
+  </data>
+  <data name="Overrides_Game_Title" xml:space="preserve">
+    <value>Configuration du jeu</value>
+  </data>
+  <data name="Plugins_Hint_Repo" xml:space="preserve">
+    <value>URL d'un dépôt tiers (JSON PluginMaster)</value>
+  </data>
+  <data name="Overrides_Status_Present" xml:space="preserve">
+    <value>Modèle enregistré</value>
+  </data>
+  <data name="Plugins_Button_Refresh" xml:space="preserve">
+    <value>Actualiser</value>
+  </data>
+  <data name="Overrides_Game_Char_Check" xml:space="preserve">
+    <value>Garder sa propre configuration du jeu (ignorer celle du groupe)</value>
+  </data>
+  <data name="Overrides_Plugins_Char_Check" xml:space="preserve">
+    <value>Liste de plugins propre à ce personnage (sinon : celle de ses groupes)</value>
+  </data>
+  <data name="Overrides_Game_Group_Check" xml:space="preserve">
+    <value>Appliquer une configuration du jeu à tous les membres au lancement</value>
+  </data>
+  <data name="Overrides_Dalamud_Group_Check" xml:space="preserve">
+    <value>Appliquer une configuration Dalamud à tous les membres au lancement</value>
+  </data>
+  <data name="Overrides_Status_Imported" xml:space="preserve">
+    <value>Importé.</value>
+  </data>
+  <data name="Overrides_Group_Hint" xml:space="preserve">
+    <value>La configuration du groupe écrase celle de chaque membre à chaque lancement (états des plugins exclus). Pour la modifier, importez-la depuis un personnage.</value>
+  </data>
+  <data name="Plugins_Label_Search" xml:space="preserve">
+    <value>Recherche :</value>
+  </data>
+  <data name="Overrides_Plugins_Title" xml:space="preserve">
+    <value>Plugins</value>
+  </data>
+  <data name="Plugins_Status_Installing" xml:space="preserve">
+    <value>Installation de {0}…</value>
+  </data>
+  <data name="Plugins_Button_Uninstall" xml:space="preserve">
+    <value>Désinstaller</value>
+  </data>
+  <data name="Overrides_Dalamud_Title" xml:space="preserve">
+    <value>Configuration Dalamud</value>
+  </data>
 </root>

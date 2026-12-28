@@ -508,4 +508,112 @@ Schließen Sie zuerst das Spiel dieses Charakters.</value>
   <data name="Job_Beastmaster" xml:space="preserve">
     <value>Bestienbändiger</value>
   </data>
+  <data name="Overrides_Status_NothingToImport" xml:space="preserve">
+    <value>Nichts zu importieren: Starte das Spiel zuerst einmal mit diesem Charakter.</value>
+  </data>
+  <data name="Plugins_Button_Install" xml:space="preserve">
+    <value>Installieren</value>
+  </data>
+  <data name="Plugins_Title" xml:space="preserve">
+    <value>Plugins</value>
+  </data>
+  <data name="Plugins_Status_Loading" xml:space="preserve">
+    <value>Laden…</value>
+  </data>
+  <data name="Overrides_Plugins_Hint" xml:space="preserve">
+    <value>Beim Start werden nur die markierten Plugins aktiviert. Plugins werden im Tab Plugins installiert.</value>
+  </data>
+  <data name="Overrides_Plugins_None" xml:space="preserve">
+    <value>Noch kein Plugin installiert.</value>
+  </data>
+  <data name="Overrides_Status_Absent" xml:space="preserve">
+    <value>Noch keine Vorlage</value>
+  </data>
+  <data name="Plugins_Status_Loaded" xml:space="preserve">
+    <value>{0} Plugins verfügbar.</value>
+  </data>
+  <data name="Overrides_Button_OpenFolder" xml:space="preserve">
+    <value>Ordner öffnen</value>
+  </data>
+  <data name="Plugins_Label_Repo" xml:space="preserve">
+    <value>Repository:</value>
+  </data>
+  <data name="Plugins_Label_Available" xml:space="preserve">
+    <value>Verfügbar</value>
+  </data>
+  <data name="Overrides_Plugins_Group_Check" xml:space="preserve">
+    <value>Eigene Plugin-Liste für diese Gruppe</value>
+  </data>
+  <data name="Plugins_Button_AddRepo" xml:space="preserve">
+    <value>Repository hinzufügen</value>
+  </data>
+  <data name="Plugins_Button_Update" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="Plugins_Status_Installed" xml:space="preserve">
+    <value>{0} installiert. Die Aktivierung erfolgt pro Charakter über die Plugin-Liste oder im Spiel.</value>
+  </data>
+  <data name="Plugins_Confirm_Uninstall" xml:space="preserve">
+    <value>{0} für alle Charaktere deinstallieren?</value>
+  </data>
+  <data name="Overrides_Button_Import" xml:space="preserve">
+    <value>Importieren von:</value>
+  </data>
+  <data name="Plugins_Label_Installed" xml:space="preserve">
+    <value>Installiert (für alle Charaktere gemeinsam)</value>
+  </data>
+  <data name="Main_Button_Plugins" xml:space="preserve">
+    <value>Plugins</value>
+  </data>
+  <data name="Plugins_Status_Error" xml:space="preserve">
+    <value>Fehler: {0}</value>
+  </data>
+  <data name="Overrides_Dalamud_Char_Check" xml:space="preserve">
+    <value>Eigene Dalamud-Konfiguration behalten (die der Gruppe ignorieren)</value>
+  </data>
+  <data name="Overrides_Game_Title" xml:space="preserve">
+    <value>Spielkonfiguration</value>
+  </data>
+  <data name="Plugins_Hint_Repo" xml:space="preserve">
+    <value>URL eines Drittanbieter-Repositorys (PluginMaster-JSON)</value>
+  </data>
+  <data name="Overrides_Status_Present" xml:space="preserve">
+    <value>Vorlage gespeichert</value>
+  </data>
+  <data name="Plugins_Button_Refresh" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="Overrides_Game_Char_Check" xml:space="preserve">
+    <value>Eigene Spielkonfiguration behalten (die der Gruppe ignorieren)</value>
+  </data>
+  <data name="Overrides_Plugins_Char_Check" xml:space="preserve">
+    <value>Eigene Plugin-Liste für diesen Charakter (sonst: die der Gruppen)</value>
+  </data>
+  <data name="Overrides_Game_Group_Check" xml:space="preserve">
+    <value>Spielkonfiguration beim Start auf alle Mitglieder anwenden</value>
+  </data>
+  <data name="Overrides_Dalamud_Group_Check" xml:space="preserve">
+    <value>Dalamud-Konfiguration beim Start auf alle Mitglieder anwenden</value>
+  </data>
+  <data name="Overrides_Status_Imported" xml:space="preserve">
+    <value>Importiert.</value>
+  </data>
+  <data name="Overrides_Group_Hint" xml:space="preserve">
+    <value>Die Gruppenkonfiguration überschreibt bei jedem Start die der Mitglieder (Plugin-Status ausgenommen). Zum Ändern aus einem Charakter importieren.</value>
+  </data>
+  <data name="Plugins_Label_Search" xml:space="preserve">
+    <value>Suche:</value>
+  </data>
+  <data name="Overrides_Plugins_Title" xml:space="preserve">
+    <value>Plugins</value>
+  </data>
+  <data name="Plugins_Status_Installing" xml:space="preserve">
+    <value>Installiere {0}…</value>
+  </data>
+  <data name="Plugins_Button_Uninstall" xml:space="preserve">
+    <value>Deinstallieren</value>
+  </data>
+  <data name="Overrides_Dalamud_Title" xml:space="preserve">
+    <value>Dalamud-Konfiguration</value>
+  </data>
 </root>

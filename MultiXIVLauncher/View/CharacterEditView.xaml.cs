@@ -40,6 +40,8 @@ namespace MultiXIVLauncher.View
             PopulatePresets();
             SelectCurrentPreset();
             UpdateApplyButton();
+
+            OverridesHost.Content = new OverridesCard(CurrentCharacter);
         }
 
         /// <summary>

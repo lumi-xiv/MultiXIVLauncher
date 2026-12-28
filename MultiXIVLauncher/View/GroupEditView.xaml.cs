@@ -1,6 +1,7 @@
 ﻿using MultiXIVLauncher.Models;
 using MultiXIVLauncher.Services;
 using MultiXIVLauncher.Utils;
+using MultiXIVLauncher.View.Components;
 using MultiXIVLauncher.View.Headers;
 using System;
 using System.Collections.Generic;
@@ -58,6 +59,8 @@ namespace MultiXIVLauncher.View
 
             Members = new ObservableCollection<Character>(groupMembers);
             MembersList.ItemsSource = Members;
+
+            OverridesHost.Content = new OverridesCard(CurrentGroup, TemporaryCharacters);
 
             UIHelper.SetHeaderButtonsVisible(false);
         }

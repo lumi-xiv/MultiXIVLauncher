@@ -1,0 +1,110 @@
+﻿<UserControl x:Class="MultiXIVLauncher.View.Components.OverridesCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="clr-namespace:MultiXIVLauncher.Services"
+             Background="Transparent">
+
+    <UserControl.Resources>
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Foreground" Value="{StaticResource ClrTextPrimary}"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{StaticResource ClrTextPrimary}"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Border Background="{StaticResource ClrBgCard}" CornerRadius="10" Padding="16" Margin="0,0,0,12">
+        <StackPanel Orientation="Vertical">
+            <TextBlock services:LanguageBehavior.Key="Overrides_Plugins_Title" Style="{StaticResource SectionTitle}"/>
+            <CheckBox x:Name="ChkPlugins" Margin="0,0,0,6"
+                      Checked="ChkPlugins_Changed" Unchecked="ChkPlugins_Changed"/>
+            <StackPanel x:Name="PluginsPanel" Visibility="Collapsed" Margin="0,0,0,4">
+                <TextBlock services:LanguageBehavior.Key="Overrides_Plugins_Hint"
+                           Style="{StaticResource BodyText}" Opacity="0.8"
+                           TextWrapping="Wrap" Margin="0,0,0,6"/>
+                <TextBlock x:Name="NoPluginsText"
+                           services:LanguageBehavior.Key="Overrides_Plugins_None"
+                           Style="{StaticResource BodyText}" Opacity="0.6"
+                           Visibility="Collapsed"/>
+                <ListBox x:Name="PluginList" Height="140"
+                         Background="#191B2A"
+                         BorderBrush="{StaticResource ClrAccent}"
+                         BorderThickness="1"
+                         Foreground="{StaticResource ClrTextPrimary}"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <CheckBox Margin="2" Content="{Binding Label}" IsChecked="{Binding IsChecked, Mode=TwoWay}"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </StackPanel>
+
+            <Separator Background="#1F2235" Margin="0,12,0,12"/>
+
+            <TextBlock services:LanguageBehavior.Key="Overrides_Game_Title" Style="{StaticResource SectionTitle}"/>
+            <CheckBox x:Name="ChkGame" Margin="0,0,0,6"
+                      Checked="ChkGame_Changed" Unchecked="ChkGame_Changed"/>
+            <StackPanel x:Name="GamePanel" Orientation="Vertical" Margin="0,0,0,4" Visibility="Collapsed">
+                <TextBlock x:Name="GameHint"
+                           services:LanguageBehavior.Key="Overrides_Group_Hint"
+                           Style="{StaticResource BodyText}" Opacity="0.8"
+                           TextWrapping="Wrap" Margin="0,0,0,6"/>
+                <StackPanel Orientation="Horizontal">
+                    <Button services:LanguageBehavior.Key="Overrides_Button_OpenFolder"
+                            Width="140" Height="30" Margin="0,0,10,0"
+                            Style="{StaticResource OutlineButton}"
+                            Click="OpenGame_Click"/>
+                    <TextBlock x:Name="GameStatus"
+                               Style="{StaticResource BodyText}" Opacity="0.7"
+                               VerticalAlignment="Center" Margin="0,0,16,0"/>
+                    <StackPanel x:Name="GameImportRow" Orientation="Horizontal">
+                        <TextBlock services:LanguageBehavior.Key="Overrides_Button_Import"
+                                   Style="{StaticResource BodyText}"
+                                   VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ComboBox x:Name="CmbImportGame" Width="160" Height="30"
+                                  DisplayMemberPath="Name" Margin="0,0,8,0"/>
+                        <Button Content="OK" Width="50" Height="30"
+                                Style="{StaticResource RoundedButton}"
+                                Click="ImportGame_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+
+            <Separator Background="#1F2235" Margin="0,12,0,12"/>
+
+            <TextBlock services:LanguageBehavior.Key="Overrides_Dalamud_Title" Style="{StaticResource SectionTitle}"/>
+            <CheckBox x:Name="ChkDalamud" Margin="0,0,0,6"
+                      Checked="ChkDalamud_Changed" Unchecked="ChkDalamud_Changed"/>
+            <StackPanel x:Name="DalamudPanel" Orientation="Vertical" Visibility="Collapsed">
+                <TextBlock x:Name="DalamudHint"
+                           services:LanguageBehavior.Key="Overrides_Group_Hint"
+                           Style="{StaticResource BodyText}" Opacity="0.8"
+                           TextWrapping="Wrap" Margin="0,0,0,6"/>
+                <StackPanel Orientation="Horizontal">
+                    <Button services:LanguageBehavior.Key="Overrides_Button_OpenFolder"
+                            Width="140" Height="30" Margin="0,0,10,0"
+                            Style="{StaticResource OutlineButton}"
+                            Click="OpenDalamud_Click"/>
+                    <TextBlock x:Name="DalamudStatus"
+                               Style="{StaticResource BodyText}" Opacity="0.7"
+                               VerticalAlignment="Center" Margin="0,0,16,0"/>
+                    <StackPanel x:Name="DalamudImportRow" Orientation="Horizontal">
+                        <TextBlock services:LanguageBehavior.Key="Overrides_Button_Import"
+                                   Style="{StaticResource BodyText}"
+                                   VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ComboBox x:Name="CmbImportDalamud" Width="160" Height="30"
+                                  DisplayMemberPath="Name" Margin="0,0,8,0"/>
+                        <Button Content="OK" Width="50" Height="30"
+                                Style="{StaticResource RoundedButton}"
+                                Click="ImportDalamud_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -74,35 +74,40 @@
                         Margin="0,12,0,0"
                         VerticalAlignment="Bottom">
                 <Button services:LanguageBehavior.Key="Main_Button_Mogstation"
-                        Width="130" Height="36"
+                        Width="114" Height="36"
                         Margin="6,0"
                         Style="{StaticResource RoundedButton}"
                         Click="OpenMogStation"/>
                 <Button services:LanguageBehavior.Key="Main_Button_XIVISUP"
-                        Width="130" Height="36"
+                        Width="114" Height="36"
                         Margin="6,0"
                         Style="{StaticResource RoundedButton}"
                         Click="OpenXIVISUP"/>
                 <Button services:LanguageBehavior.Key="Main_Button_Settings"
-                        Width="130" Height="36"
+                        Width="114" Height="36"
                         Margin="6,0"
                         Style="{StaticResource OutlineButton}"
                         Click="ShowSettings"/>
                 <Button services:LanguageBehavior.Key="Main_Button_Characters"
-                        Width="130" Height="36"
+                        Width="114" Height="36"
                         Margin="6,0"
                         Style="{StaticResource OutlineButton}"
                         Click="ShowCharacters"/>
                 <Button services:LanguageBehavior.Key="Main_Button_Presets"
-                        Width="130" Height="36"
+                        Width="114" Height="36"
                         Margin="6,0"
                         Style="{StaticResource OutlineButton}"
                         Click="ShowPresets"/>
                 <Button services:LanguageBehavior.Key="Main_Button_Group"
-                        Width="130" Height="36"
+                        Width="114" Height="36"
                         Margin="6,0"
                         Style="{StaticResource OutlineButton}"
                         Click="ShowGroups"/>
+                <Button services:LanguageBehavior.Key="Main_Button_Plugins"
+                        Width="114" Height="36"
+                        Margin="6,0"
+                        Style="{StaticResource OutlineButton}"
+                        Click="ShowPlugins"/>
             </StackPanel>
             <Grid x:Name="OverlayContainer"
                   Background="Transparent"

@@ -28,36 +28,40 @@
 
         </StackPanel>
 
-        <StackPanel Grid.Row="1">
-            <TextBlock services:LanguageBehavior.Key="Group_View_Edit_Label_Member"
-                       Style="{StaticResource BodyText}" 
-                       Margin="0,0,0,6"/>
-            <ListBox x:Name="MembersList"
-                     Background="#1E1E2A"
-                     BorderBrush="{StaticResource ClrAccent}"
-                     BorderThickness="1"
-                     Foreground="{StaticResource ClrTextPrimary}"
-                     Height="260"
-                     ScrollViewer.VerticalScrollBarVisibility="Auto">
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <Grid Margin="4,2">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
-                            <Button services:LanguageBehavior.Key="Group_View_Edit_Button_Remove"
-                                    Grid.Column="1"
-                                    Height="24"
-                                    Margin="8,0,0,0"
-                                    Style="{StaticResource OutlineButton}"
-                                    Click="RemoveMember_Click"/>
-                        </Grid>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
-        </StackPanel>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,8,0">
+                <TextBlock services:LanguageBehavior.Key="Group_View_Edit_Label_Member"
+                           Style="{StaticResource BodyText}" 
+                           Margin="0,0,0,6"/>
+                <ListBox x:Name="MembersList"
+                         Background="#1E1E2A"
+                         BorderBrush="{StaticResource ClrAccent}"
+                         BorderThickness="1"
+                         Foreground="{StaticResource ClrTextPrimary}"
+                         Height="260"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="4,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                <Button services:LanguageBehavior.Key="Group_View_Edit_Button_Remove"
+                                        Grid.Column="1"
+                                        Height="24"
+                                        Margin="8,0,0,0"
+                                        Style="{StaticResource OutlineButton}"
+                                        Click="RemoveMember_Click"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <ContentControl x:Name="OverridesHost" Margin="0,12,0,0"/>
+            </StackPanel>
+        </ScrollViewer>
 
         <StackPanel Grid.Row="2"
                     Orientation="Horizontal"

@@ -28,102 +28,106 @@
                      TextChanged="TxtCharacterName_TextChanged"/>
         </StackPanel>
 
-        <StackPanel Grid.Row="1" Orientation="Vertical" VerticalAlignment="Top">
-            <Border Style="{StaticResource CardBorder}" Padding="16" Margin="0,0,0,12">
-                <StackPanel Orientation="Vertical">
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                        <TextBlock services:LanguageBehavior.Key="Character_Edit_Label_LodestoneID" 
-                                   Width="120"
-                                   VerticalAlignment="Center"
-                                   Style="{StaticResource BodyText}" Opacity="0.8"/>
-
-                        <Grid Width="220" Height="30">
-                            <TextBox x:Name="TxtLodestoneId"
-                                     Background="#1E1E2A"
-                                     Foreground="{StaticResource ClrTextPrimary}"
-                                     BorderBrush="{StaticResource ClrAccent}"
-                                     BorderThickness="1"
-                                     Padding="6,2"
-                                     LostFocus="TxtLodestoneId_LostFocus"/>
-
-                            <TextBlock Text="Entrez l'ID Lodestone..."
-                                       Margin="10,0,0,0"
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Orientation="Vertical" VerticalAlignment="Top" Margin="0,0,8,0">
+                <Border Style="{StaticResource CardBorder}" Padding="16" Margin="0,0,0,12">
+                    <StackPanel Orientation="Vertical">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock services:LanguageBehavior.Key="Character_Edit_Label_LodestoneID" 
+                                       Width="120"
                                        VerticalAlignment="Center"
-                                       Foreground="{StaticResource ClrTextPrimary}"
-                                       Opacity="0.5"
-                                       IsHitTestVisible="False">
+                                       Style="{StaticResource BodyText}" Opacity="0.8"/>
 
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                        <Style.Triggers>
-                                            <MultiDataTrigger>
-                                                <MultiDataTrigger.Conditions>
-                                                    <Condition Binding="{Binding Text, ElementName=TxtLodestoneId}" Value=""/>
-                                                    <Condition Binding="{Binding IsKeyboardFocused, ElementName=TxtLodestoneId}" Value="False"/>
-                                                </MultiDataTrigger.Conditions>
-                                                <Setter Property="Visibility" Value="Visible"/>
-                                            </MultiDataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-                        </Grid>
+                            <Grid Width="220" Height="30">
+                                <TextBox x:Name="TxtLodestoneId"
+                                         Background="#1E1E2A"
+                                         Foreground="{StaticResource ClrTextPrimary}"
+                                         BorderBrush="{StaticResource ClrAccent}"
+                                         BorderThickness="1"
+                                         Padding="6,2"
+                                         LostFocus="TxtLodestoneId_LostFocus"/>
+
+                                <TextBlock Text="Entrez l'ID Lodestone..."
+                                           Margin="10,0,0,0"
+                                           VerticalAlignment="Center"
+                                           Foreground="{StaticResource ClrTextPrimary}"
+                                           Opacity="0.5"
+                                           IsHitTestVisible="False">
+
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding Text, ElementName=TxtLodestoneId}" Value=""/>
+                                                        <Condition Binding="{Binding IsKeyboardFocused, ElementName=TxtLodestoneId}" Value="False"/>
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </MultiDataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                        </StackPanel>
                     </StackPanel>
-                </StackPanel>
-            </Border>
+                </Border>
 
-            <Border Style="{StaticResource CardBorder}" Padding="16" Margin="0,0,0,12">
-                <StackPanel Orientation="Vertical">
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                        <TextBlock services:LanguageBehavior.Key="Character_Edit_Label_Preset"
-                                   Width="120"
-                                   VerticalAlignment="Center"
-                                   Style="{StaticResource BodyText}" Opacity="0.8"/>
+                <Border Style="{StaticResource CardBorder}" Padding="16" Margin="0,0,0,12">
+                    <StackPanel Orientation="Vertical">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock services:LanguageBehavior.Key="Character_Edit_Label_Preset"
+                                       Width="120"
+                                       VerticalAlignment="Center"
+                                       Style="{StaticResource BodyText}" Opacity="0.8"/>
 
-                        <ComboBox x:Name="CmbPreset"
-                                  Width="220" Height="30"
-                                  Background="#1E1E2A"
-                                  Foreground="{StaticResource ClrTextPrimary}"
-                                  BorderBrush="{StaticResource ClrAccent}">
+                            <ComboBox x:Name="CmbPreset"
+                                      Width="220" Height="30"
+                                      Background="#1E1E2A"
+                                      Foreground="{StaticResource ClrTextPrimary}"
+                                      BorderBrush="{StaticResource ClrAccent}">
 
-                            <ComboBoxItem Content="Aucun" IsSelected="True"/>
-                            <ComboBoxItem Content="Preset 1"/>
-                            <ComboBoxItem Content="Preset 2"/>
-                            <ComboBoxItem Content="Preset 3"/>
-                        </ComboBox>
+                                <ComboBoxItem Content="Aucun" IsSelected="True"/>
+                                <ComboBoxItem Content="Preset 1"/>
+                                <ComboBoxItem Content="Preset 2"/>
+                                <ComboBoxItem Content="Preset 3"/>
+                            </ComboBox>
 
-                        <Button x:Name="BtnApplyPreset"
-                                services:LanguageBehavior.Key="Character_Edit_Button_ApplyPreset"
-                                MinWidth="160" Height="34"
-                                Margin="12,0,0,0"
-                                Style="{StaticResource RoundedButton}"
-                                Click="ApplyPreset_Click"/>
-                    </StackPanel>
+                            <Button x:Name="BtnApplyPreset"
+                                    services:LanguageBehavior.Key="Character_Edit_Button_ApplyPreset"
+                                    MinWidth="160" Height="34"
+                                    Margin="12,0,0,0"
+                                    Style="{StaticResource RoundedButton}"
+                                    Click="ApplyPreset_Click"/>
+                        </StackPanel>
 
-                    <TextBlock services:LanguageBehavior.Key="Character_Edit_Label_ApplyPreset"
-                               Style="{StaticResource BodyText}" Opacity="0.8"
-                               TextWrapping="Wrap"/>
-                </StackPanel>
-            </Border>
-
-            <Border Style="{StaticResource CardBorder}" Padding="16">
-                <StackPanel Orientation="Vertical">
-                    <TextBlock services:LanguageBehavior.Key="Character_Edit_Label_Folder"
-                                   FontWeight="SemiBold" FontSize="16"
-                                   Foreground="{StaticResource ClrTextPrimary}" Margin="0,0,0,8"/>
-
-                    <TextBlock services:LanguageBehavior.Key="Character_Edit_Label_Folder2"
+                        <TextBlock services:LanguageBehavior.Key="Character_Edit_Label_ApplyPreset"
                                    Style="{StaticResource BodyText}" Opacity="0.8"
-                                   TextWrapping="Wrap" Margin="0,0,0,12"/>
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
 
-                    <Button services:LanguageBehavior.Key="Character_Edit_Button_OpenFolder"
-                                Width="180" Height="34"
-                                Style="{StaticResource RoundedButton}"
-                                Click="OpenCharacterFolder_Click"/>
-                </StackPanel>
-            </Border>
-        </StackPanel>
+                <Border Style="{StaticResource CardBorder}" Padding="16">
+                    <StackPanel Orientation="Vertical">
+                        <TextBlock services:LanguageBehavior.Key="Character_Edit_Label_Folder"
+                                       FontWeight="SemiBold" FontSize="16"
+                                       Foreground="{StaticResource ClrTextPrimary}" Margin="0,0,0,8"/>
+
+                        <TextBlock services:LanguageBehavior.Key="Character_Edit_Label_Folder2"
+                                       Style="{StaticResource BodyText}" Opacity="0.8"
+                                       TextWrapping="Wrap" Margin="0,0,0,12"/>
+
+                        <Button services:LanguageBehavior.Key="Character_Edit_Button_OpenFolder"
+                                    Width="180" Height="34"
+                                    Style="{StaticResource RoundedButton}"
+                                    Click="OpenCharacterFolder_Click"/>
+                    </StackPanel>
+                </Border>
+
+                <ContentControl x:Name="OverridesHost" Margin="0,12,0,0"/>
+            </StackPanel>
+        </ScrollViewer>
 
         <!-- === FOOTER SECTION === -->
         <StackPanel Grid.Row="2"
