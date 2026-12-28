@@ -13,7 +13,7 @@ namespace MultiXIVLauncher.View
 {
     /// <summary>
     /// Interaction logic for the preset editor view.
-    /// Allows the user to modify a preset temporarily before final save.
+    /// Renaming a preset renames its folder, so it is saved at once.
     /// </summary>
     public partial class PresetEditView : UserControl
     {
@@ -123,6 +123,15 @@ namespace MultiXIVLauncher.View
             // Update model (in-memory)
             currentPreset.Name = newDisplayName;
             currentPreset.FolderPath = newPath;
+
+            // The folder is already renamed: the configuration must follow, even if the page is left without saving.
+            var saved = ConfigManager.Current.Presets.FirstOrDefault(p => p.Id == currentPreset.Id);
+            if (saved != null && (saved.Name != currentPreset.Name || saved.FolderPath != currentPreset.FolderPath))
+            {
+                saved.Name = currentPreset.Name;
+                saved.FolderPath = currentPreset.FolderPath;
+                ConfigManager.Save();
+            }
         }
 
         private void DownloadPreset_Click(object sender, RoutedEventArgs e)

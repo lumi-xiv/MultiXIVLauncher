@@ -22,5 +22,13 @@
             Name = "";
             FolderPath = "";
         }
+
+        /// <summary>
+        /// Returns an independent copy, to edit it without touching the configuration.
+        /// </summary>
+        public Preset Clone()
+        {
+            return (Preset)MemberwiseClone();
+        }
     }
 }

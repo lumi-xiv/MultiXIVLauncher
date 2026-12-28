@@ -36,6 +36,21 @@ namespace MultiXIVLauncher.Models
         /// </summary>
         public bool UseDalamudConfig { get; set; }
 
+        /// <summary>
+        /// Returns an independent copy, to edit it without touching the configuration.
+        /// </summary>
+        public Group Clone()
+        {
+            return new Group
+            {
+                Id = Id,
+                Name = Name,
+                Plugins = Plugins == null ? null : new List<string>(Plugins),
+                UseGameConfig = UseGameConfig,
+                UseDalamudConfig = UseDalamudConfig
+            };
+        }
+
         public event PropertyChangedEventHandler? PropertyChanged;
 
         protected void OnPropertyChanged([CallerMemberName] string? name = null)

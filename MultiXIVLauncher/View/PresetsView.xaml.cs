@@ -36,12 +36,7 @@ namespace MultiXIVLauncher.View
 
             // Copy presets from config to temporary list
             foreach (var preset in ConfigManager.Current.Presets)
-                tempPresets.Add(new Preset
-                {
-                    Id = preset.Id,
-                    Name = preset.Name,
-                    FolderPath = preset.FolderPath
-                });
+                tempPresets.Add(preset.Clone());
 
             // Display all presets
             LoadPresets();
@@ -93,7 +88,7 @@ namespace MultiXIVLauncher.View
                 AddPresetCard(newPreset);
 
                 // Add to global config (keep in sync)
-                ConfigManager.Current.Presets.Add(newPreset);
+                ConfigManager.Current.Presets.Add(newPreset.Clone());
 
                 // Ensure folder exists
                 if (!Directory.Exists(presetDir))
@@ -243,7 +238,7 @@ namespace MultiXIVLauncher.View
                         Logger.Error($"Error renaming the folder of preset '{p.Name}': {ex.Message}");
                     }
 
-                    ConfigManager.Current.Presets.Add(p);
+                    ConfigManager.Current.Presets.Add(p.Clone());
                 }
 
                 ConfigManager.Save();
@@ -269,26 +264,6 @@ namespace MultiXIVLauncher.View
             var fadeOut = new System.Windows.Media.Animation.DoubleAnimation(1, 0, new Duration(TimeSpan.FromMilliseconds(150)));
             fadeOut.Completed += (s, _) => element.Visibility = Visibility.Collapsed;
             element.BeginAnimation(OpacityProperty, fadeOut);
-        }
-
-        private void BtnDownloadPreset_Click(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                var downloadWindow = new PresetDownloadWindow(null)
-                {
-                    Owner = Application.Current.MainWindow
-                };
-
-                downloadWindow.ShowDialog();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(LanguageManager.T("Preset_Download_OpenFailed", ex.Message),
-                    LanguageManager.T("Message_Title_Error"),
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-            }
         }
 
     }

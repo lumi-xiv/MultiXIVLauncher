@@ -77,32 +77,10 @@ namespace MultiXIVLauncher.View
         {
             // Clone groups
             TemporaryGroups = new ObservableCollection<Group>(
-                ConfigManager.Current.Groups.Select(g => new Group
-                {
-                    Id = g.Id,
-                    Name = g.Name,
-                    Plugins = g.Plugins?.ToList(),
-                    UseGameConfig = g.UseGameConfig,
-                    UseDalamudConfig = g.UseDalamudConfig
-                })
-            );
+                ConfigManager.Current.Groups.Select(g => g.Clone()));
 
             // Clone characters with their current group assignments
-            TemporaryCharacters = [.. ConfigManager.Current.Characters
-                .Select(c => new Character
-                {
-                    Id = c.Id,
-                    Name = c.Name,
-                    LodestoneId = c.LodestoneId,
-                    PresetId = c.PresetId,
-                    GroupIds = [.. c.GroupIds],
-                    Class = c.Class,
-                    Server = c.Server,
-                    Level = c.Level,
-                    Plugins = c.Plugins?.ToList(),
-                    OwnGameConfig = c.OwnGameConfig,
-                    OwnDalamudConfig = c.OwnDalamudConfig
-                })];
+            TemporaryCharacters = [.. ConfigManager.Current.Characters.Select(c => c.Clone())];
         }
 
         /// <summary>
@@ -349,15 +327,15 @@ namespace MultiXIVLauncher.View
                 return;
             }
 
-            // Apply groups
+            // Copies: what is edited after this point waits for the next save.
             ConfigManager.Current.Groups?.Clear();
             if (TemporaryGroups != null)
-                ConfigManager.Current.Groups?.AddRange(TemporaryGroups);
+                ConfigManager.Current.Groups?.AddRange(TemporaryGroups.Select(g => g.Clone()));
 
             // Apply characters
             ConfigManager.Current.Characters?.Clear();
             if (TemporaryCharacters != null)
-                ConfigManager.Current.Characters?.AddRange(TemporaryCharacters);
+                ConfigManager.Current.Characters?.AddRange(TemporaryCharacters.Select(c => c.Clone()));
 
             // Persist configuration
             ConfigManager.Save();

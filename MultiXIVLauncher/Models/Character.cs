@@ -1,7 +1,4 @@
-﻿using MultiXIVLauncher.Services;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using System.Collections.Generic;
 
 namespace MultiXIVLauncher.Models
 {
@@ -71,31 +68,14 @@ namespace MultiXIVLauncher.Models
         }
 
         /// <summary>
-        /// Creates a new character instance with an automatically generated unique ID.
+        /// Returns an independent copy, to edit it without touching the configuration.
         /// </summary>
-        /// <param name="name">Name of the new character.</param>
-        /// <returns>A new instance of <see cref="Character"/> with a unique ID.</returns>
-        public static Character Create(string name)
+        public Character Clone()
         {
-            return new Character
-            {
-                Id = GenerateNextId(),
-                Name = name,
-                LodestoneId = 0,
-                PresetId = 0,
-                GroupIds = new List<int>()
-            };
-        }
-
-        /// <summary>
-        /// Generates a new positive integer ID based on existing characters in the configuration.
-        /// </summary>
-        private static int GenerateNextId()
-        {
-            if (ConfigManager.Current?.Characters == null || ConfigManager.Current.Characters.Count == 0)
-                return 1;
-
-            return ConfigManager.Current.Characters.Max(c => c.Id) + 1;
+            var copy = (Character)MemberwiseClone();
+            copy.GroupIds = new List<int>(GroupIds);
+            copy.Plugins = Plugins == null ? null : new List<string>(Plugins);
+            return copy;
         }
     }
 }

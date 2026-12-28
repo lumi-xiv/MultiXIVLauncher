@@ -38,20 +38,7 @@ namespace MultiXIVLauncher.View
         private void LoadTemporaryData()
         {
             TemporaryCharacters = ConfigManager.Current.Characters
-                .Select(c => new Character
-                {
-                    Id = c.Id,
-                    Name = c.Name,
-                    LodestoneId = c.LodestoneId,
-                    PresetId = c.PresetId,
-                    GroupIds = new List<int>(c.GroupIds),
-                    Class = c.Class,
-                    Server = c.Server,
-                    Level = c.Level,
-                    Plugins = c.Plugins == null ? null : new List<string>(c.Plugins),
-                    OwnGameConfig = c.OwnGameConfig,
-                    OwnDalamudConfig = c.OwnDalamudConfig
-                })
+                .Select(c => c.Clone())
                 .ToList();
         }
 
@@ -256,7 +243,8 @@ namespace MultiXIVLauncher.View
                 }
 
                 ConfigManager.Current.Characters.Clear();
-                ConfigManager.Current.Characters.AddRange(TemporaryCharacters);
+                // Copies: what is edited after this point waits for the next save.
+                ConfigManager.Current.Characters.AddRange(TemporaryCharacters.Select(c => c.Clone()));
 
                 int total = ConfigManager.Current.Characters.Count;
                 int index = 0;
@@ -297,6 +285,10 @@ namespace MultiXIVLauncher.View
 
                 overlay.UpdateStatus(LanguageManager.T("Character_View_Status_Config"));
                 ConfigManager.Save();
+
+                // Shows what the Lodestone changed.
+                TemporaryCharacters = ConfigManager.Current.Characters.Select(c => c.Clone()).ToList();
+                RefreshCharacterList();
                 overlay.UpdateStatus(LanguageManager.T("Character_View_Status_Done"));
                 await Task.Delay(600);
             }
