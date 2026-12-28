@@ -57,7 +57,10 @@ public sealed class PluginStore
 				{
 					JsonObject jsonObject = JsonNode.Parse(File.ReadAllText(Path.Combine(text, name + ".json"))).AsObject();
 					Guid.TryParse((string?)jsonObject["WorkingPluginId"], out var result);
-					list.Add(new InstalledPlugin(name, ((string?)jsonObject["Name"]) ?? name, ((string?)jsonObject["AssemblyVersion"]) ?? Path.GetFileName(text), result, (string?)jsonObject["Author"]));
+					list.Add(new InstalledPlugin(name, ((string?)jsonObject["Name"]) ?? name, ((string?)jsonObject["AssemblyVersion"]) ?? Path.GetFileName(text), result, (string?)jsonObject["Author"])
+					{
+						DalamudApiLevel = int.TryParse(jsonObject["DalamudApiLevel"]?.ToString(), out int level) ? level : 0
+					});
 				}
 				catch (JsonException)
 				{

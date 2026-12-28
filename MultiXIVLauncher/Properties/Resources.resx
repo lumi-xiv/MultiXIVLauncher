@@ -846,4 +846,13 @@ These plugins are not installed yet:
 
 Install them from the Plugins page: they will use these settings on every character the preset is applied to.</value>
   </data>
+  <data name="Plugins_Button_Incompatible" xml:space="preserve">
+    <value>Incompatible</value>
+  </data>
+  <data name="Plugins_Api_Mismatch" xml:space="preserve">
+    <value>made for Dalamud {0}, yours is {1}</value>
+  </data>
+  <data name="Plugins_Status_LoadedSome" xml:space="preserve">
+    <value>{0} plugins available, {1} not compatible with your Dalamud.</value>
+  </data>
 </root>

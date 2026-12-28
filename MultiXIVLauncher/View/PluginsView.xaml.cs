@@ -1,4 +1,5 @@
-﻿using MultiXIVLauncher.Core.Plugins;
+﻿using MultiXIVLauncher.Core.Dalamud;
+using MultiXIVLauncher.Core.Plugins;
 using MultiXIVLauncher.Services;
 using MultiXIVLauncher.Utils.Interfaces;
 using MultiXIVLauncher.View.Headers;
@@ -91,7 +92,12 @@ namespace MultiXIVLauncher.View
                 if (repo != CurrentRepo)
                     return;
                 _remote = plugins.ToList();
-                SetBusy(false, string.Format(LanguageManager.T("Plugins_Status_Loaded"), _remote.Count));
+
+                int? dalamud = DalamudApi.InstalledLevel(SharedStorage.Layout);
+                int incompatible = _remote.Count(p => !DalamudApi.CanLoad(p.DalamudApiLevel, dalamud));
+                SetBusy(false, incompatible == 0
+                    ? LanguageManager.T("Plugins_Status_Loaded", _remote.Count)
+                    : LanguageManager.T("Plugins_Status_LoadedSome", _remote.Count - incompatible, incompatible));
             }
             catch (Exception ex)
             {
@@ -111,15 +117,16 @@ namespace MultiXIVLauncher.View
         private void RefreshLists()
         {
             IReadOnlyList<InstalledPlugin> installed = SharedStorage.Plugins.ListInstalled();
+            int? dalamud = DalamudApi.InstalledLevel(SharedStorage.Layout);
             InstalledList.ItemsSource = installed
-                .Select(p => new InstalledItem(p.InternalName, p.Name, p.Version, LanguageManager.T("Plugins_Button_Uninstall")))
+                .Select(p => new InstalledItem(p.InternalName, p.Name, WithApiNote(p.Version, p.DalamudApiLevel, dalamud), LanguageManager.T("Plugins_Button_Uninstall")))
                 .ToList();
 
             var installedByName = installed.ToDictionary(p => p.InternalName, StringComparer.Ordinal);
             string filter = TxtSearch.Text?.Trim() ?? "";
             AvailableList.ItemsSource = _remote
                 .Where(p => Matches(p, filter))
-                .Select(p => ToItem(p, installedByName))
+                .Select(p => ToItem(p, installedByName, dalamud))
                 .ToList();
         }
 
@@ -132,12 +139,26 @@ namespace MultiXIVLauncher.View
         }
 
         /// <summary>
-        /// Chooses the button of a plugin: install, update, or a tick when it is up to date.
+        /// Adds to a version that Dalamud will not load this plugin, when that is the case.
         /// </summary>
-        private static AvailableItem ToItem(RemotePlugin plugin, Dictionary<string, InstalledPlugin> installedByName)
+        private static string WithApiNote(string version, int pluginLevel, int? dalamud)
         {
-            string subtitle = string.Join(" • ", new[] { plugin.Version, plugin.Author, plugin.Punchline }
+            return DalamudApi.CanLoad(pluginLevel, dalamud)
+                ? version
+                : version + " • " + LanguageManager.T("Plugins_Api_Mismatch", pluginLevel, dalamud!);
+        }
+
+        /// <summary>
+        /// Chooses the button of a plugin: install, update, or a tick when it is up to date.
+        /// A plugin that Dalamud would not load cannot be installed.
+        /// </summary>
+        private static AvailableItem ToItem(RemotePlugin plugin, Dictionary<string, InstalledPlugin> installedByName, int? dalamud)
+        {
+            string subtitle = string.Join(" • ", new[] { WithApiNote(plugin.Version, plugin.DalamudApiLevel, dalamud), plugin.Author, plugin.Punchline }
                 .Where(part => !string.IsNullOrWhiteSpace(part)));
+
+            if (!DalamudApi.CanLoad(plugin.DalamudApiLevel, dalamud))
+                return new AvailableItem(plugin, plugin.Name, subtitle, LanguageManager.T("Plugins_Button_Incompatible"), false);
 
             if (!installedByName.TryGetValue(plugin.InternalName, out var installed))
                 return new AvailableItem(plugin, plugin.Name, subtitle, LanguageManager.T("Plugins_Button_Install"), true);
