@@ -4,6 +4,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 For the versions up to 3.0.2, see the [releases of the original project](https://github.com/TheNickoos/MultiXIVLauncher/releases).
 
+## [4.0.1] - 2026-12-28
+
+### Changed
+
+- The launcher updates the plugins before the first game starts, each from its own repository. It never does while a game that may use them is open, and a repository that does not answer never stops a launch. A box in the settings turns this off.
+- With this box ticked, Dalamud is set to only tell about plugin updates, for each character at its next launch. After clearing the box, turn automatic updates on again in game if you want them.
+
+### Fixed
+
+- **A game crashing while a group starts**, when another one had just updated the plugins they share
+- XIVLauncher started all the same when the launch was cancelled just before
+
 ## [4.0.0] - 2026-12-28
 
 First version after 3.0.2, by a new maintainer. The source of the 3.x versions was never published, so it was rebuilt from the released program. Your `config.json`, characters, groups and presets are kept.
