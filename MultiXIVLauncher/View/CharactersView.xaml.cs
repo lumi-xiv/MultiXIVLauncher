@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -268,17 +269,17 @@ namespace MultiXIVLauncher.View
                 string charactersRoot = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Characters");
                 Directory.CreateDirectory(charactersRoot);
 
-                foreach (var character in ConfigManager.Current.Characters)
-                {
-                    index++;
-                    overlay.UpdateStatus($"Updating Lodestone ({index}/{total}) for {character.Name}...");
-                    overlay.Progress.Value = index - 1;
+                // Four at a time: fast, without flooding the Lodestone.
+                using var gate = new SemaphoreSlim(4);
+                overlay.UpdateStatus($"Updating Lodestone (0/{total})...");
 
+                await Task.WhenAll(ConfigManager.Current.Characters.Select(async character =>
+                {
+                    await gate.WaitAsync();
                     try
                     {
-                        bool success = await LodestoneFetcher.UpdateCharacterFromLodestoneAsync(character);
-                        if (success)
-                            Logger.Info($"Lodestone data successfully updated for '{character.Name}'.");
+                        if (await LodestoneFetcher.UpdateCharacterFromLodestoneAsync(character))
+                            Logger.Info($"Lodestone data up to date for '{character.Name}'.");
                         else
                             Logger.Warn($"Lodestone data update failed for '{character.Name}'.");
                     }
@@ -286,7 +287,14 @@ namespace MultiXIVLauncher.View
                     {
                         Logger.Error($"Error updating Lodestone for '{character.Name}': {ex.Message}");
                     }
-                }
+                    finally
+                    {
+                        gate.Release();
+                        index++;
+                        overlay.UpdateStatus($"Updating Lodestone ({index}/{total})...");
+                        overlay.Progress.Value = index;
+                    }
+                }).ToList());
 
                 overlay.UpdateStatus("Saving configuration...");
                 ConfigManager.Save();
