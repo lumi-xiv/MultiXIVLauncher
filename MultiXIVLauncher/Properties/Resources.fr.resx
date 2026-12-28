@@ -827,4 +827,12 @@ Fermez le jeu et XIVLauncher avant de continuer. Les plugins de tous les personn
   <data name="Window_Preset_CopyChar_NotFound" xml:space="preserve">
     <value>Ce personnage est introuvable.</value>
   </data>
+  <data name="Shared_Migration_Partial" xml:space="preserve">
+    <value>Le regroupement n'est pas complet. Il reste :
+{0}
+
+Rien n'est perdu. Fermez le jeu et XIVLauncher, puis relancez MultiXIVLauncher : il proposera de terminer.
+
+Espace libéré : {1}.</value>
+  </data>
 </root>

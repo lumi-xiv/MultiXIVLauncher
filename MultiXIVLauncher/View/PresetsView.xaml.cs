@@ -184,8 +184,7 @@ namespace MultiXIVLauncher.View
 
                 try
                 {
-                    if (!string.IsNullOrWhiteSpace(preset.FolderPath) && Directory.Exists(preset.FolderPath))
-                        Directory.Delete(preset.FolderPath, true);
+                    FsUtil.DeleteDirectorySafe(SharedStorage.PresetDir(preset));
                 }
                 catch (Exception ex)
                 {
@@ -233,39 +232,15 @@ namespace MultiXIVLauncher.View
                     string normalized = FsUtil.PresetFolderName(p.Name ?? "Preset");
                     string desiredPath = Path.Combine(presetsBasePath, normalized);
 
-                    // Rename/move folder if necessary
-                    if (!string.Equals(p.FolderPath, desiredPath, StringComparison.OrdinalIgnoreCase))
+                    try
                     {
-                        try
-                        {
-                            bool oldExists = !string.IsNullOrWhiteSpace(p.FolderPath) && Directory.Exists(p.FolderPath);
-                            bool newExists = Directory.Exists(desiredPath);
-
-                            if (oldExists && !newExists)
-                                Directory.Move(p.FolderPath, desiredPath);
-                            else if (!oldExists && !newExists)
-                                Directory.CreateDirectory(desiredPath);
-                            else if (oldExists && newExists)
-                            {
-                                // Merge then delete old
-                                CopyDirectory(p.FolderPath!, desiredPath, overwrite: true);
-                                TryDeleteDirectorySafe(p.FolderPath!);
-                            }
-
-                            p.FolderPath = desiredPath;
-                        }
-                        catch (Exception ex)
-                        {
-                            Logger.Error("Error renaming preset folder: " + ex.Message);
-                            if (!Directory.Exists(desiredPath))
-                                Directory.CreateDirectory(desiredPath);
-                            p.FolderPath = desiredPath;
-                        }
+                        SharedStorage.Store.MovePreset(SharedStorage.Folders(ConfigManager.Current), p.FolderPath, desiredPath);
+                        p.FolderPath = desiredPath;
                     }
-                    else
+                    catch (Exception ex)
                     {
-                        if (!Directory.Exists(desiredPath))
-                            Directory.CreateDirectory(desiredPath);
+                        // The preset keeps its old folder, and the next save tries again.
+                        Logger.Error($"Error renaming the folder of preset '{p.Name}': {ex.Message}");
                     }
 
                     ConfigManager.Current.Presets.Add(p);
@@ -280,20 +255,6 @@ namespace MultiXIVLauncher.View
                 MessageBox.Show(LanguageManager.T("Preset_Save_Failed", ex.Message),
                     LanguageManager.T("Message_Title_Error"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
-        }
-
-        /// <summary>
-        /// Copies a folder and its content, without the folders shared by all characters.
-        /// </summary>
-        private static void CopyDirectory(string sourceDir, string destDir, bool overwrite)
-        {
-            FsUtil.CopyDirectory(sourceDir, destDir, overwrite, SharedStorage.Folders(ConfigManager.Current));
-        }
-
-        private static void TryDeleteDirectorySafe(string path)
-        {
-            try { if (Directory.Exists(path)) Directory.Delete(path, true); }
-            catch { /* ignore */ }
         }
 
         private static void ShowElement(UIElement element)

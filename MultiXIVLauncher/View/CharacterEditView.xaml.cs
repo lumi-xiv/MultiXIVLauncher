@@ -114,7 +114,7 @@ namespace MultiXIVLauncher.View
                 return;
 
             var layout = SharedStorage.Layout;
-            string presetDir = System.IO.Path.Combine(layout.PresetsDir, FsUtil.PresetFolderName(preset.Name));
+            string presetDir = SharedStorage.PresetDir(preset);
             if (!System.IO.Directory.Exists(presetDir))
             {
                 Logger.Warn($"Preset directory not found for '{preset.Name}' at '{presetDir}'.");

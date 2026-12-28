@@ -161,6 +161,18 @@ namespace MultiXIVLauncher.Services
                     changed = true;
                 }
 
+                // The path is stored in full: after the launcher is moved or copied, it still leads to the old folder.
+                foreach (var preset in _config.Presets)
+                {
+                    string dir = SharedStorage.PresetDir(preset);
+                    if (preset.FolderPath != dir)
+                    {
+                        Logger.Warn($"Folder of preset '{preset.Name}' set to '{dir}' (was '{preset.FolderPath}').");
+                        preset.FolderPath = dir;
+                        changed = true;
+                    }
+                }
+
                 if (_config.Groups == null)
                 {
                     _config.Groups = [];

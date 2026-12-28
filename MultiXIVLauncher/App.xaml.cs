@@ -2,6 +2,7 @@
 using MultiXIVLauncher.Core.Update;
 using MultiXIVLauncher.Services;
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 
@@ -80,9 +81,14 @@ namespace MultiXIVLauncher
                 if (answer != MessageBoxResult.Yes)
                     return;
 
-                long freed = await Task.Run(() => SharedStorage.MigrateExisting(config));
-                MessageBox.Show(LanguageManager.T("Shared_Migration_Done", SharedStorage.FormatSize(freed)),
-                    "MultiXIVLauncher", MessageBoxButton.OK, MessageBoxImage.Information);
+                var report = await Task.Run(() => SharedStorage.MigrateExisting(config));
+                string freed = SharedStorage.FormatSize(report.Freed);
+                if (report.Failed.Count == 0)
+                    MessageBox.Show(LanguageManager.T("Shared_Migration_Done", freed),
+                        "MultiXIVLauncher", MessageBoxButton.OK, MessageBoxImage.Information);
+                else
+                    MessageBox.Show(LanguageManager.T("Shared_Migration_Partial", string.Join("\n", report.Failed.Select(name => "- " + name)), freed),
+                        "MultiXIVLauncher", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             catch (Exception ex)
             {

@@ -28,22 +28,29 @@ public sealed class SharedStore
 			string text = Path.Combine(_layout.SharedXivDir, sharedFolder);
 			string text2 = Path.Combine(_layout.CharacterXivDir(id), sharedFolder);
 			Directory.CreateDirectory(text);
+			LinkState state = LinkState.Linked;
+			// True as well for a link whose target is gone.
 			if (Directory.Exists(text2))
 			{
 				if (FsUtil.IsLink(text2))
 				{
-					list.Add(new LinkResult(sharedFolder, LinkState.AlreadyLinked));
-					continue;
+					if (FsUtil.IsLinkTo(text2, text))
+					{
+						list.Add(new LinkResult(sharedFolder, LinkState.AlreadyLinked));
+						continue;
+					}
+					state = LinkState.Repaired;
 				}
-				if (!FsUtil.IsEmpty(text2))
+				else if (!FsUtil.IsEmpty(text2))
 				{
 					list.Add(new LinkResult(sharedFolder, LinkState.NeedsMigration));
 					continue;
 				}
+				// Removes the link or the empty folder, never the files behind a link.
 				Directory.Delete(text2);
 			}
 			_linker.Create(text2, text);
-			list.Add(new LinkResult(sharedFolder, LinkState.Linked));
+			list.Add(new LinkResult(sharedFolder, state));
 		}
 		return list;
 	}
@@ -98,27 +105,70 @@ public sealed class SharedStore
 		return num;
 	}
 
-	public long PrunePreset(IEnumerable<string> sharedFolders, string presetDir)
+	/// <summary>
+	/// Moves the shared folders kept in a preset to the shared store. Files already there are kept as they are.
+	/// </summary>
+	/// <returns>Number of bytes freed.</returns>
+	public long MergePreset(IEnumerable<string> sharedFolders, string presetDir)
 	{
-		long num = 0L;
-		string[] array = new string[2]
+		long freed = 0L;
+		foreach ((string name, string path) in OwnSharedFolders(sharedFolders, presetDir))
 		{
-			Path.Combine(presetDir, "AppData", "Roaming", "XIVLauncher"),
-			Path.Combine(presetDir, "AppData", "XIVLauncher")
-		};
-		foreach (string path in array)
-		{
-			foreach (string sharedFolder in sharedFolders)
-			{
-				string path2 = Path.Combine(path, sharedFolder);
-				if (Directory.Exists(path2) && !FsUtil.IsLink(path2))
-				{
-					num += FsUtil.SizeOf(path2);
-					FsUtil.DeleteDirectorySafe(path2);
-				}
-			}
+			freed += FsUtil.MergeInto(path, Path.Combine(_layout.SharedXivDir, name));
 		}
-		return num;
+		return freed;
+	}
+
+	/// <summary>
+	/// True when a preset still holds its own copy of a shared folder.
+	/// </summary>
+	public bool PresetNeedsMigration(IEnumerable<string> sharedFolders, string presetDir)
+	{
+		return OwnSharedFolders(sharedFolders, presetDir).Any(f => !FsUtil.IsEmpty(f.Path));
+	}
+
+	/// <summary>
+	/// Gives a preset another folder. When that folder exists, both are merged: the files of the renamed preset win.
+	/// </summary>
+	public void MovePreset(IReadOnlyCollection<string> sharedFolders, string? from, string to)
+	{
+		bool sameFolder = string.Equals(from, to, StringComparison.OrdinalIgnoreCase);
+		if (sameFolder || !Directory.Exists(from))
+		{
+			Directory.CreateDirectory(to);
+			return;
+		}
+		if (!Directory.Exists(to))
+		{
+			Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+			Directory.Move(from, to);
+			return;
+		}
+		// The copy leaves the shared folders out, so their files must be moved before the old folder goes.
+		MergePreset(sharedFolders, from);
+		FsUtil.CopyDirectory(from, to, overwrite: true, sharedFolders);
+		try
+		{
+			FsUtil.DeleteDirectorySafe(from);
+		}
+		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+		{
+			// Everything is copied: a file still open only leaves a useless folder behind.
+		}
+	}
+
+	private static List<(string Name, string Path)> OwnSharedFolders(IEnumerable<string> sharedFolders, string presetDir)
+	{
+		string[] xivDirs =
+		{
+			Path.Combine(presetDir, "AppData", "Roaming", DataLayout.XivFolderName),
+			Path.Combine(presetDir, "AppData", DataLayout.XivFolderName)
+		};
+		return (from dir in xivDirs
+			from name in sharedFolders
+			let path = Path.Combine(dir, name)
+			where Directory.Exists(path) && !FsUtil.IsLink(path)
+			select (name, path)).ToList();
 	}
 
 	public long SharedSize()

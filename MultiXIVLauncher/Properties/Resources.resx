@@ -827,4 +827,12 @@ Close the game and XIVLauncher before you continue. The plugins of all character
   <data name="Window_Preset_CopyChar_NotFound" xml:space="preserve">
     <value>This character could not be found.</value>
   </data>
+  <data name="Shared_Migration_Partial" xml:space="preserve">
+    <value>Not everything could be merged. Still to do:
+{0}
+
+Nothing is lost. Close the game and XIVLauncher, then restart MultiXIVLauncher: it will offer to finish.
+
+Space freed: {1}.</value>
+  </data>
 </root>

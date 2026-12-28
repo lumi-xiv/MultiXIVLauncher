@@ -105,58 +105,19 @@ namespace MultiXIVLauncher.View
 
             string presetsBase = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Presets");
 
-            // Old state
-            string oldDisplayName = currentPreset.Name ?? "";
-            string oldPath = currentPreset.FolderPath ?? "";
+            string newPath = Path.Combine(presetsBase, FsUtil.PresetFolderName(newDisplayName));
 
-            // New normalized folder name
-            string normalized = FsUtil.PresetFolderName(newDisplayName);
-            string newPath = Path.Combine(presetsBase, normalized);
-
-            // Ensure base directory exists
-            if (!Directory.Exists(presetsBase))
-                Directory.CreateDirectory(presetsBase);
-
-            // If path changed, try to move the directory
-            if (!string.Equals(oldPath, newPath, StringComparison.OrdinalIgnoreCase))
+            try
             {
-                try
-                {
-                    bool oldExists = !string.IsNullOrWhiteSpace(oldPath) && Directory.Exists(oldPath);
-                    bool newExists = Directory.Exists(newPath);
-
-                    if (oldExists && !newExists)
-                    {
-                        Directory.Move(oldPath, newPath);
-                    }
-                    else if (!oldExists && !newExists)
-                    {
-                        Directory.CreateDirectory(newPath);
-                    }
-                    else if (oldExists && newExists)
-                    {
-                        // Conflict: merge old into new (overwrite), then delete old
-                        CopyDirectory(oldPath, newPath, overwrite: true);
-                        TryDeleteDirectorySafe(oldPath);
-                    }
-                    // else (!oldExists && newExists): nothing to do, just reuse existing new folder
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show(LanguageManager.T("Preset_Rename_Failed", ex.Message), LanguageManager.T("Message_Title_Error"),
-                        MessageBoxButton.OK, MessageBoxImage.Error);
-                    // If rename failed, at least ensure newPath exists and continue
-                    if (!Directory.Exists(newPath))
-                    {
-                        try { Directory.CreateDirectory(newPath); } catch { /* ignore */ }
-                    }
-                }
+                SharedStorage.Store.MovePreset(SharedStorage.Folders(ConfigManager.Current), currentPreset.FolderPath, newPath);
             }
-            else
+            catch (Exception ex)
             {
-                // Path unchanged: make sure it exists
-                if (!Directory.Exists(newPath))
-                    Directory.CreateDirectory(newPath);
+                // The preset keeps its old folder, and saving the presets tries again.
+                Logger.Error($"Error renaming the folder of preset '{currentPreset.Name}': {ex.Message}");
+                MessageBox.Show(LanguageManager.T("Preset_Rename_Failed", ex.Message), LanguageManager.T("Message_Title_Error"),
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+                newPath = currentPreset.FolderPath;
             }
 
             // Update model (in-memory)
@@ -171,20 +132,6 @@ namespace MultiXIVLauncher.View
                 Owner = Application.Current.MainWindow
             };
             downloadWindow.ShowDialog();
-        }
-
-
-        private static void TryDeleteDirectorySafe(string path)
-        {
-            try
-            {
-                if (Directory.Exists(path))
-                    Directory.Delete(path, true);
-            }
-            catch
-            {
-                // swallow — not critical
-            }
         }
 
         /// <summary>

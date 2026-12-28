@@ -12,6 +12,26 @@ public static class FsUtil
 		return new DirectoryInfo(path).LinkTarget != null;
 	}
 
+	/// <summary>
+	/// True when a link leads to this folder, whether the folder still exists or not.
+	/// </summary>
+	public static bool IsLinkTo(string link, string folder)
+	{
+		string? target = new DirectoryInfo(link).LinkTarget;
+		return target != null && SamePath(Path.GetFullPath(target, Path.GetDirectoryName(Path.GetFullPath(link))!), folder);
+	}
+
+	/// <summary>
+	/// Compares two paths, without regard to case or to a final separator.
+	/// </summary>
+	public static bool SamePath(string a, string b)
+	{
+		return string.Equals(
+			Path.TrimEndingDirectorySeparator(Path.GetFullPath(a)),
+			Path.TrimEndingDirectorySeparator(Path.GetFullPath(b)),
+			StringComparison.OrdinalIgnoreCase);
+	}
+
 	public static void DeleteDirectorySafe(string path)
 	{
 		if (!Directory.Exists(path))
@@ -37,6 +57,7 @@ public static class FsUtil
 
 	/// <summary>
 	/// Name of the folder that holds a preset: its name, with spaces and forbidden characters replaced by "_".
+	/// Final dots are dropped, as Windows does, so ".." cannot lead out of the presets folder.
 	/// </summary>
 	public static string PresetFolderName(string? presetName)
 	{
@@ -45,7 +66,8 @@ public static class FsUtil
 			return "Preset";
 		}
 		char[] invalid = Path.GetInvalidFileNameChars();
-		return new string(presetName.Replace(' ', '_').Trim().Select((char c) => invalid.Contains(c) ? '_' : c).ToArray());
+		string folder = new string(presetName.Replace(' ', '_').Trim().Select((char c) => invalid.Contains(c) ? '_' : c).ToArray()).TrimEnd('.');
+		return folder.Length == 0 ? "Preset" : folder;
 	}
 
 	public static long SizeOf(string path)

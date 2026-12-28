@@ -20,6 +20,23 @@ public sealed class DataLayout
 		Root = Path.GetFullPath(root);
 	}
 
+	/// <summary>
+	/// Folder of a preset. The configuration stores a full path, which still leads to the old installation
+	/// once the launcher is copied or moved: a path that is not directly inside <see cref="PresetsDir"/> is ignored.
+	/// </summary>
+	public string PresetDir(string? storedPath, string? presetName)
+	{
+		if (!string.IsNullOrWhiteSpace(storedPath) && Path.IsPathFullyQualified(storedPath))
+		{
+			string stored = Path.TrimEndingDirectorySeparator(Path.GetFullPath(storedPath));
+			if (Path.GetDirectoryName(stored) is string parent && FsUtil.SamePath(parent, PresetsDir))
+			{
+				return stored;
+			}
+		}
+		return Path.Combine(PresetsDir, FsUtil.PresetFolderName(presetName));
+	}
+
 	public string CharacterRoot(int id)
 	{
 		return Path.Combine(CharactersDir, id.ToString());

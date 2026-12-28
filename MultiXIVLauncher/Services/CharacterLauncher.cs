@@ -45,14 +45,15 @@ namespace MultiXIVLauncher.Services
             Directory.CreateDirectory(appDataDir);
             Directory.CreateDirectory(ffxivDocs);
 
-            // Shared folders: missing links are created again before every launch.
+            // Shared folders: missing or wrong links are created again before every launch.
             try
             {
-                var notMigrated = SharedStorage.Store.EnsureLinks(SharedStorage.Folders(config), character.Id)
-                    .Where(link => link.State == LinkState.NeedsMigration)
-                    .Select(link => link.Folder)
-                    .ToList();
+                var links = SharedStorage.Store.EnsureLinks(SharedStorage.Folders(config), character.Id);
+                var repaired = links.Where(link => link.State == LinkState.Repaired).Select(link => link.Folder).ToList();
+                var notMigrated = links.Where(link => link.State == LinkState.NeedsMigration).Select(link => link.Folder).ToList();
 
+                if (repaired.Count > 0)
+                    Logger.Info($"Links to another or missing folder made again for character {character.Id}: {string.Join(", ", repaired)}");
                 if (notMigrated.Count > 0)
                     Logger.Warn($"Duplicated folders not merged yet for character {character.Id}: {string.Join(", ", notMigrated)}");
             }

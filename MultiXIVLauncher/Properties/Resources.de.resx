@@ -827,4 +827,12 @@ Schließen Sie das Spiel und XIVLauncher, bevor Sie fortfahren. Die Plugins alle
   <data name="Window_Preset_CopyChar_NotFound" xml:space="preserve">
     <value>Dieser Charakter wurde nicht gefunden.</value>
   </data>
+  <data name="Shared_Migration_Partial" xml:space="preserve">
+    <value>Es konnte nicht alles zusammengeführt werden. Noch offen:
+{0}
+
+Es ist nichts verloren. Schließen Sie das Spiel und XIVLauncher und starten Sie MultiXIVLauncher neu: Das Zusammenführen wird erneut angeboten.
+
+Freigegebener Speicherplatz: {1}.</value>
+  </data>
 </root>

@@ -55,14 +55,27 @@ namespace MultiXIVLauncher.Services
         }
 
         /// <summary>
-        /// Moves the duplicated folders of every character to the shared store, and removes them from the presets.
-        /// A character that fails (game running, for example) does not stop the others.
+        /// Folder of a preset, always inside this installation.
         /// </summary>
-        /// <returns>Number of bytes freed.</returns>
-        public static long MigrateExisting(Config config)
+        public static string PresetDir(Preset preset)
+        {
+            return Layout.PresetDir(preset.FolderPath, preset.Name);
+        }
+
+        /// <summary>
+        /// Result of a migration: space freed, and names of the characters and presets that could not be finished.
+        /// </summary>
+        public sealed record MigrationReport(long Freed, IReadOnlyList<string> Failed);
+
+        /// <summary>
+        /// Moves the duplicated folders of every character and preset to the shared store.
+        /// One that fails (game running, for example) does not stop the others and loses nothing: it can be tried again.
+        /// </summary>
+        public static MigrationReport MigrateExisting(Config config)
         {
             string[] folders = Folders(config);
             long freed = 0;
+            var failed = new List<string>();
 
             foreach (var character in config.Characters)
             {
@@ -72,6 +85,7 @@ namespace MultiXIVLauncher.Services
                 }
                 catch (Exception ex)
                 {
+                    failed.Add(character.Name);
                     Logger.Error($"Shared folder migration of character {character.Id} failed (game running?): {ex.Message}");
                 }
             }
@@ -80,27 +94,35 @@ namespace MultiXIVLauncher.Services
             {
                 try
                 {
-                    string presetDir = Path.Combine(Layout.PresetsDir, preset.Id.ToString());
-                    freed += Store.PrunePreset(folders, presetDir);
-
-                    if (!string.IsNullOrWhiteSpace(preset.FolderPath) && preset.FolderPath != presetDir)
-                        freed += Store.PrunePreset(folders, preset.FolderPath);
+                    foreach (string dir in PresetDirs(preset))
+                        freed += Store.MergePreset(folders, dir);
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error($"Shared folder cleanup of preset {preset.Id} failed: {ex.Message}");
+                    failed.Add(preset.Name);
+                    Logger.Error($"Shared folder migration of preset {preset.Id} failed: {ex.Message}");
                 }
             }
 
-            return freed;
+            return new MigrationReport(freed, failed);
         }
 
         /// <summary>
-        /// True when at least one character still has its own copy of a shared folder.
+        /// True when at least one character or preset still has its own copy of a shared folder.
         /// </summary>
         public static bool NeedsMigration(Config config)
         {
-            return config.Characters.Any(c => Store.NeedsMigration(Folders(config), c.Id));
+            string[] folders = Folders(config);
+            return config.Characters.Any(c => Store.NeedsMigration(folders, c.Id))
+                || config.Presets.Any(p => PresetDirs(p).Any(dir => Store.PresetNeedsMigration(folders, dir)));
+        }
+
+        /// <summary>
+        /// Folders a preset may use: older versions named them after the ID of the preset.
+        /// </summary>
+        private static string[] PresetDirs(Preset preset)
+        {
+            return new[] { PresetDir(preset), Path.Combine(Layout.PresetsDir, preset.Id.ToString()) };
         }
 
         /// <summary>

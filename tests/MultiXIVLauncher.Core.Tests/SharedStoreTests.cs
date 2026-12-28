@@ -54,17 +54,6 @@ public sealed class SharedStoreTests : IDisposable
         Assert.False(FsUtil.IsLink(_root.At(Xiv + "addon")));
     }
 
-    [Fact, Trait("Known defect", "stale links")]
-    public void Takes_a_link_to_a_missing_folder_for_a_good_one()
-    {
-        // Happens when the launcher folder is renamed: Dalamud then fails to download its files.
-        _root.Junction(Xiv + "addon", _root.Folder("old"));
-        Directory.Delete(_root.At("old"));
-
-        Assert.Equal(LinkState.AlreadyLinked, _store.EnsureLinks(["addon"], 1)[0].State);
-        Assert.Throws<DirectoryNotFoundException>(() => Directory.GetFiles(_root.At(Xiv + "addon")));
-    }
-
     [Fact]
     public void Removes_the_links_left_in_the_old_flat_folder()
     {
@@ -115,23 +104,6 @@ public sealed class SharedStoreTests : IDisposable
         Assert.Equal("new", _root.Read(Shared + @"addon\new.txt"));
         Assert.True(FsUtil.IsLink(_root.At(Xiv + "addon")));
         Assert.True(FsUtil.IsLink(_root.At(Xiv + "installedPlugins")));
-    }
-
-    [Fact]
-    public void Pruning_a_preset_removes_its_copies_of_the_shared_folders()
-    {
-        _root.Write(@"Presets\P\AppData\Roaming\XIVLauncher\addon\a.txt", "123");
-        _root.Write(@"Presets\P\AppData\XIVLauncher\addon\b.txt", "45");
-        _root.Write(@"Presets\P\AppData\Roaming\XIVLauncher\pluginConfigs\c.json", "{}");
-        _root.Write(@"Presets\Q\AppData\Roaming\XIVLauncher\addon\d.txt", "d");
-
-        long freed = _store.PrunePreset(Folders, _root.At(@"Presets\P"));
-
-        Assert.Equal(5, freed);
-        Assert.False(Directory.Exists(_root.At(@"Presets\P\AppData\Roaming\XIVLauncher\addon")));
-        Assert.False(Directory.Exists(_root.At(@"Presets\P\AppData\XIVLauncher\addon")));
-        Assert.Equal("{}", _root.Read(@"Presets\P\AppData\Roaming\XIVLauncher\pluginConfigs\c.json"));
-        Assert.Equal("d", _root.Read(@"Presets\Q\AppData\Roaming\XIVLauncher\addon\d.txt"));
     }
 
     [Fact]
