@@ -31,6 +31,11 @@ namespace MultiXIVLauncher.View
         private List<RemotePlugin> _remote = new();
         private bool _busy;
 
+        /// <summary>
+        /// True during an installation. A list that finishes loading meanwhile must not allow a second one.
+        /// </summary>
+        private bool _installing;
+
         public PluginsView()
         {
             InitializeComponent();
@@ -57,7 +62,7 @@ namespace MultiXIVLauncher.View
         private void SetBusy(bool busy, string? status = null)
         {
             _busy = busy;
-            Busy.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
+            Busy.Visibility = busy || _installing ? Visibility.Visible : Visibility.Collapsed;
             if (status != null)
                 StatusText.Text = status;
         }
@@ -190,20 +195,23 @@ namespace MultiXIVLauncher.View
         /// </summary>
         private async void Install_Click(object sender, RoutedEventArgs e)
         {
-            if (_busy || (sender as FrameworkElement)?.DataContext is not AvailableItem item)
+            if (_busy || _installing || (sender as FrameworkElement)?.DataContext is not AvailableItem item)
                 return;
 
             RemotePlugin plugin = item.Remote;
+            _installing = true;
             SetBusy(true, string.Format(LanguageManager.T("Plugins_Status_Installing"), plugin.Name));
             try
             {
                 using MemoryStream zip = await _catalog.DownloadAsync(plugin);
                 await Task.Run(() => SharedStorage.Plugins.InstallFromZip(zip, plugin));
+                _installing = false;
                 SetBusy(false, string.Format(LanguageManager.T("Plugins_Status_Installed"), plugin.Name));
                 Logger.Info("Plugin installed: " + plugin.InternalName + " " + plugin.Version);
             }
             catch (Exception ex)
             {
+                _installing = false;
                 Logger.Error("Plugin install failed (" + plugin.InternalName + "): " + ex.Message);
                 SetBusy(false, string.Format(LanguageManager.T("Plugins_Status_Error"), ex.Message));
             }
@@ -216,7 +224,7 @@ namespace MultiXIVLauncher.View
         /// </summary>
         private void Uninstall_Click(object sender, RoutedEventArgs e)
         {
-            if (_busy || (sender as FrameworkElement)?.DataContext is not InstalledItem item)
+            if (_busy || _installing || (sender as FrameworkElement)?.DataContext is not InstalledItem item)
                 return;
 
             var answer = MessageBox.Show(

@@ -100,13 +100,18 @@
                     <TextBlock services:LanguageBehavior.Key="Plugins_Label_Available"
                                FontWeight="SemiBold" FontSize="15"
                                Foreground="{StaticResource ClrTextPrimary}" Margin="0,0,0,8"/>
-                    <TextBox x:Name="TxtSearch" Grid.Row="1" Height="30" Margin="0,0,0,8"
-                             Background="#191B2A"
-                             Foreground="{StaticResource ClrTextPrimary}"
-                             BorderBrush="{StaticResource ClrAccent}"
-                             BorderThickness="1"
-                             Padding="6,2" VerticalContentAlignment="Center"
-                             TextChanged="TxtSearch_TextChanged"/>
+                    <DockPanel Grid.Row="1" Margin="0,0,0,8">
+                        <TextBlock services:LanguageBehavior.Key="Plugins_Label_Search"
+                                   Style="{StaticResource BodyText}"
+                                   VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox x:Name="TxtSearch" Height="30"
+                                 Background="#191B2A"
+                                 Foreground="{StaticResource ClrTextPrimary}"
+                                 BorderBrush="{StaticResource ClrAccent}"
+                                 BorderThickness="1"
+                                 Padding="6,2" VerticalContentAlignment="Center"
+                                 TextChanged="TxtSearch_TextChanged"/>
+                    </DockPanel>
                     <ListBox x:Name="AvailableList" Grid.Row="2"
                              Background="#191B2A"
                              BorderBrush="{StaticResource ClrAccent}"

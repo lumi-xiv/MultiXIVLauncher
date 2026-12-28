@@ -142,7 +142,12 @@ namespace MultiXIVLauncher.View
                 progressBar.Visibility = Visibility.Visible;
                 downloadButton.IsEnabled = false;
 
-                await DownloadPresetAsync(preset, progressBar);
+                if (!await DownloadPresetAsync(preset, progressBar))
+                {
+                    progressBar.Visibility = Visibility.Collapsed;
+                    downloadButton.IsEnabled = true;
+                    return;
+                }
 
                 downloadButton.Content = LanguageManager.T("Preset_Download_Button_Installed");
                 await Task.Delay(700);
@@ -157,7 +162,8 @@ namespace MultiXIVLauncher.View
             PresetsListPanel.Children.Add(card);
         }
 
-        private async Task DownloadPresetAsync(RemotePreset preset, ProgressBar progressBar)
+        /// <returns>False when the preset could not be installed. The user was told why.</returns>
+        private async Task<bool> DownloadPresetAsync(RemotePreset preset, ProgressBar progressBar)
         {
             string tempDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "temp");
             // The name comes from the network: it must not lead out of the temporary folder.
@@ -205,11 +211,14 @@ namespace MultiXIVLauncher.View
                 if (missingPlugins.Count > 0)
                     MessageBox.Show(LanguageManager.T("Preset_Download_MissingPlugins", string.Join("\n", missingPlugins.Select(name => "- " + name))),
                         LanguageManager.T("Message_Title_Information"), MessageBoxButton.OK, MessageBoxImage.Information);
+                return true;
             }
             catch (Exception ex)
             {
+                Logger.Error($"Preset '{preset.Name}' could not be installed: {ex.Message}");
                 MessageBox.Show(LanguageManager.T("Preset_Download_Failed", ex.Message),
                     LanguageManager.T("Message_Title_Error"), MessageBoxButton.OK, MessageBoxImage.Error);
+                return false;
             }
         }
 
