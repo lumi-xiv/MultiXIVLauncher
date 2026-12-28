@@ -15,7 +15,7 @@ dotnet publish "$root\MultiXIVLauncher" @options
 # In a single file, so that it can replace every other file while it runs.
 dotnet publish "$root\Updater" @options -p:PublishSingleFile=true
 
-Copy-Item "$root\LICENSE.txt" $app
+Copy-Item "$root\LICENSE.txt", "$root\THIRD-PARTY-NOTICES.txt" $app
 Compress-Archive "$app\*" $zip -Force
 
 $version = (Get-Item "$app\MultiXIVLauncher.exe").VersionInfo.FileVersion

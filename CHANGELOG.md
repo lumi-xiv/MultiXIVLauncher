@@ -4,9 +4,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 For the versions up to 3.0.2, see the [releases of the original project](https://github.com/TheNickoos/MultiXIVLauncher/releases).
 
-## [Unreleased]
+## [4.0.0] - 2026-12-28
 
-First version after 3.0.2. The source of the 3.x versions was never published, so it was rebuilt from the released program. Your `config.json`, characters, groups and presets are kept.
+First version after 3.0.2, by a new maintainer. The source of the 3.x versions was never published, so it was rebuilt from the released program. Your `config.json`, characters, groups and presets are kept.
 
 ### Added
 

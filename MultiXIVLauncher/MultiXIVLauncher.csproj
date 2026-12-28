@@ -10,12 +10,10 @@
     <AssemblyName>MultiXIVLauncher</AssemblyName>
     <Title>MultiXIVLauncher</Title>
     <Description>A simple Multi instance for Final Fantasy XIV</Description>
-    <PackageProjectUrl>https://github.com/TheNickoos/MultiXIVLauncher</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/TheNickoos/MultiXIVLauncher</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/lumi-xiv/MultiXIVLauncher</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/lumi-xiv/MultiXIVLauncher</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <SignAssembly>False</SignAssembly>
-    <AssemblyVersion>2.0.0.0</AssemblyVersion>
-    <FileVersion>2.0.0.0</FileVersion>
   </PropertyGroup>
 
   <ItemGroup>

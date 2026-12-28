@@ -153,7 +153,7 @@ pwsh .github/package.ps1    # writes artifacts\MultiXIVLauncher.zip
 
 MultiXIVLauncher was created by [TheNickoos](https://github.com/TheNickoos/MultiXIVLauncher). This version continues their work. The source of the 3.x versions was never published, so it was rebuilt from the released 3.0.2 program, as its license allows.
 
-It uses [NetStone](https://github.com/xivapi/NetStone) to read the Lodestone, and [Json.NET](https://www.newtonsoft.com/json).
+It uses [NetStone](https://github.com/xivapi/NetStone) to read the Lodestone, and [Json.NET](https://www.newtonsoft.com/json). Their licenses are in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
 
 License: [GPL-3.0](LICENSE.txt).
 

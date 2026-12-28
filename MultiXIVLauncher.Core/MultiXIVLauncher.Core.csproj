@@ -8,7 +8,6 @@
     <RootNamespace>MultiXIVLauncher.Core</RootNamespace>
     <AssemblyName>MultiXIVLauncher.Core</AssemblyName>
     <Description>MultiXIVLauncher without its interface: shared folders, plugins, Dalamud settings, updates.</Description>
-    <Version>3.0.2</Version>
   </PropertyGroup>
 
 </Project>

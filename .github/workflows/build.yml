@@ -1,4 +1,4 @@
-# Builds and tests every push on master and every pull request. A tag such as "v3.1.0" also publishes a release.
+# Builds and tests every push on master and every pull request. A tag such as "v4.0.0" also publishes a release.
 name: Build
 
 on:
