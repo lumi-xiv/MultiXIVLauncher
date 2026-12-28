@@ -17,6 +17,10 @@ public static class DalamudConfigEditor
 
 	private const string PluginListType = "System.Collections.Generic.List`1[[Dalamud.Plugin.Internal.Profiles.ProfileModelV1+ProfileModelV1Plugin, Dalamud]], System.Private.CoreLib";
 
+	private const string TestingEntryType = "Dalamud.Configuration.Internal.PluginTestingOptIn, Dalamud";
+
+	private const string TestingListType = "System.Collections.Generic.List`1[[Dalamud.Configuration.Internal.PluginTestingOptIn, Dalamud]], System.Private.CoreLib";
+
 	public static readonly IReadOnlySet<string> ProtectedKeys = new HashSet<string>(StringComparer.Ordinal) { "DefaultProfile", "SavedProfiles", "ProfilesEnabled", "ProfilesHasSeenTutorial" };
 
 	public static bool ApplyTemplate(string templatePath, string configPath)
@@ -38,9 +42,16 @@ public static class DalamudConfigEditor
 		return true;
 	}
 
-	public static bool SyncPlugins(string configPath, IReadOnlyList<InstalledPlugin> installed, ISet<string>? wanted)
+	/// <summary>
+	/// Writes the plugin ids, the enabled plugins and the testing choices of a character, in one go: the backup is always
+	/// the file from before every change.
+	/// </summary>
+	/// <param name="wanted">Plugins to enable, or null to keep what each character has.</param>
+	/// <param name="testing">Testing version chosen (true) or given up (false). The other plugins keep the choice made in game.</param>
+	/// <returns>True when the file was changed.</returns>
+	public static bool SyncPlugins(string configPath, IReadOnlyList<InstalledPlugin> installed, ISet<string>? wanted, IReadOnlyDictionary<string, bool>? testing = null)
 	{
-		if (installed.Count == 0 && wanted == null)
+		if (installed.Count == 0 && wanted == null && (testing == null || testing.Count == 0))
 		{
 			return false;
 		}
@@ -102,6 +113,7 @@ public static class DalamudConfigEditor
 			jsonObject2["Plugins"] = WrapList(item);
 		}
 		RemapSavedProfiles(jsonObject, installed);
+		ApplyTestingChoices(jsonObject, testing);
 		if (File.Exists(configPath) && jsonObject.ToJsonString(PluginStore.JsonOut) == text)
 		{
 			return false;
@@ -109,6 +121,54 @@ public static class DalamudConfigEditor
 		Backup(configPath);
 		Write(configPath, jsonObject);
 		return true;
+	}
+
+	private static void ApplyTestingChoices(JsonObject root, IReadOnlyDictionary<string, bool>? testing)
+	{
+		if (testing == null || testing.Count == 0)
+		{
+			return;
+		}
+		JsonArray? optIns = root["PluginTestingOptIns"] switch
+		{
+			JsonArray plain => plain,
+			JsonObject wrapped => wrapped["$values"] as JsonArray,
+			_ => null
+		};
+		List<JsonNode?> entries = (optIns ?? new JsonArray()).ToList();
+		bool changed = false;
+		foreach (var (name, chosen) in testing)
+		{
+			bool present = entries.Any(e => OptInName(e) == name);
+			if (chosen && !present)
+			{
+				entries.Add(new JsonObject { ["$type"] = TestingEntryType, ["InternalName"] = name, ["Branch"] = "testing-live" });
+				changed = true;
+			}
+			else if (!chosen && present)
+			{
+				entries.RemoveAll(e => OptInName(e) == name);
+				changed = true;
+			}
+		}
+		if (changed)
+		{
+			root["PluginTestingOptIns"] = new JsonObject
+			{
+				["$type"] = TestingListType,
+				["$values"] = new JsonArray(entries.Select(e => e?.DeepClone()).ToArray())
+			};
+		}
+		// Never switched off here: the user may want it for the testing plugins shown in game.
+		if (testing.Values.Any(chosen => chosen) && !(root["DoPluginTest"] is JsonValue value && value.TryGetValue(out bool enabled) && enabled))
+		{
+			root["DoPluginTest"] = true;
+		}
+	}
+
+	private static string? OptInName(JsonNode? entry)
+	{
+		return entry is JsonObject optIn && optIn["InternalName"] is JsonValue value && value.TryGetValue(out string? name) ? name : null;
 	}
 
 	private static void RemapSavedProfiles(JsonObject root, IReadOnlyList<InstalledPlugin> installed)

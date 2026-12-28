@@ -9,7 +9,8 @@ namespace MultiXIVLauncher.Core.Overrides;
 
 public static class LaunchPreparer
 {
-	public static IReadOnlyList<string> Prepare(DataLayout layout, PluginStore plugins, CharacterSettings c)
+	/// <param name="testing">Testing choices of the Plugins page. Written last, so the Dalamud settings of a group do not erase them.</param>
+	public static IReadOnlyList<string> Prepare(DataLayout layout, PluginStore plugins, CharacterSettings c, IReadOnlyDictionary<string, bool>? testing = null)
 	{
 		List<string> list = new List<string>();
 		GroupSettings groupSettings = OverrideResolver.GameConfigSource(c);
@@ -25,7 +26,7 @@ public static class LaunchPreparer
 			list.Add($"Dalamud config of group {groupSettings2.Id} applied.");
 		}
 		ISet<string> set = OverrideResolver.ResolvePlugins(c);
-		if (DalamudConfigEditor.SyncPlugins(configPath, plugins.ListInstalled(), set))
+		if (DalamudConfigEditor.SyncPlugins(configPath, plugins.ListInstalled(), set, testing))
 		{
 			list.Add((set == null) ? "Plugins synchronized (no list set)." : $"Plugin list applied ({set.Count}).");
 		}

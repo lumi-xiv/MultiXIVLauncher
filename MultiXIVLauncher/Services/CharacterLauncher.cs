@@ -80,7 +80,7 @@ namespace MultiXIVLauncher.Services
             try
             {
                 var settings = SharedStorage.BuildSettings(character, config);
-                foreach (string step in LaunchPreparer.Prepare(SharedStorage.Layout, SharedStorage.Plugins, settings))
+                foreach (string step in LaunchPreparer.Prepare(SharedStorage.Layout, SharedStorage.Plugins, settings, config.Launcher.TestingPlugins))
                     Logger.Info($"[Character {character.Id}] {step}");
             }
             catch (Exception ex)
