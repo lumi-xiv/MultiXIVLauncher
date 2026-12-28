@@ -53,7 +53,7 @@ namespace MultiXIVLauncher.View
         }
 
         /// <summary>
-        /// Saves the current settings into ConfigManager.
+        /// Saves the current settings into ConfigManager, and applies the language if it changed.
         /// </summary>
         public void Save()
         {
@@ -67,6 +67,10 @@ namespace MultiXIVLauncher.View
 
             // Écriture du fichier
             ConfigManager.Save();
+
+            // Translates the open page, the menu and the header without a restart.
+            if (ConfigManager.Current.Launcher.Language != LanguageManager.CurrentLanguage)
+                LanguageManager.ChangeLanguage(ConfigManager.Current.Launcher.Language);
         }
     }
 }
