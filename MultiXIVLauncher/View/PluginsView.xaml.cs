@@ -67,11 +67,13 @@ namespace MultiXIVLauncher.View
         /// </summary>
         private async Task LoadRemoteAsync()
         {
+            string repo = CurrentRepo;
+
             // Added before https was required.
-            if (!PluginCatalog.IsSecureUrl(CurrentRepo))
+            if (!PluginCatalog.IsSecureUrl(repo))
             {
                 _remote = new List<RemotePlugin>();
-                StatusText.Text = LanguageManager.T("Plugins_Repo_NotHttps");
+                SetBusy(false, LanguageManager.T("Plugins_Repo_NotHttps"));
                 RefreshLists();
                 return;
             }
@@ -79,13 +81,19 @@ namespace MultiXIVLauncher.View
             SetBusy(true, LanguageManager.T("Plugins_Status_Loading"));
             try
             {
-                _remote = (await _catalog.FetchAsync(CurrentRepo)).ToList();
+                var plugins = await _catalog.FetchAsync(repo);
+                // Another repository was selected in the meantime: its own answer fills the page.
+                if (repo != CurrentRepo)
+                    return;
+                _remote = plugins.ToList();
                 SetBusy(false, string.Format(LanguageManager.T("Plugins_Status_Loaded"), _remote.Count));
             }
             catch (Exception ex)
             {
-                _remote = new List<RemotePlugin>();
                 Logger.Error("Plugin repo fetch failed: " + ex.Message);
+                if (repo != CurrentRepo)
+                    return;
+                _remote = new List<RemotePlugin>();
                 SetBusy(false, string.Format(LanguageManager.T("Plugins_Status_Error"), ex.Message));
             }
 
