@@ -1,4 +1,6 @@
 using System.IO.Compression;
+using System.Reflection;
+using System.Reflection.Emit;
 using System.Text;
 using MultiXIVLauncher.Core.Services;
 
@@ -32,6 +34,18 @@ public sealed class TempRoot : IDisposable
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         new JunctionLinker().Create(path, target);
         return path;
+    }
+
+    /// <summary>A Dalamud as XIVLauncher leaves it: a real library with its version, and version.json written at each launch.</summary>
+    public void Dalamud(string folder, string assemblyVersion, string track, DateTime lastLaunch)
+    {
+        string dir = Folder(@"Shared\XIVLauncher\addon\Hooks\" + folder);
+        PersistedAssemblyBuilder library = new(new AssemblyName("Dalamud") { Version = Version.Parse(assemblyVersion) }, typeof(object).Assembly);
+        library.DefineDynamicModule("Dalamud");
+        library.Save(Path.Combine(dir, "Dalamud.dll"));
+        string info = Path.Combine(dir, "version.json");
+        File.WriteAllText(info, $$"""{"AssemblyVersion":"{{folder}}","Track":"{{track}}"}""");
+        File.SetLastWriteTimeUtc(info, lastLaunch);
     }
 
     public static MemoryStream Zip(params (string Name, string Content)[] entries)

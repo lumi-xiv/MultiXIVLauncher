@@ -1,6 +1,9 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using MultiXIVLauncher.Core.Services;
 
 namespace MultiXIVLauncher.Core.Dalamud;
@@ -12,19 +15,55 @@ namespace MultiXIVLauncher.Core.Dalamud;
 public static class DalamudApi
 {
 	/// <summary>
-	/// API level of the newest Dalamud downloaded by XIVLauncher, or null before the first download.
+	/// API level of the Dalamud used at the last launch, or null when it is not known.
 	/// </summary>
 	public static int? InstalledLevel(DataLayout layout)
+	{
+		return Installed(layout)?.Level;
+	}
+
+	/// <summary>
+	/// Dalamud used at the last launch, or null when it is not known. XIVLauncher writes version.json again at each launch,
+	/// and the folder name does not tell the level: a preview of version 16 can be in a folder named 15.0.5.0-85-g2585433d0.
+	/// </summary>
+	public static InstalledDalamud? Installed(DataLayout layout)
 	{
 		string hooks = Path.Combine(layout.SharedXivDir, "addon", "Hooks");
 		if (!Directory.Exists(hooks))
 		{
 			return null;
 		}
-		return Directory.EnumerateDirectories(hooks)
-			.Where(d => File.Exists(Path.Combine(d, "Dalamud.dll")))
-			.Select(d => Version.TryParse(Path.GetFileName(d), out Version? version) ? version.Major : (int?)null)
-			.Max();
+		string? last = Directory.EnumerateDirectories(hooks)
+			.Where(d => !Path.GetFileName(d).Equals("dev", StringComparison.OrdinalIgnoreCase)
+				&& File.Exists(Path.Combine(d, "Dalamud.dll"))
+				&& File.Exists(Path.Combine(d, "version.json")))
+			.MaxBy(d => File.GetLastWriteTimeUtc(Path.Combine(d, "version.json")));
+		if (last == null)
+		{
+			return null;
+		}
+		try
+		{
+			Version? version = AssemblyName.GetAssemblyName(Path.Combine(last, "Dalamud.dll")).Version;
+			return version == null ? null : new InstalledDalamud(version.Major, ReadTrack(Path.Combine(last, "version.json")));
+		}
+		catch (Exception ex) when (ex is BadImageFormatException or IOException or UnauthorizedAccessException)
+		{
+			return null;
+		}
+	}
+
+	private static string? ReadTrack(string versionPath)
+	{
+		try
+		{
+			return JsonNode.Parse(File.ReadAllText(versionPath)) is JsonObject info
+				&& info["Track"] is JsonValue track && track.TryGetValue(out string? name) ? name : null;
+		}
+		catch (JsonException)
+		{
+			return null;
+		}
 	}
 
 	/// <summary>
@@ -35,3 +74,7 @@ public static class DalamudApi
 		return pluginLevel == 0 || dalamudLevel == null || pluginLevel == dalamudLevel;
 	}
 }
+
+/// <param name="Level">API level, the major version of Dalamud.</param>
+/// <param name="Track">Branch it comes from, "release" for the stable one, or null when it is not known.</param>
+public sealed record InstalledDalamud(int Level, string? Track);

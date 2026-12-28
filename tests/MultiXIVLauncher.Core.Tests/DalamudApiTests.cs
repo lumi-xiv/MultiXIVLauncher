@@ -13,14 +13,53 @@ public sealed class DalamudApiTests : IDisposable
     public void Dispose() => _root.Dispose();
 
     [Fact]
-    public void Reads_the_level_of_the_newest_Dalamud()
+    public void Reads_the_Dalamud_of_the_last_launch_not_the_highest_folder()
     {
-        _root.Write(Hooks + @"9.0.0.1\Dalamud.dll", "");
-        _root.Write(Hooks + @"15.0.4.3\Dalamud.dll", "");
-        _root.Folder(Hooks + "16.0.0.0");
-        _root.Write(Hooks + @"dev\Dalamud.dll", "");
+        _root.Dalamud("15.0.5.0", "15.0.5.0", "release", new(2026, 12, 20));
+        _root.Dalamud("15.0.5.0-85-g2585433d0", "16.0.0.0", "api16", new(2026, 12, 28));
+
+        Assert.Equal(new InstalledDalamud(16, "api16"), DalamudApi.Installed(_root.Layout));
+    }
+
+    [Fact]
+    public void Going_back_to_stable_gives_its_level_back()
+    {
+        _root.Dalamud("15.0.5.0", "15.0.5.0", "release", new(2026, 12, 28));
+        _root.Dalamud("15.0.5.0-85-g2585433d0", "16.0.0.0", "api16", new(2026, 12, 20));
+
+        Assert.Equal(new InstalledDalamud(15, "release"), DalamudApi.Installed(_root.Layout));
+    }
+
+    [Fact]
+    public void Ignores_folders_that_XIVLauncher_did_not_finish()
+    {
+        _root.Dalamud("15.0.4.3", "15.0.4.3", "release", new(2026, 12, 1));
+        _root.Dalamud("dev", "17.0.0.0", "dev", new(2026, 12, 28));
+        _root.Write(Hooks + @"16.0.0.0\version.json", "{}");
+        _root.Write(Hooks + @"14.0.0.0\Dalamud.dll", "");
 
         Assert.Equal(15, DalamudApi.InstalledLevel(_root.Layout));
+    }
+
+    [Fact]
+    public void A_damaged_Dalamud_has_no_known_level()
+    {
+        _root.Write(Hooks + @"15.0.5.0\version.json", """{ "Track": "release" }""");
+        _root.Write(Hooks + @"15.0.5.0\Dalamud.dll", "x");
+
+        Assert.Null(DalamudApi.Installed(_root.Layout));
+    }
+
+    [Theory]
+    [InlineData("{ not json")]
+    [InlineData("[]")]
+    [InlineData("""{ "Track": 1 }""")]
+    public void The_level_is_known_even_when_the_branch_is_not(string info)
+    {
+        _root.Dalamud("15.0.5.0", "15.0.5.0", "release", new(2026, 12, 28));
+        _root.Write(Hooks + @"15.0.5.0\version.json", info);
+
+        Assert.Equal(new InstalledDalamud(15, null), DalamudApi.Installed(_root.Layout));
     }
 
     [Fact]
