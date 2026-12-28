@@ -19,7 +19,7 @@
             <TextBox x:Name="TxtPresetName"
                      Width="300"
                      Height="34"
-                     Background="#1E1E2A"
+                     Background="{StaticResource ClrBgCard}"
                      Foreground="{StaticResource ClrTextPrimary}"
                      BorderBrush="{StaticResource ClrAccent}"
                      BorderThickness="1"

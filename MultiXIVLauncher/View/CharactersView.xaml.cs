@@ -189,7 +189,7 @@ namespace MultiXIVLauncher.View
 
             var hoverShadow = new System.Windows.Media.Effects.DropShadowEffect
             {
-                Color = Color.FromRgb(185, 147, 255),
+                Color = (Color)FindResource("ColorAccent2"),
                 BlurRadius = 25,
                 ShadowDepth = 0,
                 Opacity = 0.9

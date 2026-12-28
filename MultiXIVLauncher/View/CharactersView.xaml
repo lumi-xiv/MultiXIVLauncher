@@ -38,7 +38,7 @@
                      Height="32"
                      Visibility="Collapsed"
                      VerticalAlignment="Center"
-                     Background="#1E1E2A"
+                     Background="{StaticResource ClrBgCard}"
                      Foreground="{StaticResource ClrTextPrimary}"
                      BorderBrush="{StaticResource ClrAccent}"
                      BorderThickness="1"

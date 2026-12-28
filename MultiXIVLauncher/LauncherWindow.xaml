@@ -12,7 +12,7 @@
 
     <Border CornerRadius="12"
             Background="{StaticResource BgGradient}"
-            BorderBrush="#1F2235"
+            BorderBrush="{StaticResource ClrBorder}"
             BorderThickness="1">
 
         <Grid Margin="16">
@@ -22,9 +22,9 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <Border Background="#141622"
+            <Border Background="{StaticResource ClrBgTitleBar}"
                     Padding="12,8"
-                    BorderBrush="#1F2235"
+                    BorderBrush="{StaticResource ClrBorder}"
                     BorderThickness="0,0,0,1"
                     CornerRadius="8,8,0,0">
                 <Grid>

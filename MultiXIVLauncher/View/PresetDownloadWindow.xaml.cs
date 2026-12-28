@@ -79,7 +79,7 @@ namespace MultiXIVLauncher.View
                 Margin = new Thickness(0, 0, 0, 12),
                 Effect = new DropShadowEffect
                 {
-                    Color = Color.FromRgb(185, 147, 255),
+                    Color = (Color)FindResource("ColorAccent2"),
                     BlurRadius = 20,
                     ShadowDepth = 0,
                     Opacity = 0.7
@@ -100,7 +100,7 @@ namespace MultiXIVLauncher.View
             panel.Children.Add(new TextBlock
             {
                 Text = LanguageManager.T("Preset_Download_Author", preset.Author),
-                Foreground = Brushes.Gray,
+                Foreground = (Brush)FindResource("ClrTextMuted"),
                 Margin = new Thickness(0, 2, 0, 4)
             });
 

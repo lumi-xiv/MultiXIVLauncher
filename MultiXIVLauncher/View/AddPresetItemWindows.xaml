@@ -16,7 +16,7 @@
         </Grid.RowDefinitions>
 
         <ListBox x:Name="ItemList"
-             Background="#1E1E2A"
+             Background="{StaticResource ClrBgCard}"
              Foreground="{StaticResource ClrTextPrimary}"
              BorderBrush="{StaticResource ClrAccent}"
              BorderThickness="1">

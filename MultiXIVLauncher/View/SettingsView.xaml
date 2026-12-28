@@ -38,7 +38,7 @@
                                 CornerRadius="6"
                                 BorderBrush="{StaticResource ClrAccent}"
                                 BorderThickness="1"
-                                Background="#191B2A"
+                                Background="{StaticResource ClrBgInput}"
                                 Margin="0,0,8,0">
                             <TextBox x:Name="XIVLauncherPath"
                                      Height="32"

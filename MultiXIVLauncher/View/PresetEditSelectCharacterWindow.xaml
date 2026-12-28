@@ -28,7 +28,7 @@
             <ListBox x:Name="CharacterList"
                      DisplayMemberPath="Name"
                      Grid.Row="1"
-                     Background="#1E1E2A"
+                     Background="{StaticResource ClrBgCard}"
                      Foreground="{StaticResource ClrTextPrimary}"
                      BorderBrush="{StaticResource ClrAccent}"
                      BorderThickness="1"

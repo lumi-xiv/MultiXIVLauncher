@@ -31,7 +31,7 @@
                            Style="{StaticResource BodyText}" Opacity="0.6"
                            Visibility="Collapsed"/>
                 <ListBox x:Name="PluginList" Height="140"
-                         Background="#191B2A"
+                         Background="{StaticResource ClrBgInput}"
                          BorderBrush="{StaticResource ClrAccent}"
                          BorderThickness="1"
                          Foreground="{StaticResource ClrTextPrimary}"
@@ -44,7 +44,7 @@
                 </ListBox>
             </StackPanel>
 
-            <Separator Background="#1F2235" Margin="0,12,0,12"/>
+            <Separator Background="{StaticResource ClrBorder}" Margin="0,12,0,12"/>
 
             <TextBlock services:LanguageBehavior.Key="Overrides_Game_Title" Style="{StaticResource SectionTitle}"/>
             <CheckBox x:Name="ChkGame" Margin="0,0,0,6"
@@ -75,7 +75,7 @@
                 </StackPanel>
             </StackPanel>
 
-            <Separator Background="#1F2235" Margin="0,12,0,12"/>
+            <Separator Background="{StaticResource ClrBorder}" Margin="0,12,0,12"/>
 
             <TextBlock services:LanguageBehavior.Key="Overrides_Dalamud_Title" Style="{StaticResource SectionTitle}"/>
             <CheckBox x:Name="ChkDalamud" Margin="0,0,0,6"

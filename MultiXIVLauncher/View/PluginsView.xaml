@@ -29,7 +29,7 @@
                     Style="{StaticResource OutlineButton}"
                     Click="Refresh_Click"/>
             <TextBox x:Name="TxtNewRepo" Width="230" Height="30" Margin="0,0,8,0"
-                     Background="#1E1E2A"
+                     Background="{StaticResource ClrBgCard}"
                      Foreground="{StaticResource ClrTextPrimary}"
                      BorderBrush="{StaticResource ClrAccent}"
                      BorderThickness="1"
@@ -60,7 +60,7 @@
                                FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap"
                                Foreground="{StaticResource ClrTextPrimary}" Margin="0,0,0,8"/>
                     <ListBox x:Name="InstalledList" Grid.Row="1"
-                             Background="#191B2A"
+                             Background="{StaticResource ClrBgInput}"
                              BorderBrush="{StaticResource ClrAccent}"
                              BorderThickness="1"
                              Foreground="{StaticResource ClrTextPrimary}"
@@ -105,7 +105,7 @@
                                    Style="{StaticResource BodyText}"
                                    VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <TextBox x:Name="TxtSearch" Height="30"
-                                 Background="#191B2A"
+                                 Background="{StaticResource ClrBgInput}"
                                  Foreground="{StaticResource ClrTextPrimary}"
                                  BorderBrush="{StaticResource ClrAccent}"
                                  BorderThickness="1"
@@ -113,7 +113,7 @@
                                  TextChanged="TxtSearch_TextChanged"/>
                     </DockPanel>
                     <ListBox x:Name="AvailableList" Grid.Row="2"
-                             Background="#191B2A"
+                             Background="{StaticResource ClrBgInput}"
                              BorderBrush="{StaticResource ClrAccent}"
                              BorderThickness="1"
                              Foreground="{StaticResource ClrTextPrimary}"
@@ -152,7 +152,7 @@
         <!-- Progress -->
         <StackPanel Grid.Row="3" Margin="0,10,0,0">
             <ProgressBar x:Name="Busy" Height="4" IsIndeterminate="True" Visibility="Collapsed"
-                         Foreground="{StaticResource ClrAccent}" Background="#1E1E2A"
+                         Foreground="{StaticResource ClrAccent}" Background="{StaticResource ClrBgCard}"
                          BorderThickness="0" Margin="0,0,0,6"/>
             <TextBlock x:Name="StatusText" Style="{StaticResource BodyText}" Opacity="0.8" TextWrapping="Wrap"/>
         </StackPanel>

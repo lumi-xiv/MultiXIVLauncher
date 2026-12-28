@@ -36,7 +36,7 @@
         <TextBox x:Name="LogBox"
                  Grid.Row="3"
                  Margin="0,16,0,10"
-                 Background="#151521"
+                 Background="{StaticResource ClrBgLog}"
                  Foreground="{StaticResource ClrTextPrimary}"
                  BorderThickness="0"
                  IsReadOnly="True"
