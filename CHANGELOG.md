@@ -41,6 +41,7 @@ First version after 3.0.2. The source of the 3.x versions was never published, s
 - A read-only `FFXIV.cfg` stopping the settings and plugins of a group from being applied
 - No backup of the Dalamud settings of a character before those of its group replaced them
 - The time limit paused for ever when another program used the port of the one-time codes
+- The first of two characters or groups with the same name always chosen
 - Dalamud failing to download its files after the launcher folder was renamed, moved or copied
 - Plugins lost when duplicated folders were merged, or when a preset was renamed
 - Presets of another copy of the launcher changed by mistake

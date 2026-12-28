@@ -46,9 +46,15 @@ namespace MultiXIVLauncher.View
         private bool _busy;
 
         /// <summary>
-        /// True during an installation. A list that finishes loading meanwhile must not allow a second one.
+        /// True during an installation. A list that finishes loading meanwhile must not allow a second one,
+        /// nor does leaving the page and opening it again.
         /// </summary>
-        private bool _installing;
+        private static bool _installing;
+
+        /// <summary>
+        /// Tells the page that is open now, when the installation was started from a previous one.
+        /// </summary>
+        private static event Action? InstallationEnded;
 
         public PluginsView()
         {
@@ -58,6 +64,9 @@ namespace MultiXIVLauncher.View
             CmbRepo.Items.Add(PluginCatalog.OfficialRepoUrl);
             foreach (string repo in ConfigManager.Current.Launcher.PluginRepos)
                 CmbRepo.Items.Add(repo);
+
+            Loaded += (s, e) => InstallationEnded += ShowInstallationEnded;
+            Unloaded += (s, e) => InstallationEnded -= ShowInstallationEnded;
 
             // Loads the plugins of the repository.
             CmbRepo.SelectedIndex = 0;
@@ -308,6 +317,14 @@ namespace MultiXIVLauncher.View
                 SetBusy(false, string.Format(LanguageManager.T("Plugins_Status_Error"), ex.Message));
             }
 
+            RefreshLists();
+            if (!IsLoaded)
+                InstallationEnded?.Invoke();
+        }
+
+        private void ShowInstallationEnded()
+        {
+            SetBusy(_busy);
             RefreshLists();
         }
 

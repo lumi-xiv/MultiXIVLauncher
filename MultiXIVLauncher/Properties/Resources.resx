@@ -708,9 +708,6 @@ Close the game and XIVLauncher before you continue. The plugins of all character
   <data name="Main_View_NoCharacter" xml:space="preserve">
     <value>No character is set up yet.</value>
   </data>
-  <data name="Main_View_GroupNotFound" xml:space="preserve">
-    <value>Group not found: {0}</value>
-  </data>
   <data name="Main_View_GroupEmpty" xml:space="preserve">
     <value>The group "{0}" has no characters.</value>
   </data>

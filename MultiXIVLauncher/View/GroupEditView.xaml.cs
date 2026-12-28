@@ -72,7 +72,6 @@ namespace MultiXIVLauncher.View
         {
             var availableCharacters = TemporaryCharacters
                 .Where(c => !c.GroupIds.Contains(CurrentGroup.Id))
-                .Select(c => c.Name)
                 .ToList();
 
             if (availableCharacters.Count == 0)
@@ -88,26 +87,22 @@ namespace MultiXIVLauncher.View
             var addWindow = new AddMemberWindow(availableCharacters);
             addWindow.Owner = Application.Current.MainWindow;
 
-            if (addWindow.ShowDialog() == true && addWindow.SelectedCharacter != null)
+            if (addWindow.ShowDialog() == true && addWindow.SelectedCharacter is Character selected)
             {
-                var selected = TemporaryCharacters.FirstOrDefault(c => c.Name == addWindow.SelectedCharacter.Name);
-                if (selected != null)
-                {
-                    selected.GroupIds.Add(CurrentGroup.Id);
-                    Members.Add(selected);
+                selected.GroupIds.Add(CurrentGroup.Id);
+                Members.Add(selected);
 
-                    // Play appearance animation
-                    var listBoxItem = (ListBoxItem)MembersList.ItemContainerGenerator.ContainerFromItem(selected);
-                    if (listBoxItem != null)
-                        AnimateListItemAppearance(listBoxItem);
-                    else
-                        MembersList.Dispatcher.InvokeAsync(() =>
-                        {
-                            var newItem = (ListBoxItem)MembersList.ItemContainerGenerator.ContainerFromItem(selected);
-                            if (newItem != null)
-                                AnimateListItemAppearance(newItem);
-                        }, System.Windows.Threading.DispatcherPriority.Background);
-                }
+                // Play appearance animation
+                var listBoxItem = (ListBoxItem)MembersList.ItemContainerGenerator.ContainerFromItem(selected);
+                if (listBoxItem != null)
+                    AnimateListItemAppearance(listBoxItem);
+                else
+                    MembersList.Dispatcher.InvokeAsync(() =>
+                    {
+                        var newItem = (ListBoxItem)MembersList.ItemContainerGenerator.ContainerFromItem(selected);
+                        if (newItem != null)
+                            AnimateListItemAppearance(newItem);
+                    }, System.Windows.Threading.DispatcherPriority.Background);
             }
             ParentView?.RefreshGroupCounts();
         }

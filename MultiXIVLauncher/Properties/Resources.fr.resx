@@ -708,9 +708,6 @@ Fermez le jeu et XIVLauncher avant de continuer. Les plugins de tous les personn
   <data name="Main_View_NoCharacter" xml:space="preserve">
     <value>Aucun personnage configuré.</value>
   </data>
-  <data name="Main_View_GroupNotFound" xml:space="preserve">
-    <value>Groupe introuvable : {0}</value>
-  </data>
   <data name="Main_View_GroupEmpty" xml:space="preserve">
     <value>Le groupe « {0} » ne contient aucun personnage.</value>
   </data>

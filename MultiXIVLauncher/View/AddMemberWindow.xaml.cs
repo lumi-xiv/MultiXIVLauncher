@@ -1,7 +1,6 @@
 ﻿using MultiXIVLauncher.Models;
 using MultiXIVLauncher.Services;
 using System.Collections.Generic;
-using System.Linq;
 using System.Windows;
 
 namespace MultiXIVLauncher.View
@@ -17,21 +16,11 @@ namespace MultiXIVLauncher.View
         /// </summary>
         public Character? SelectedCharacter { get; private set; }
 
-        private readonly List<string> AvailableCharacterNames;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="AddMemberWindow"/> class,
-        /// populating the character list dynamically from the provided names.
-        /// </summary>
-        /// <param name="availableCharacterNames">List of character names available for selection.</param>
-        public AddMemberWindow(List<string> availableCharacterNames)
+        /// <param name="available">Characters to choose from. Two of them may have the same name.</param>
+        public AddMemberWindow(List<Character> available)
         {
             InitializeComponent();
-
-            AvailableCharacterNames = availableCharacterNames ?? [];
-
-            foreach (var name in AvailableCharacterNames)
-                CharacterList.Items.Add(name);
+            CharacterList.ItemsSource = available;
         }
 
         /// <summary>
@@ -40,14 +29,9 @@ namespace MultiXIVLauncher.View
         /// </summary>
         private void Validate_Click(object sender, RoutedEventArgs e)
         {
-            if (CharacterList.SelectedItem is string name)
+            if (CharacterList.SelectedItem is Character character)
             {
-                // Retrieve full character from ConfigManager (only for reference)
-                var existingChar = ConfigManager.Current.Characters.FirstOrDefault(c => c.Name == name);
-
-                // Create a simplified character if not found (shouldn't happen with proper sync)
-                SelectedCharacter = existingChar ?? new Character { Name = name };
-
+                SelectedCharacter = character;
                 DialogResult = true;
             }
             else

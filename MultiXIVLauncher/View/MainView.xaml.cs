@@ -21,12 +21,10 @@ namespace MultiXIVLauncher.View
     public partial class MainView : UserControl
     {
         private MainHeader _header;
-        private readonly string _allKey;
 
         public MainView()
         {
             InitializeComponent();
-            _allKey = LanguageManager.T("Main_Header_AllCharacters");
             _header = new MainHeader();
             ((LauncherWindow)Application.Current.MainWindow).SetHeaderContent(_header);
 
@@ -51,7 +49,7 @@ namespace MultiXIVLauncher.View
             if (_header?.CmbGroups == null) return;
 
             _header.CmbGroups.Items.Clear();
-            _header.CmbGroups.Items.Add(_allKey);
+            _header.CmbGroups.Items.Add(new ComboBoxItem { Content = LanguageManager.T("Main_Header_AllCharacters") });
 
             var groups = ConfigManager.Current?.Groups;
             if (groups != null)
@@ -59,7 +57,7 @@ namespace MultiXIVLauncher.View
                 foreach (var g in groups)
                 {
                     if (g != null && !string.IsNullOrWhiteSpace(g.Name))
-                        _header.CmbGroups.Items.Add(g.Name);
+                        _header.CmbGroups.Items.Add(new ComboBoxItem { Content = g.Name, Tag = g });
                 }
             }
 
@@ -71,51 +69,22 @@ namespace MultiXIVLauncher.View
 
         private async Task LaunchSelectedGroupAsync()
         {
-            if (_header?.CmbGroups == null) return;
-
-            var selectedName = _header.CmbGroups.SelectedItem as string;
-            if (string.IsNullOrWhiteSpace(selectedName)) return;
-
-            var allChars = ConfigManager.Current?.Characters;
-            if (allChars == null || allChars.Count == 0)
+            var owner = Application.Current.MainWindow;
+            var characters = SelectedCharacters();
+            if (characters.Count == 0)
             {
-                MessageBox.Show(LanguageManager.T("Main_View_NoCharacter"), LanguageManager.T("Message_Title_Information"), MessageBoxButton.OK, MessageBoxImage.Information);
+                string message = SelectedGroup is Group group ? LanguageManager.T("Main_View_GroupEmpty", group.Name) : LanguageManager.T("Main_View_NoCharacter");
+                MessageBox.Show(message, LanguageManager.T("Message_Title_Information"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
-            if (!CharacterLauncher.CheckXivLauncherPath(ConfigManager.Current, Application.Current.MainWindow))
+            if (!CharacterLauncher.CheckXivLauncherPath(ConfigManager.Current, owner))
                 return;
 
             _header.BtnLaunchGroup.IsEnabled = false;
-
             try
             {
-                // Tous les personnages -> lance tout (séquentiel)
-                if (string.Equals(selectedName, _allKey, StringComparison.OrdinalIgnoreCase))
-                {
-                    await CharacterLauncher.LaunchAllAsync(allChars, ConfigManager.Current, Application.Current.MainWindow);
-                    return;
-                }
-
-                // Trouver le groupe par nom
-                var group = FindGroupByName(selectedName);
-                if (group == null)
-                {
-                    MessageBox.Show(LanguageManager.T("Main_View_GroupNotFound", selectedName), LanguageManager.T("Message_Title_Information"), MessageBoxButton.OK, MessageBoxImage.Information);
-                    return;
-                }
-
-                // Filtrer les personnages appartenant au groupe (via Character.GroupIds)
-                var targetChars = GetCharactersByGroupId(group.Id, allChars);
-                if (targetChars.Count == 0)
-                {
-                    MessageBox.Show(LanguageManager.T("Main_View_GroupEmpty", selectedName), LanguageManager.T("Message_Title_Information"),
-                        MessageBoxButton.OK, MessageBoxImage.Information);
-                    return;
-                }
-
-                // Lancement séquentiel strict
-                await CharacterLauncher.LaunchAllAsync(targetChars, ConfigManager.Current, Application.Current.MainWindow);
+                await CharacterLauncher.LaunchAllAsync(characters, ConfigManager.Current, owner);
             }
             finally
             {
@@ -125,65 +94,17 @@ namespace MultiXIVLauncher.View
 
         // ------- AFFICHAGE FILTRÉ SELON LA COMBO -------
 
-        private void RefreshCharacterCardsForSelection()
+        private void RefreshCharacterCardsForSelection() => LoadCharacterCards(SelectedCharacters());
+
+        /// <summary>
+        /// The group chosen in the header, or null for all characters. Two groups may have the same name.
+        /// </summary>
+        private Group? SelectedGroup => (_header.CmbGroups.SelectedItem as ComboBoxItem)?.Tag as Group;
+
+        private List<Character> SelectedCharacters()
         {
-            var allChars = ConfigManager.Current?.Characters ?? new List<Character>();
-
-            if (_header?.CmbGroups == null)
-            {
-                LoadCharacterCards(allChars);
-                return;
-            }
-
-            var selectedName = _header.CmbGroups.SelectedItem as string;
-            if (string.IsNullOrWhiteSpace(selectedName) || string.Equals(selectedName, _allKey, StringComparison.OrdinalIgnoreCase))
-            {
-                LoadCharacterCards(allChars);
-                return;
-            }
-
-            var group = FindGroupByName(selectedName);
-            if (group == null)
-            {
-                LoadCharacterCards(new List<Character>()); // groupe inconnu -> rien
-                return;
-            }
-
-            var filtered = GetCharactersByGroupId(group.Id, allChars);
-            LoadCharacterCards(filtered);
-        }
-
-        // ------- HELPERS GROUPES / PERSONNAGES (fortement typés) -------
-
-        private dynamic FindGroupByName(string groupName)
-        {
-            var groups = ConfigManager.Current?.Groups;
-            if (groups == null) return null;
-
-            foreach (var g in groups)
-            {
-                if (g == null) continue;
-                if (!string.IsNullOrWhiteSpace(g.Name) &&
-                    string.Equals(g.Name, groupName, StringComparison.OrdinalIgnoreCase))
-                {
-                    return g; // on suppose g.Id (int) et g.Name (string)
-                }
-            }
-            return null;
-        }
-
-        private static List<Character> GetCharactersByGroupId(int groupId, IList<Character> allChars)
-        {
-            var result = new List<Character>();
-            if (allChars == null) return result;
-
-            foreach (var c in allChars)
-            {
-                if (c == null || c.GroupIds == null) continue;
-                if (c.GroupIds.Contains(groupId))
-                    result.Add(c);
-            }
-            return result;
+            var group = SelectedGroup;
+            return ConfigManager.Current.Characters.Where(c => group == null || c.GroupIds.Contains(group.Id)).ToList();
         }
 
         // ----------------- Rendu des cartes -----------------

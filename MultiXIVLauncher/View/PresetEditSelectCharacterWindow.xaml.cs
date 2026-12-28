@@ -1,9 +1,8 @@
 ﻿using MultiXIVLauncher.Models;
 using MultiXIVLauncher.Services;
 using System.Collections.Generic;
-using System.IO;
+using System.Linq;
 using System.Windows;
-using System.Windows.Media.TextFormatting;
 
 namespace MultiXIVLauncher.View
 {
@@ -28,20 +27,15 @@ namespace MultiXIVLauncher.View
         /// </summary>
         private void LoadCharacters()
         {
-            CharacterList.Items.Clear();
-
             List<Character> characters = ConfigManager.Current.Characters;
-            if (characters == null || characters.Count == 0)
+            if (characters.Count == 0)
             {
-                CharacterList.Items.Add(LanguageManager.T("Window_Preset_CopyChar_None"));
+                CharacterList.Items.Add(new Character { Name = LanguageManager.T("Window_Preset_CopyChar_None") });
                 CharacterList.IsEnabled = false;
                 return;
             }
 
-            foreach (var character in characters)
-            {
-                CharacterList.Items.Add(character.Name);
-            }
+            CharacterList.ItemsSource = characters.ToList();
         }
 
         private void Validate_Click(object sender, RoutedEventArgs e)
@@ -52,15 +46,7 @@ namespace MultiXIVLauncher.View
                 return;
             }
 
-            string selectedName = CharacterList.SelectedItem.ToString();
-            SelectedCharacter = ConfigManager.Current.Characters.Find(c => c.Name == selectedName);
-
-            if (SelectedCharacter == null)
-            {
-                MessageBox.Show(LanguageManager.T("Window_Preset_CopyChar_NotFound"), LanguageManager.T("Message_Title_Error"), MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
-            }
-
+            SelectedCharacter = (Character)CharacterList.SelectedItem;
             DialogResult = true;
             Close();
         }
