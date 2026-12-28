@@ -110,7 +110,7 @@ Create a shortcut to `MultiXIVLauncher.exe` and add one of these options after i
 | --- | --- |
 | `-launchcharacter "Bard One"` | launch a character, by name or by the number of its folder |
 | `-launchgroup "Bards"` | launch every member of a group |
-| `-quit` | with one of the above, close the launcher once the games have started |
+| `-quit` | with one of the above, close the launcher once every game has started; it stays open if one fails |
 
 ## If it fails
 

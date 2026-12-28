@@ -25,3 +25,23 @@ public static class OneTimeCode
 		}
 	}
 }
+
+/// <summary>
+/// Follows the port during a launch. A port that was open before XIVLauncher started belongs to another program,
+/// until it is closed.
+/// </summary>
+public sealed class CodeWatch
+{
+	private bool _notOurs;
+
+	public CodeWatch(bool openBeforeLaunch)
+	{
+		_notOurs = openBeforeLaunch;
+	}
+
+	public bool IsAwaited(bool open)
+	{
+		_notOurs &= open;
+		return open && !_notOurs;
+	}
+}

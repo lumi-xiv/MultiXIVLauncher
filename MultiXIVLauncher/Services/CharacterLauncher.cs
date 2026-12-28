@@ -34,183 +34,209 @@ namespace MultiXIVLauncher.Services
         }
 
         /// <summary>
-        /// Lance XIVLauncher dans un environnement "profil personnage" et attend l'apparition du process FFXIV.
-        /// Option B: la fermeture de la LoadingWindow annule le lancement via CancellationToken.
+        /// Launches several characters, one after the other. Those already in game are left alone.
         /// </summary>
-        public static async Task LaunchCharacterAsync(
+        /// <returns>True when every character is in game.</returns>
+        public static async Task<bool> LaunchAllAsync(IReadOnlyList<Character> characters, Config config, Window owner)
+        {
+            var inGame = InGame(characters);
+            var toLaunch = characters.Except(inGame).ToList();
+            if (inGame.Count > 0)
+                Logger.Info("Already in game, not launched again: " + string.Join(", ", inGame.Select(c => c.Name)));
+            if (toLaunch.Count == 0)
+            {
+                MessageBox.Show(owner, LanguageManager.T("Launch_AllInGame"), "MultiXIVLauncher", MessageBoxButton.OK, MessageBoxImage.Information);
+                return true;
+            }
+
+            return await GroupLaunch.RunAsync(toLaunch, (character, left) => LaunchCharacterAsync(character, config, owner, CancellationToken.None, left));
+        }
+
+        /// <summary>
+        /// Starts XIVLauncher with the folder of the character as its profile, and waits for the game.
+        /// Closing the waiting window cancels the launch.
+        /// </summary>
+        /// <param name="left">How many characters are launched after this one. After a failure, the user is asked whether to go on.</param>
+        public static async Task<LaunchOutcome> LaunchCharacterAsync(
             Character character,
             Config config,
-            Window ownerWindow,                // ex: MainWindow
-            CancellationToken cancellationToken = default)
+            Window ownerWindow,
+            CancellationToken cancellationToken = default,
+            int left = 0)
         {
             if (ownerWindow == null) throw new ArgumentNullException(nameof(ownerWindow));
             if (character == null) throw new ArgumentNullException(nameof(character));
 
-            if (config?.Launcher?.Path == null || !File.Exists(config.Launcher.Path))
-                throw new FileNotFoundException(Properties.Resources.XIVLauncherNotFoundException);
-
-            // Racine = dossier de l’application (exigence V2)
-            string baseDir = AppDomain.CurrentDomain.BaseDirectory;
-            string charRoot = Path.Combine(baseDir, "Characters", character.Id.ToString());
-            string appDataDir = Path.Combine(charRoot, "AppData");
-            string documentsDir = Path.Combine(charRoot, "Documents");
-            string ffxivDocs = Path.Combine(documentsDir, "My Games", "FINAL FANTASY XIV - A Realm Reborn");
-
-            Directory.CreateDirectory(appDataDir);
-            Directory.CreateDirectory(ffxivDocs);
-
-            // Shared folders: missing or wrong links are created again before every launch.
-            try
+            string error;
+            LoadingWindow loading = null;
+            ToggleInteractivity(ownerWindow, false);
+            // Both the caller and the waiting window can cancel.
+            using (var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
             {
-                var links = SharedStorage.Store.EnsureLinks(SharedStorage.Folders(config), character.Id);
-                var repaired = links.Where(link => link.State == LinkState.Repaired).Select(link => link.Folder).ToList();
-                var notMigrated = links.Where(link => link.State == LinkState.NeedsMigration).Select(link => link.Folder).ToList();
+                try
+                {
+                    if (config?.Launcher?.Path == null || !File.Exists(config.Launcher.Path))
+                        throw new FileNotFoundException(Properties.Resources.XIVLauncherNotFoundException);
 
-                if (repaired.Count > 0)
-                    Logger.Info($"Links to another or missing folder made again for character {character.Id}: {string.Join(", ", repaired)}");
-                if (notMigrated.Count > 0)
-                    Logger.Warn($"Duplicated folders not merged yet for character {character.Id}: {string.Join(", ", notMigrated)}");
-            }
-            catch (Exception ex)
-            {
-                Logger.Error("Shared folder linking failed (the game starts with local folders): " + ex.Message);
-            }
+                    PrepareFolder(character, config);
 
-            // Plugin lists and settings of the character and of its groups.
-            try
-            {
-                var settings = SharedStorage.BuildSettings(character, config);
-                foreach (string step in LaunchPreparer.Prepare(SharedStorage.Layout, SharedStorage.Plugins, settings, config.Launcher.TestingPlugins))
-                    Logger.Info($"[Character {character.Id}] {step}");
-            }
-            catch (Exception ex)
-            {
-                Logger.Error("Applying plugin lists / configs failed (the game starts without them): " + ex.Message);
+                    loading = new LoadingWindow { Owner = ownerWindow, CancellationSource = cts };
+                    loading.Show();
+
+                    var game = await StartAsync(character, config, loading, cts.Token);
+                    CharacterProcessRegistry.Track(character.Id.ToString(), game);
+                    return LaunchOutcome.Started;
+                }
+                catch (OperationCanceledException)
+                {
+                    error = null;
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error($"[Character {character.Id}] Launch failed: {ex.Message}");
+                    error = ex.Message;
+                }
+                finally
+                {
+                    try { loading?.Close(); } catch { /* ignore */ }
+                    ToggleInteractivity(ownerWindow, true);
+                }
             }
 
-            // Baseline: PIDs des jeux déjà présents pour les exclure.
-            var baseline = SnapshotGamePids();
+            if (error == null)
+            {
+                MessageBox.Show(ownerWindow, Properties.Resources.ActionCanceled, "MultiXIVLauncher", MessageBoxButton.OK, MessageBoxImage.Information);
+                return LaunchOutcome.Stopped;
+            }
+            if (left == 0)
+            {
+                MessageBox.Show(ownerWindow, string.Format(Properties.Resources.MonitoringErrorMessage, error),
+                    Properties.Resources.MonitoringError, MessageBoxButton.OK, MessageBoxImage.Error);
+                return LaunchOutcome.Failed;
+            }
+            var answer = MessageBox.Show(ownerWindow, LanguageManager.T("Launch_Continue", character.Name, error, left),
+                Properties.Resources.MonitoringError, MessageBoxButton.YesNo, MessageBoxImage.Error);
+            return answer == MessageBoxResult.Yes ? LaunchOutcome.Failed : LaunchOutcome.Stopped;
+        }
+
+        /// <summary>
+        /// Links the shared folders, then applies the plugin lists and the settings of the groups.
+        /// </summary>
+        private static void PrepareFolder(Character character, Config config)
+        {
+            var layout = SharedStorage.Layout;
+            Directory.CreateDirectory(layout.CharacterAppData(character.Id));
+            Directory.CreateDirectory(layout.CharacterGameConfigDir(character.Id));
+
+            var links = SharedStorage.Store.EnsureLinks(SharedStorage.Folders(config), character.Id);
+            string Named(LinkState state) => string.Join(", ", links.Where(link => link.State == state)
+                .Select(link => link.Error == null ? link.Folder : $"{link.Folder} ({link.Error})"));
+
+            if (links.Any(link => link.State == LinkState.Repaired))
+                Logger.Info($"Links to another or missing folder made again for character {character.Id}: {Named(LinkState.Repaired)}");
+            if (links.Any(link => link.State == LinkState.NeedsMigration))
+                Logger.Warn($"Duplicated folders not merged yet for character {character.Id}: {Named(LinkState.NeedsMigration)}");
+            if (links.Any(link => link.State == LinkState.Failed))
+                Logger.Error($"Folders not shared for character {character.Id}, the game uses local ones: {Named(LinkState.Failed)}");
+            // Dalamud would update the files of another installation.
+            if (links.Any(link => link.State == LinkState.LeadsElsewhere))
+                throw new IOException(LanguageManager.T("Launch_Error_Link", Named(LinkState.LeadsElsewhere)));
+
+            var settings = SharedStorage.BuildSettings(character, config);
+            foreach (string step in LaunchPreparer.Prepare(layout, SharedStorage.Plugins, settings, config.Launcher.TestingPlugins,
+                error => Logger.Error($"[Character {character.Id}] Not applied, the game starts without it. {error}")))
+                Logger.Info($"[Character {character.Id}] {step}");
+        }
+
+        private static async Task<Process> StartAsync(Character character, Config config, LoadingWindow loading, CancellationToken cancellationToken)
+        {
+            string root = SharedStorage.Layout.CharacterRoot(character.Id);
+            string appData = SharedStorage.Layout.CharacterAppData(character.Id);
+
+            // Every game open before is somebody else's.
+            var before = SnapshotGamePids();
 
             var psi = new ProcessStartInfo
             {
                 FileName = config.Launcher.Path,
                 UseShellExecute = false,
-                WorkingDirectory = Path.GetDirectoryName(config.Launcher.Path) ?? baseDir
+                WorkingDirectory = Path.GetDirectoryName(config.Launcher.Path)
             };
+            psi.EnvironmentVariables["USERPROFILE"] = root;
+            psi.EnvironmentVariables["HOMEPATH"] = root;
+            psi.EnvironmentVariables["HOMEDRIVE"] = Path.GetPathRoot(root) ?? "C:\\";
+            psi.EnvironmentVariables["APPDATA"] = appData;
+            psi.EnvironmentVariables["LOCALAPPDATA"] = appData;
+            psi.EnvironmentVariables["DOCUMENTS"] = SharedStorage.Layout.CharacterDocuments(character.Id);
 
-            // Variables d’environnement pour "sandboxer" le profil
-            psi.EnvironmentVariables["USERPROFILE"] = charRoot;
-            psi.EnvironmentVariables["HOMEPATH"] = charRoot;
-            psi.EnvironmentVariables["HOMEDRIVE"] = Path.GetPathRoot(charRoot) ?? "C:\\";
-            psi.EnvironmentVariables["APPDATA"] = appDataDir;
-            psi.EnvironmentVariables["LOCALAPPDATA"] = appDataDir;
-            psi.EnvironmentVariables["DOCUMENTS"] = documentsDir;
+            // Version of Dalamud chosen in the settings.
+            foreach (string option in await DalamudBranchService.LaunchOptionsAsync(config, character.Id, cancellationToken))
+                psi.ArgumentList.Add(option);
 
-            ToggleInteractivity(ownerWindow, false);
+            var codeWatch = new CodeWatch(OneTimeCode.IsAwaited());
+            if (Process.Start(psi) == null)
+                throw new InvalidOperationException(LanguageManager.T("Launch_Error_Start"));
 
-            LoadingWindow loading = null;
-            CancellationTokenSource cts = null;
-            try
-            {
-                // Token combiné : annulation externe + annulation via fermeture de la LoadingWindow
-                cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                var effectiveToken = cts.Token;
-
-                loading = new LoadingWindow { Owner = ownerWindow, CancellationSource = cts };
-                loading.Show();
-
-                // Version of Dalamud chosen in the settings.
-                foreach (string option in await DalamudBranchService.LaunchOptionsAsync(config, character.Id, effectiveToken))
-                    psi.ArgumentList.Add(option);
-
-                // Lancement de XIVLauncher
-                var launcher = Process.Start(psi);
-                if (launcher == null)
-                    throw new InvalidOperationException(LanguageManager.T("Launch_Error_Start"));
-
-                var effectiveTimeout = config.Launcher.LaunchTimeout;
-
-                // Attend l’apparition d’un NOUVEAU process FFXIV (dx11 ou non)
-                var gameProc = await WaitForGameStartAsync(
-                    baseline,
-                    effectiveTimeout,
-                    character.Name,
-                    progress: title => loading.SetStatus(title),
-                    cancellationToken: effectiveToken);
-
-                // Enregistrer le process pour usage ultérieur (si tu utilises la registry)
-                CharacterProcessRegistry.Track(character.Id.ToString(), gameProc);
-
-                // Optionnel : attendre la fenêtre principale du jeu
-                // await CharacterLaunchMonitor.WaitForFFXIVWindowAsync(gameProc.Id, loading, effectiveToken);
-            }
-            catch (OperationCanceledException)
-            {
-                MessageBox.Show(Properties.Resources.ActionCanceled, Properties.Resources.MonitoringError,
-                                MessageBoxButton.OK, MessageBoxImage.Information);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    string.Format(Properties.Resources.MonitoringErrorMessage, ex.Message),
-                    Properties.Resources.MonitoringError,
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-            }
-            finally
-            {
-                try { loading?.Close(); } catch { /* ignore */ }
-                ToggleInteractivity(ownerWindow, true);
-                cts?.Dispose();
-            }
+            return await WaitForGameStartAsync(before, codeWatch, config.Launcher.LaunchTimeout, character, loading.SetStatus, cancellationToken);
         }
 
         /// <summary>
-        /// Attend l’apparition d’un nouveau process FFXIV par rapport à une baseline de PIDs.
+        /// Waits for the game of this character: a new one, which did not load the Dalamud of somebody else.
         /// </summary>
         private static async Task<Process> WaitForGameStartAsync(
-            HashSet<int> baselinePids,
+            HashSet<int> before,
+            CodeWatch codeWatch,
             TimeSpan timeout,
-            string characterName,
-            Action<string> progress = null,
-            CancellationToken cancellationToken = default)
+            Character character,
+            Action<string> progress,
+            CancellationToken cancellationToken)
         {
             var clock = new LaunchClock(timeout);
+            var firstSeen = new Dictionary<int, long>();
             long lastCheck = Stopwatch.GetTimestamp();
 
             while (true)
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
-                // Cherche un nouveau process du jeu non présent dans la baseline
-                var current = GameProcessNames
-                    .SelectMany(Process.GetProcessesByName)
-                    .Where(p => !baselinePids.Contains(p.Id))
-                    .ToList();
-
-                // Optionnel: filtrer ceux qui ont un MainWindowHandle non nul (indique une fenêtre créée)
-                var candidate = current.FirstOrDefault(p =>
+                foreach (var game in GameProcesses().Where(p => !before.Contains(p.Id)))
                 {
-                    try { return p.MainWindowHandle != IntPtr.Zero || !p.HasExited; } catch { return false; }
-                });
+                    try { if (game.HasExited) continue; } catch { continue; }
 
-                if (candidate != null)
-                    return candidate;
+                    if (!firstSeen.TryGetValue(game.Id, out long seen))
+                        firstSeen[game.Id] = seen = Stopwatch.GetTimestamp();
+                    var owner = GameOwner.Of(SharedStorage.Layout, character.Id, ModulesOf(game));
+                    if (GameOwner.CanTake(owner, Stopwatch.GetElapsedTime(seen)))
+                    {
+                        Logger.Info($"[Character {character.Id}] Game started (process {game.Id}, {(owner == GameOwnership.Mine ? "with its Dalamud" : "Dalamud not seen")}).");
+                        return game;
+                    }
+                }
 
                 // The time spent waiting for the one-time code is not counted.
                 long now = Stopwatch.GetTimestamp();
-                bool codeAwaited = OneTimeCode.IsAwaited();
+                bool codeAwaited = codeWatch.IsAwaited(OneTimeCode.IsAwaited());
                 clock.Add(Stopwatch.GetElapsedTime(lastCheck, now), codeAwaited);
                 lastCheck = now;
 
                 if (clock.Expired)
                     throw new TimeoutException(LanguageManager.T("Launch_Error_Timeout"));
 
-                progress?.Invoke(codeAwaited
-                    ? LanguageManager.T("LauncherStatus_WaitingForCode", characterName)
+                progress(codeAwaited
+                    ? LanguageManager.T("LauncherStatus_WaitingForCode", character.Name)
                     : Properties.Resources.LauncherStatus_WaitingForGame);
                 await Task.Delay(1500, cancellationToken);
             }
+        }
+
+        /// <summary>
+        /// The characters whose game is open, even if it was launched before this launcher was restarted.
+        /// </summary>
+        public static List<Character> InGame(IEnumerable<Character> characters)
+        {
+            var games = RunningGames();
+            return characters.Where(c => CharacterProcessRegistry.TryGetProcess(c.Id.ToString(), out _)
+                || games.Any(modules => GameOwner.Of(SharedStorage.Layout, c.Id, modules) == GameOwnership.Mine)).ToList();
         }
 
         /// <summary>
@@ -226,25 +252,26 @@ namespace MultiXIVLauncher.Services
         /// </summary>
         public static List<List<string>?> RunningGames()
         {
-            return GameProcessNames.SelectMany(Process.GetProcessesByName).Select(game =>
+            return GameProcesses().Select(ModulesOf).ToList();
+        }
+
+        private static IEnumerable<Process> GameProcesses() => GameProcessNames.SelectMany(Process.GetProcessesByName);
+
+        private static List<string>? ModulesOf(Process game)
+        {
+            try
             {
-                try
-                {
-                    return game.Modules.Cast<ProcessModule>().Select(m => m.FileName).ToList();
-                }
-                catch (Exception)
-                {
-                    return null;
-                }
-            }).ToList();
+                return game.Modules.Cast<ProcessModule>().Select(m => m.FileName).ToList();
+            }
+            catch (Exception)
+            {
+                return null;
+            }
         }
 
         private static HashSet<int> SnapshotGamePids()
         {
-            return new HashSet<int>(
-                GameProcessNames
-                    .SelectMany(Process.GetProcessesByName)
-                    .Select(p => p.Id));
+            return GameProcesses().Select(p => p.Id).ToHashSet();
         }
 
         /// <summary>

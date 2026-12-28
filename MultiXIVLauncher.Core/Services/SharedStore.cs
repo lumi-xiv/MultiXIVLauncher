@@ -17,42 +17,63 @@ public sealed class SharedStore
 		_linker = linker;
 	}
 
+	/// <summary>
+	/// Links the shared folders to a character. A folder that fails does not stop the others: see the state of each one.
+	/// </summary>
 	public IReadOnlyList<LinkResult> EnsureLinks(IEnumerable<string> sharedFolders, int id)
 	{
-		RemoveStrayLinks(sharedFolders, id);
+		try
+		{
+			RemoveStrayLinks(sharedFolders, id);
+		}
+		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+		{
+			// Only a cleanup: tried again at the next launch.
+		}
 		Directory.CreateDirectory(_layout.CharacterXivDir(id));
 		Directory.CreateDirectory(_layout.CharacterDocuments(id));
 		List<LinkResult> list = new List<LinkResult>();
 		foreach (string sharedFolder in sharedFolders)
 		{
-			string text = Path.Combine(_layout.SharedXivDir, sharedFolder);
-			string text2 = Path.Combine(_layout.CharacterXivDir(id), sharedFolder);
-			Directory.CreateDirectory(text);
-			LinkState state = LinkState.Linked;
-			// True as well for a link whose target is gone.
-			if (Directory.Exists(text2))
+			string target = Path.Combine(_layout.SharedXivDir, sharedFolder);
+			string link = Path.Combine(_layout.CharacterXivDir(id), sharedFolder);
+			try
 			{
-				if (FsUtil.IsLink(text2))
-				{
-					if (FsUtil.IsLinkTo(text2, text))
-					{
-						list.Add(new LinkResult(sharedFolder, LinkState.AlreadyLinked));
-						continue;
-					}
-					state = LinkState.Repaired;
-				}
-				else if (!FsUtil.IsEmpty(text2))
-				{
-					list.Add(new LinkResult(sharedFolder, LinkState.NeedsMigration));
-					continue;
-				}
-				// Removes the link or the empty folder, never the files behind a link.
-				Directory.Delete(text2);
+				list.Add(new LinkResult(sharedFolder, EnsureLink(link, target)));
 			}
-			_linker.Create(text2, text);
-			list.Add(new LinkResult(sharedFolder, state));
+			catch (Exception ex)
+			{
+				bool elsewhere = FsUtil.IsLink(link) && !FsUtil.IsLinkTo(link, target);
+				list.Add(new LinkResult(sharedFolder, elsewhere ? LinkState.LeadsElsewhere : LinkState.Failed, ex.Message));
+			}
 		}
 		return list;
+	}
+
+	private LinkState EnsureLink(string link, string target)
+	{
+		Directory.CreateDirectory(target);
+		LinkState state = LinkState.Linked;
+		// True as well for a link whose target is gone.
+		if (Directory.Exists(link))
+		{
+			if (FsUtil.IsLink(link))
+			{
+				if (FsUtil.IsLinkTo(link, target))
+				{
+					return LinkState.AlreadyLinked;
+				}
+				state = LinkState.Repaired;
+			}
+			else if (!FsUtil.IsEmpty(link))
+			{
+				return LinkState.NeedsMigration;
+			}
+			// Removes the link or the empty folder, never the files behind a link.
+			Directory.Delete(link);
+		}
+		_linker.Create(link, target);
+		return state;
 	}
 
 	private void RemoveStrayLinks(IEnumerable<string> sharedFolders, int id)
@@ -101,7 +122,11 @@ public sealed class SharedStore
 				}
 			}
 		}
-		EnsureLinks(sharedFolders, id);
+		LinkResult? failed = EnsureLinks(sharedFolders, id).FirstOrDefault(link => link.Error != null);
+		if (failed != null)
+		{
+			throw new IOException($"'{failed.Folder}' could not be linked: {failed.Error}");
+		}
 		return num;
 	}
 

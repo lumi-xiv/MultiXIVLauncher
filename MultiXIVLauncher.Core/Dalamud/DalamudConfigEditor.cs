@@ -23,6 +23,10 @@ public static class DalamudConfigEditor
 
 	public static readonly IReadOnlySet<string> ProtectedKeys = new HashSet<string>(StringComparer.Ordinal) { "DefaultProfile", "SavedProfiles", "ProfilesEnabled", "ProfilesHasSeenTutorial" };
 
+	/// <summary>
+	/// Copies the Dalamud settings of a group over those of a character, but for the plugins. The previous file is kept as ".mxl.bak".
+	/// </summary>
+	/// <returns>False when the group has no such settings.</returns>
 	public static bool ApplyTemplate(string templatePath, string configPath)
 	{
 		if (!File.Exists(templatePath))
@@ -38,6 +42,7 @@ public static class DalamudConfigEditor
 				jsonObject2[text2] = jsonNode2?.DeepClone();
 			}
 		}
+		Backup(configPath);
 		Write(configPath, jsonObject2);
 		return true;
 	}
@@ -48,8 +53,9 @@ public static class DalamudConfigEditor
 	/// </summary>
 	/// <param name="wanted">Plugins to enable, or null to keep what each character has.</param>
 	/// <param name="testing">Testing version chosen (true) or given up (false). The other plugins keep the choice made in game.</param>
+	/// <param name="backup">False when the file was already changed, and saved, for this launch.</param>
 	/// <returns>True when the file was changed.</returns>
-	public static bool SyncPlugins(string configPath, IReadOnlyList<InstalledPlugin> installed, ISet<string>? wanted, IReadOnlyDictionary<string, bool>? testing = null)
+	public static bool SyncPlugins(string configPath, IReadOnlyList<InstalledPlugin> installed, ISet<string>? wanted, IReadOnlyDictionary<string, bool>? testing = null, bool backup = true)
 	{
 		if (installed.Count == 0 && wanted == null && (testing == null || testing.Count == 0))
 		{
@@ -118,7 +124,10 @@ public static class DalamudConfigEditor
 		{
 			return false;
 		}
-		Backup(configPath);
+		if (backup)
+		{
+			Backup(configPath);
+		}
 		Write(configPath, jsonObject);
 		return true;
 	}

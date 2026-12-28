@@ -9,27 +9,61 @@ namespace MultiXIVLauncher.Core.Overrides;
 
 public static class LaunchPreparer
 {
+	/// <summary>
+	/// Applies the settings of the groups and the plugin lists. A step that fails does not stop the next ones.
+	/// </summary>
 	/// <param name="testing">Testing choices of the Plugins page. Written last, so the Dalamud settings of a group do not erase them.</param>
-	public static IReadOnlyList<string> Prepare(DataLayout layout, PluginStore plugins, CharacterSettings c, IReadOnlyDictionary<string, bool>? testing = null)
+	/// <param name="onError">Receives the reason of each failure.</param>
+	/// <returns>What was done.</returns>
+	public static IReadOnlyList<string> Prepare(DataLayout layout, PluginStore plugins, CharacterSettings c, IReadOnlyDictionary<string, bool>? testing = null, Action<string>? onError = null)
 	{
-		List<string> list = new List<string>();
-		GroupSettings groupSettings = OverrideResolver.GameConfigSource(c);
-		if ((object)groupSettings != null && Directory.Exists(layout.GroupGameConfigDir(groupSettings.Id)))
-		{
-			FsUtil.CopyDirectory(layout.GroupGameConfigDir(groupSettings.Id), layout.CharacterGameConfigDir(c.Id), overwrite: true, (IReadOnlyCollection<string>)(object)Array.Empty<string>());
-			list.Add($"Game config of group {groupSettings.Id} applied.");
-		}
+		List<string> done = new List<string>();
 		string configPath = layout.CharacterDalamudConfigPath(c.Id);
-		GroupSettings groupSettings2 = OverrideResolver.DalamudConfigSource(c);
-		if ((object)groupSettings2 != null && DalamudConfigEditor.ApplyTemplate(layout.GroupDalamudConfigPath(groupSettings2.Id), configPath))
+		bool templateApplied = false;
+
+		void Step(string what, Func<string?> apply)
 		{
-			list.Add($"Dalamud config of group {groupSettings2.Id} applied.");
+			try
+			{
+				if (apply() is string result)
+				{
+					done.Add(result);
+				}
+			}
+			catch (Exception ex)
+			{
+				onError?.Invoke($"{what}: {ex.Message}");
+			}
 		}
-		ISet<string> set = OverrideResolver.ResolvePlugins(c);
-		if (DalamudConfigEditor.SyncPlugins(configPath, plugins.ListInstalled(), set, testing))
+
+		Step("Game config of the group", () =>
 		{
-			list.Add((set == null) ? "Plugins synchronized (no list set)." : $"Plugin list applied ({set.Count}).");
-		}
-		return list;
+			GroupSettings? group = OverrideResolver.GameConfigSource(c);
+			if (group is null || !Directory.Exists(layout.GroupGameConfigDir(group.Id)))
+			{
+				return null;
+			}
+			FsUtil.CopyDirectory(layout.GroupGameConfigDir(group.Id), layout.CharacterGameConfigDir(c.Id), overwrite: true, Array.Empty<string>());
+			return $"Game config of group {group.Id} applied.";
+		});
+
+		Step("Dalamud config of the group", () =>
+		{
+			GroupSettings? group = OverrideResolver.DalamudConfigSource(c);
+			templateApplied = group is not null && DalamudConfigEditor.ApplyTemplate(layout.GroupDalamudConfigPath(group.Id), configPath);
+			return templateApplied ? $"Dalamud config of group {group!.Id} applied." : null;
+		});
+
+		Step("Plugin list", () =>
+		{
+			ISet<string> wanted = OverrideResolver.ResolvePlugins(c);
+			// Already saved above: a second backup would hold the settings of the group instead of those of the character.
+			if (!DalamudConfigEditor.SyncPlugins(configPath, plugins.ListInstalled(), wanted, testing, backup: !templateApplied))
+			{
+				return null;
+			}
+			return (wanted == null) ? "Plugins synchronized (no list set)." : $"Plugin list applied ({wanted.Count}).";
+		});
+		return done;
 	}
 }

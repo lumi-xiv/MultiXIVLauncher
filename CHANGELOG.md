@@ -25,6 +25,8 @@ First version after 3.0.2. The source of the 3.x versions was never published, s
 - Saving the Characters page no longer copies presets over the settings of your characters. Use "Apply preset".
 - Plugins made for another version of Dalamud can no longer be installed, and are marked when they already are
 - "Copy from a character" takes only the settings of the game, Dalamud and the plugins, and "Apply preset" gives nothing else. XIVLauncher settings and logs are no longer copied.
+- Launching a group skips the characters already in game, and stops when you cancel. When one fails, you choose whether to go on.
+- `-quit` leaves the launcher open when a game did not start
 - A new language is applied at once, without a restart
 - All texts now follow the chosen language; many were always in French or always in English
 
@@ -34,6 +36,11 @@ First version after 3.0.2. The source of the 3.x versions was never published, s
 - A configuration that could not be saved without any message
 - Two presets using the same folder, such as "My Bards" and "My_Bards": deleting or renaming one changed the other
 - Clicks going through the "please wait" screen, and characters saved only after the Lodestone had answered
+- The game of another launcher, opened during a launch, taken for the one of the character
+- Dalamud updating another installation when a link to the shared folders could not be repaired; the launch is now refused
+- A read-only `FFXIV.cfg` stopping the settings and plugins of a group from being applied
+- No backup of the Dalamud settings of a character before those of its group replaced them
+- The time limit paused for ever when another program used the port of the one-time codes
 - Dalamud failing to download its files after the launcher folder was renamed, moved or copied
 - Plugins lost when duplicated folders were merged, or when a preset was renamed
 - Presets of another copy of the launcher changed by mistake

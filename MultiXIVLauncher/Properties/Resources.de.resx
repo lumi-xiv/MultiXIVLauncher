@@ -934,4 +934,15 @@ Die beschädigte Datei wurde als {0} aufbewahrt.</value>
   <data name="Preset_Download_NotHttps" xml:space="preserve">
     <value>Preset abgelehnt: Seine Adresse beginnt nicht mit https://.</value>
   </data>
+  <data name="Launch_Error_Link" xml:space="preserve">
+    <value>diese Ordner führen zu einer anderen Installation und konnten nicht geändert werden: {0}. Schließen Sie alle Spiele und XIVLauncher und versuchen Sie es erneut.</value>
+  </data>
+  <data name="Launch_Continue" xml:space="preserve">
+    <value>{0} wurde nicht gestartet: {1}
+
+Die nächsten Charaktere trotzdem starten? Verbleibend: {2}</value>
+  </data>
+  <data name="Launch_AllInGame" xml:space="preserve">
+    <value>Alle diese Charaktere sind bereits im Spiel.</value>
+  </data>
 </root>

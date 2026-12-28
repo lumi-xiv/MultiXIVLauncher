@@ -3,7 +3,6 @@ using MultiXIVLauncher.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 
@@ -52,10 +51,12 @@ namespace MultiXIVLauncher.Services
                 return;
 
             Logger.Info($"Command line launch: {request.Kind} '{request.Value}' ({characters.Count} character(s)).");
-            foreach (var character in characters)
-                await CharacterLauncher.LaunchCharacterAsync(character, config, owner, CancellationToken.None);
+            bool started = request.Kind == LaunchKind.Group
+                ? await CharacterLauncher.LaunchAllAsync(characters, config, owner)
+                : await CharacterLauncher.LaunchCharacterAsync(characters[0], config, owner) == LaunchOutcome.Started;
 
-            if (request.QuitAfterLaunch)
+            // After a failure, the launcher stays open to try again.
+            if (request.QuitAfterLaunch && started)
                 Application.Current.Shutdown();
         }
 

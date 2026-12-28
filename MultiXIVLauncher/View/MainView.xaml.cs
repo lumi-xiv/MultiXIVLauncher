@@ -93,14 +93,7 @@ namespace MultiXIVLauncher.View
                 // Tous les personnages -> lance tout (séquentiel)
                 if (string.Equals(selectedName, _allKey, StringComparison.OrdinalIgnoreCase))
                 {
-                    foreach (var ch in allChars)
-                    {
-                        await CharacterLauncher.LaunchCharacterAsync(
-                            ch,
-                            ConfigManager.Current,
-                            Application.Current.MainWindow,
-                            cancellationToken: CancellationToken.None);
-                    }
+                    await CharacterLauncher.LaunchAllAsync(allChars, ConfigManager.Current, Application.Current.MainWindow);
                     return;
                 }
 
@@ -122,14 +115,7 @@ namespace MultiXIVLauncher.View
                 }
 
                 // Lancement séquentiel strict
-                foreach (var ch in targetChars)
-                {
-                    await CharacterLauncher.LaunchCharacterAsync(
-                        ch,
-                        ConfigManager.Current,
-                        Application.Current.MainWindow,
-                        cancellationToken: CancellationToken.None);
-                }
+                await CharacterLauncher.LaunchAllAsync(targetChars, ConfigManager.Current, Application.Current.MainWindow);
             }
             finally
             {

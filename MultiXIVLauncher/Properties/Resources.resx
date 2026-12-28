@@ -934,4 +934,15 @@ The damaged file was kept as {0}.</value>
   <data name="Preset_Download_NotHttps" xml:space="preserve">
     <value>Preset refused: its address does not start with https://.</value>
   </data>
+  <data name="Launch_Error_Link" xml:space="preserve">
+    <value>these folders lead to another installation and could not be changed: {0}. Close every game and XIVLauncher, then try again.</value>
+  </data>
+  <data name="Launch_Continue" xml:space="preserve">
+    <value>{0} was not launched: {1}
+
+Launch the next characters anyway? Left: {2}</value>
+  </data>
+  <data name="Launch_AllInGame" xml:space="preserve">
+    <value>Every one of these characters is already in game.</value>
+  </data>
 </root>

@@ -123,7 +123,7 @@ namespace MultiXIVLauncher.View
             }
 
             // The game rewrites its settings when it closes, which would undo the copy.
-            if (CharacterProcessRegistry.TryGetProcess(CurrentCharacter.Id.ToString(), out _))
+            if (CharacterLauncher.InGame([CurrentCharacter]).Count > 0)
             {
                 MessageBox.Show(string.Format(Properties.Resources.Character_Edit_ApplyPreset_Running, CurrentCharacter.Name),
                                 title, MessageBoxButton.OK, MessageBoxImage.Warning);

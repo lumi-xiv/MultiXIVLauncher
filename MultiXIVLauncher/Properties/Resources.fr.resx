@@ -934,4 +934,15 @@ Le fichier abîmé a été conservé sous le nom {0}.</value>
   <data name="Preset_Download_NotHttps" xml:space="preserve">
     <value>Preset refusé : son adresse ne commence pas par https://.</value>
   </data>
+  <data name="Launch_Error_Link" xml:space="preserve">
+    <value>ces dossiers mènent à une autre installation et n'ont pas pu être changés : {0}. Fermez tous les jeux et XIVLauncher, puis réessayez.</value>
+  </data>
+  <data name="Launch_Continue" xml:space="preserve">
+    <value>{0} n'a pas été lancé : {1}
+
+Lancer quand même les personnages suivants ? Restants : {2}</value>
+  </data>
+  <data name="Launch_AllInGame" xml:space="preserve">
+    <value>Tous ces personnages sont déjà en jeu.</value>
+  </data>
 </root>
