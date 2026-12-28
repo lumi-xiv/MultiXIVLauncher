@@ -202,6 +202,14 @@ namespace MultiXIVLauncher.Services
             }
         }
 
+        /// <summary>
+        /// True while a game is open, started by this launcher or not.
+        /// </summary>
+        public static bool IsGameRunning()
+        {
+            return SnapshotGamePids().Count > 0;
+        }
+
         private static HashSet<int> SnapshotGamePids()
         {
             return new HashSet<int>(

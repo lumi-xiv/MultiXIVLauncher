@@ -1,6 +1,7 @@
 ﻿using MultiXIVLauncher.Core.Dalamud;
 using Newtonsoft.Json;
 using System;
+using System.Collections.Generic;
 
 namespace MultiXIVLauncher.Models
 {
@@ -41,6 +42,17 @@ namespace MultiXIVLauncher.Models
         /// Third-party plugin repositories added by the user.
         /// </summary>
         public string[] PluginRepos { get; set; } = [];
+
+        /// <summary>
+        /// Plugins whose testing version was chosen (true) or given up (false). The others were never touched.
+        /// </summary>
+        public Dictionary<string, bool> TestingPlugins
+        {
+            get => _testingPlugins;
+            set => _testingPlugins = value ?? [];
+        }
+
+        private Dictionary<string, bool> _testingPlugins = [];
 
         /// <summary>
         /// Seconds to wait for the game before giving up. On patch days Dalamud downloads its files first.

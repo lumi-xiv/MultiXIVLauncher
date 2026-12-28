@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 
 namespace MultiXIVLauncher.Core.Services;
 
@@ -41,6 +42,26 @@ public static class FsUtil
 			&& name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0
 			&& !name.EndsWith('.')
 			&& !name.EndsWith(' ');
+	}
+
+	/// <summary>
+	/// Moves a folder. New files are often opened for a moment by an antivirus or the search index,
+	/// and Windows then refuses the move: it is tried again for about two seconds.
+	/// </summary>
+	public static void MoveDirectory(string source, string dest)
+	{
+		for (int tries = 1; ; tries++)
+		{
+			try
+			{
+				Directory.Move(source, dest);
+				return;
+			}
+			catch (IOException) when (tries < 20 && Directory.Exists(source))
+			{
+				Thread.Sleep(100);
+			}
+		}
 	}
 
 	public static void DeleteDirectorySafe(string path)

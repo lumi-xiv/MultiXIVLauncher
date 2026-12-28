@@ -5,6 +5,7 @@ using MultiXIVLauncher.Utils.Interfaces;
 using MultiXIVLauncher.View.Headers;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -26,10 +27,22 @@ namespace MultiXIVLauncher.View
         /// <summary>
         /// One line of the plugins offered by the repository.
         /// </summary>
-        private sealed record AvailableItem(RemotePlugin Remote, string Title, string Subtitle, string ButtonText, bool CanInstall);
+        private sealed record AvailableItem(RemotePlugin Listed, PluginOffer Offer, string Subtitle, string ButtonText)
+        {
+            public string Title => Listed.Name;
+
+            public bool CanInstall => Offer.Action is PluginAction.Install or PluginAction.Update or PluginAction.ReturnToNormal;
+
+            public bool TestingChosen => Offer.TestingChosen;
+
+            public string TestingText => LanguageManager.T("Plugins_Check_Testing");
+
+            public Visibility TestingVisibility => Offer.ShowTestingChoice ? Visibility.Visible : Visibility.Collapsed;
+        }
 
         private readonly PluginCatalog _catalog = new();
         private List<RemotePlugin> _remote = new();
+        private ObservableCollection<AvailableItem> _available = new();
         private bool _busy;
 
         /// <summary>
@@ -93,11 +106,16 @@ namespace MultiXIVLauncher.View
                     return;
                 _remote = plugins.ToList();
 
-                int? dalamud = DalamudApi.InstalledLevel(SharedStorage.Layout);
-                int incompatible = _remote.Count(p => !DalamudApi.CanLoad(p.DalamudApiLevel, dalamud));
-                SetBusy(false, incompatible == 0
+                var dalamud = DalamudApi.Installed(SharedStorage.Layout);
+                var installed = InstalledByName(SharedStorage.Plugins.ListInstalled());
+                int incompatible = _remote.Count(p => OfferFor(p, installed, dalamud?.Level).Action == PluginAction.Incompatible);
+                string status = incompatible == 0
                     ? LanguageManager.T("Plugins_Status_Loaded", _remote.Count)
-                    : LanguageManager.T("Plugins_Status_LoadedSome", _remote.Count - incompatible, incompatible));
+                    : LanguageManager.T("Plugins_Status_LoadedSome", _remote.Count - incompatible, incompatible);
+                // The level is the one of the last launch: with another version chosen since then, it says nothing about the next one.
+                if (dalamud?.Track != null && dalamud.Track != ConfigManager.Current.Launcher.DalamudBranch)
+                    status += "\n" + LanguageManager.T("Plugins_Status_OtherDalamud");
+                SetBusy(false, status);
             }
             catch (Exception ex)
             {
@@ -119,15 +137,20 @@ namespace MultiXIVLauncher.View
             IReadOnlyList<InstalledPlugin> installed = SharedStorage.Plugins.ListInstalled();
             int? dalamud = DalamudApi.InstalledLevel(SharedStorage.Layout);
             InstalledList.ItemsSource = installed
-                .Select(p => new InstalledItem(p.InternalName, p.Name, WithApiNote(p.Version, p.DalamudApiLevel, dalamud), LanguageManager.T("Plugins_Button_Uninstall")))
+                .Select(p => new InstalledItem(p.InternalName, p.Name, WithNotes(p.Version, p.IsTesting, p.DalamudApiLevel, dalamud), LanguageManager.T("Plugins_Button_Uninstall")))
                 .ToList();
 
-            var installedByName = installed.ToDictionary(p => p.InternalName, StringComparer.Ordinal);
+            var installedByName = InstalledByName(installed);
             string filter = TxtSearch.Text?.Trim() ?? "";
-            AvailableList.ItemsSource = _remote
+            _available = new ObservableCollection<AvailableItem>(_remote
                 .Where(p => Matches(p, filter))
-                .Select(p => ToItem(p, installedByName, dalamud))
-                .ToList();
+                .Select(p => ToItem(p, installedByName, dalamud)));
+            AvailableList.ItemsSource = _available;
+        }
+
+        private static Dictionary<string, InstalledPlugin> InstalledByName(IReadOnlyList<InstalledPlugin> installed)
+        {
+            return installed.ToDictionary(p => p.InternalName, StringComparer.Ordinal);
         }
 
         private static bool Matches(RemotePlugin plugin, string filter)
@@ -139,34 +162,66 @@ namespace MultiXIVLauncher.View
         }
 
         /// <summary>
-        /// Adds to a version that Dalamud will not load this plugin, when that is the case.
+        /// Adds to a version that it is a testing one, and that Dalamud will not load this plugin, when that is the case.
         /// </summary>
-        private static string WithApiNote(string version, int pluginLevel, int? dalamud)
+        private static string WithNotes(string version, bool testing, int pluginLevel, int? dalamud)
         {
+            if (testing)
+                version = LanguageManager.T("Plugins_Version_Testing", version);
             return DalamudApi.CanLoad(pluginLevel, dalamud)
                 ? version
                 : version + " • " + LanguageManager.T("Plugins_Api_Mismatch", pluginLevel, dalamud!);
         }
 
-        /// <summary>
-        /// Chooses the button of a plugin: install, update, or a tick when it is up to date.
-        /// A plugin that Dalamud would not load cannot be installed.
-        /// </summary>
+        private static PluginOffer OfferFor(RemotePlugin plugin, Dictionary<string, InstalledPlugin> installedByName, int? dalamud)
+        {
+            bool? choice = ConfigManager.Current.Launcher.TestingPlugins.TryGetValue(plugin.InternalName, out bool testing) ? testing : null;
+            return PluginOffer.For(plugin, installedByName.GetValueOrDefault(plugin.InternalName), choice, dalamud);
+        }
+
         private static AvailableItem ToItem(RemotePlugin plugin, Dictionary<string, InstalledPlugin> installedByName, int? dalamud)
         {
-            string subtitle = string.Join(" • ", new[] { WithApiNote(plugin.Version, plugin.DalamudApiLevel, dalamud), plugin.Author, plugin.Punchline }
+            PluginOffer offer = OfferFor(plugin, installedByName, dalamud);
+            RemotePlugin release = offer.Release;
+            // "Testing only" says it already: no need to mark the version too.
+            string subtitle = string.Join(" • ", new[]
+                {
+                    WithNotes(release.Version, release.IsTesting && !plugin.IsTestingExclusive, release.DalamudApiLevel, dalamud),
+                    plugin.IsTestingExclusive ? LanguageManager.T("Plugins_TestingOnly") : null,
+                    plugin.Author,
+                    plugin.Punchline
+                }
                 .Where(part => !string.IsNullOrWhiteSpace(part)));
 
-            if (!DalamudApi.CanLoad(plugin.DalamudApiLevel, dalamud))
-                return new AvailableItem(plugin, plugin.Name, subtitle, LanguageManager.T("Plugins_Button_Incompatible"), false);
+            string button = offer.Action switch
+            {
+                PluginAction.Install => LanguageManager.T("Plugins_Button_Install"),
+                PluginAction.Update => LanguageManager.T("Plugins_Button_Update"),
+                PluginAction.ReturnToNormal => LanguageManager.T("Plugins_Button_Normal"),
+                PluginAction.Incompatible => LanguageManager.T("Plugins_Button_Incompatible"),
+                _ => "✓"
+            };
+            return new AvailableItem(plugin, offer, subtitle, button);
+        }
 
-            if (!installedByName.TryGetValue(plugin.InternalName, out var installed))
-                return new AvailableItem(plugin, plugin.Name, subtitle, LanguageManager.T("Plugins_Button_Install"), true);
+        /// <summary>
+        /// Chooses the testing version of a plugin, or gives it up. Nothing is installed: the version offered changes.
+        /// </summary>
+        private void Testing_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as FrameworkElement)?.DataContext is not AvailableItem item)
+                return;
 
-            bool newer = Version.TryParse(installed.Version, out var current)
-                && Version.TryParse(plugin.Version, out var offered)
-                && offered > current;
-            return new AvailableItem(plugin, plugin.Name, subtitle, newer ? LanguageManager.T("Plugins_Button_Update") : "✓", newer);
+            if (!_busy && !_installing)
+            {
+                ConfigManager.Current.Launcher.TestingPlugins[item.Listed.InternalName] = !item.TestingChosen;
+                ConfigManager.Save();
+            }
+
+            // Only this line is made again: filling the whole list would scroll back to its top.
+            int index = _available.IndexOf(item);
+            if (index >= 0)
+                _available[index] = ToItem(item.Listed, InstalledByName(SharedStorage.Plugins.ListInstalled()), DalamudApi.InstalledLevel(SharedStorage.Layout));
         }
 
         private async void CmbRepo_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -212,23 +267,39 @@ namespace MultiXIVLauncher.View
         }
 
         /// <summary>
-        /// Installs or updates a plugin for all characters.
+        /// Installs or updates a plugin for all characters, or goes back to its normal version.
         /// </summary>
         private async void Install_Click(object sender, RoutedEventArgs e)
         {
             if (_busy || _installing || (sender as FrameworkElement)?.DataContext is not AvailableItem item)
                 return;
 
-            RemotePlugin plugin = item.Remote;
+            RemotePlugin plugin = item.Offer.Release;
+            bool backToNormal = item.Offer.Action == PluginAction.ReturnToNormal;
+            if (backToNormal && !ConfirmBackToNormal(plugin))
+                return;
+
             _installing = true;
             SetBusy(true, string.Format(LanguageManager.T("Plugins_Status_Installing"), plugin.Name));
             try
             {
                 using MemoryStream zip = await _catalog.DownloadAsync(plugin);
-                await Task.Run(() => SharedStorage.Plugins.InstallFromZip(zip, plugin));
+                // A game may have been started during the download.
+                if (backToNormal && CharacterLauncher.IsGameRunning())
+                    throw new IOException(LanguageManager.T("Plugins_Normal_GameOpen"));
+                await Task.Run(() => backToNormal
+                    ? SharedStorage.Plugins.ReturnToNormal(zip, plugin)
+                    : SharedStorage.Plugins.InstallFromZip(zip, plugin));
+
+                // Remembered as Dalamud does, or a plugin that only exists for testing would never be updated in game.
+                if (plugin.IsTesting)
+                {
+                    ConfigManager.Current.Launcher.TestingPlugins[plugin.InternalName] = true;
+                    ConfigManager.Save();
+                }
                 _installing = false;
                 SetBusy(false, string.Format(LanguageManager.T("Plugins_Status_Installed"), plugin.Name));
-                Logger.Info("Plugin installed: " + plugin.InternalName + " " + plugin.Version);
+                Logger.Info("Plugin installed: " + plugin.InternalName + " " + plugin.Version + (plugin.IsTesting ? " (testing)" : ""));
             }
             catch (Exception ex)
             {
@@ -238,6 +309,22 @@ namespace MultiXIVLauncher.View
             }
 
             RefreshLists();
+        }
+
+        /// <summary>
+        /// Refused while a game is open, since it uses the files to remove; confirmed because of the settings of the plugin.
+        /// </summary>
+        private bool ConfirmBackToNormal(RemotePlugin plugin)
+        {
+            if (CharacterLauncher.IsGameRunning())
+            {
+                StatusText.Text = LanguageManager.T("Plugins_Normal_GameOpen");
+                return false;
+            }
+
+            return MessageBox.Show(
+                LanguageManager.T("Plugins_Confirm_Normal", plugin.Name),
+                "MultiXIVLauncher", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
         }
 
         /// <summary>

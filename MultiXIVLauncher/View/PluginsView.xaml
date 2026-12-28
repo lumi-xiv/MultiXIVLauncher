@@ -125,12 +125,19 @@
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
                                         <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
                                         <TextBlock Text="{Binding Subtitle}" Opacity="0.6" FontSize="11" TextTrimming="CharacterEllipsis"/>
                                     </StackPanel>
-                                    <Button Grid.Column="1" Content="{Binding ButtonText}" IsEnabled="{Binding CanInstall}"
+                                    <CheckBox Grid.Column="1" Content="{Binding TestingText}"
+                                              IsChecked="{Binding TestingChosen, Mode=OneWay}"
+                                              Visibility="{Binding TestingVisibility}"
+                                              Foreground="{StaticResource ClrTextPrimary}"
+                                              Margin="8,0,0,0" VerticalAlignment="Center"
+                                              Click="Testing_Click"/>
+                                    <Button Grid.Column="2" Content="{Binding ButtonText}" IsEnabled="{Binding CanInstall}"
                                             Height="24" Margin="8,0,0,0" Padding="8,0"
                                             Style="{StaticResource RoundedButton}"
                                             Click="Install_Click"/>

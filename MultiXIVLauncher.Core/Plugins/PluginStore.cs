@@ -59,7 +59,8 @@ public sealed class PluginStore
 					Guid.TryParse((string?)jsonObject["WorkingPluginId"], out var result);
 					list.Add(new InstalledPlugin(name, ((string?)jsonObject["Name"]) ?? name, ((string?)jsonObject["AssemblyVersion"]) ?? Path.GetFileName(text), result, (string?)jsonObject["Author"])
 					{
-						DalamudApiLevel = int.TryParse(jsonObject["DalamudApiLevel"]?.ToString(), out int level) ? level : 0
+						DalamudApiLevel = int.TryParse(jsonObject["DalamudApiLevel"]?.ToString(), out int level) ? level : 0,
+						IsTesting = jsonObject["Testing"] is JsonValue testing && testing.TryGetValue(out bool isTesting) && isTesting
 					});
 				}
 				catch (JsonException)
@@ -150,17 +151,50 @@ public sealed class PluginStore
 			{
 				jsonObject["_Dip17Channel"] = meta.Dip17Channel;
 			}
+			if (meta.IsTesting)
+			{
+				jsonObject["Testing"] = true;
+			}
+			else
+			{
+				jsonObject.Remove("Testing");
+			}
 			File.WriteAllText(path, jsonObject.ToJsonString(JsonOut));
 			string text3 = Path.Combine(Dir, meta.InternalName, text2);
 			FsUtil.DeleteDirectorySafe(text3);
 			Directory.CreateDirectory(Path.GetDirectoryName(text3));
-			Directory.Move(text, text3);
-			return new InstalledPlugin(meta.InternalName, ((string?)jsonObject["Name"]) ?? meta.Name, text2, workingPluginId2, (string?)jsonObject["Author"]);
+			FsUtil.MoveDirectory(text, text3);
+			return new InstalledPlugin(meta.InternalName, ((string?)jsonObject["Name"]) ?? meta.Name, text2, workingPluginId2, (string?)jsonObject["Author"])
+			{
+				IsTesting = meta.IsTesting
+			};
 		}
 		finally
 		{
 			FsUtil.DeleteDirectorySafe(text);
 		}
+	}
+
+	/// <summary>
+	/// Installs the normal version of a plugin in place of a higher testing build. Dalamud loads the highest version it finds,
+	/// so the higher ones are removed, but only once the normal one is there.
+	/// </summary>
+	/// <exception cref="IOException">The download is not valid, or the testing build is in use: it stays as it was.</exception>
+	public InstalledPlugin ReturnToNormal(Stream zip, RemotePlugin normal)
+	{
+		InstalledPlugin installed = InstallFromZip(zip, normal);
+		Version version = Version.Parse(installed.Version);
+		foreach (string dir in Directory.GetDirectories(Path.Combine(Dir, normal.InternalName)))
+		{
+			if (Version.TryParse(Path.GetFileName(dir), out Version? other) && other > version)
+			{
+				// Moving fails as a whole when a file is in use. Deleting at once could leave half a plugin.
+				string removed = Path.Combine(Path.GetDirectoryName(_layout.SharedXivDir), ".tmp-" + Guid.NewGuid().ToString("N"));
+				FsUtil.MoveDirectory(dir, removed);
+				FsUtil.DeleteDirectorySafe(removed);
+			}
+		}
+		return installed;
 	}
 
 	public void Uninstall(string internalName)

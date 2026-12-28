@@ -878,4 +878,27 @@ L'utiliser quand même ?</value>
   <data name="Parameter_View_DalamudBranch_Offline" xml:space="preserve">
     <value>La liste des versions n'a pas pu être chargée.</value>
   </data>
+  <data name="Plugins_Check_Testing" xml:space="preserve">
+    <value>Version de test</value>
+  </data>
+  <data name="Plugins_Version_Testing" xml:space="preserve">
+    <value>{0} (test)</value>
+  </data>
+  <data name="Plugins_TestingOnly" xml:space="preserve">
+    <value>réservé aux tests</value>
+  </data>
+  <data name="Plugins_Button_Normal" xml:space="preserve">
+    <value>Revenir à la version normale</value>
+  </data>
+  <data name="Plugins_Confirm_Normal" xml:space="preserve">
+    <value>Revenir à la version normale de {0} ?
+
+Elle peut ne pas relire des réglages écrits par la version de test.</value>
+  </data>
+  <data name="Plugins_Normal_GameOpen" xml:space="preserve">
+    <value>Fermez d'abord tous les jeux : le plugin est utilisé.</value>
+  </data>
+  <data name="Plugins_Status_OtherDalamud" xml:space="preserve">
+    <value>La version de Dalamud a été changée dans les paramètres : cette page en tiendra compte après le prochain lancement.</value>
+  </data>
 </root>

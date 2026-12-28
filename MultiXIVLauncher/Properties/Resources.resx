@@ -878,4 +878,27 @@ Use it anyway?</value>
   <data name="Parameter_View_DalamudBranch_Offline" xml:space="preserve">
     <value>The list of versions could not be loaded.</value>
   </data>
+  <data name="Plugins_Check_Testing" xml:space="preserve">
+    <value>Testing version</value>
+  </data>
+  <data name="Plugins_Version_Testing" xml:space="preserve">
+    <value>{0} (testing)</value>
+  </data>
+  <data name="Plugins_TestingOnly" xml:space="preserve">
+    <value>testing only</value>
+  </data>
+  <data name="Plugins_Button_Normal" xml:space="preserve">
+    <value>Back to normal version</value>
+  </data>
+  <data name="Plugins_Confirm_Normal" xml:space="preserve">
+    <value>Go back to the normal version of {0}?
+
+It may not read settings written by the testing version.</value>
+  </data>
+  <data name="Plugins_Normal_GameOpen" xml:space="preserve">
+    <value>Close every game first: the plugin is in use.</value>
+  </data>
+  <data name="Plugins_Status_OtherDalamud" xml:space="preserve">
+    <value>The Dalamud version was changed in the settings: this page follows it after the next launch.</value>
+  </data>
 </root>

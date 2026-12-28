@@ -51,7 +51,13 @@ public sealed class PluginCatalog
 				string text3 = Str(item, "DownloadLinkInstall");
 				if (!string.IsNullOrEmpty(text) && !string.IsNullOrEmpty(text2) && !string.IsNullOrEmpty(text3))
 				{
-					list.Add(new RemotePlugin(text, Str(item, "Name") ?? text, text2, Str(item, "Author"), Str(item, "Punchline"), Int(item, "DalamudApiLevel"), text3, Str(item, "_Dip17Channel"), repoUrl));
+					list.Add(new RemotePlugin(text, Str(item, "Name") ?? text, text2, Str(item, "Author"), Str(item, "Punchline"), Int(item, "DalamudApiLevel"), text3, Str(item, "_Dip17Channel"), repoUrl)
+					{
+						TestingVersion = Str(item, "TestingAssemblyVersion"),
+						TestingApiLevel = Int(item, "TestingDalamudApiLevel") is int level and > 0 ? level : null,
+						TestingDownloadUrl = Str(item, "DownloadLinkTesting"),
+						IsTestingExclusive = item.TryGetProperty("IsTestingExclusive", out JsonElement exclusive) && exclusive.ValueKind == JsonValueKind.True
+					});
 				}
 			}
 			catch (Exception ex) when (((ex is InvalidOperationException || ex is FormatException) ? 1 : 0) != 0)
