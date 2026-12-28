@@ -855,4 +855,19 @@ Install them from the Plugins page: they will use these settings on every charac
   <data name="Plugins_Status_LoadedSome" xml:space="preserve">
     <value>{0} plugins available, {1} not compatible with your Dalamud.</value>
   </data>
+  <data name="Parameter_View_Label_LaunchTimeout" xml:space="preserve">
+    <value>Longest wait for the game to start (choose more on patch days, when Dalamud updates first)</value>
+  </data>
+  <data name="Parameter_View_LaunchTimeout_90" xml:space="preserve">
+    <value>90 seconds</value>
+  </data>
+  <data name="Parameter_View_LaunchTimeout_180" xml:space="preserve">
+    <value>3 minutes</value>
+  </data>
+  <data name="Parameter_View_LaunchTimeout_300" xml:space="preserve">
+    <value>5 minutes</value>
+  </data>
+  <data name="Parameter_View_LaunchTimeout_600" xml:space="preserve">
+    <value>10 minutes</value>
+  </data>
 </root>

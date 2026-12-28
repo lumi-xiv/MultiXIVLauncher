@@ -73,6 +73,23 @@
                     </ComboBox>
                 </StackPanel>
 
+                <StackPanel Orientation="Vertical" Margin="0,0,0,16">
+                    <TextBlock services:LanguageBehavior.Key="Parameter_View_Label_LaunchTimeout"
+                               Style="{StaticResource BodyText}"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,6"/>
+                    <ComboBox x:Name="LaunchTimeoutSelect"
+                              Width="200"
+                              Height="32"
+                              HorizontalAlignment="Left"
+                              VerticalAlignment="Center">
+                        <ComboBoxItem services:LanguageBehavior.Key="Parameter_View_LaunchTimeout_90" Tag="90"/>
+                        <ComboBoxItem services:LanguageBehavior.Key="Parameter_View_LaunchTimeout_180" Tag="180"/>
+                        <ComboBoxItem services:LanguageBehavior.Key="Parameter_View_LaunchTimeout_300" Tag="300"/>
+                        <ComboBoxItem services:LanguageBehavior.Key="Parameter_View_LaunchTimeout_600" Tag="600"/>
+                    </ComboBox>
+                </StackPanel>
+
                 <StackPanel Orientation="Vertical" Margin="0,0,0,8">
                     <TextBlock services:LanguageBehavior.Key="Parameter_View_Label_BetaKey"
                                Style="{StaticResource BodyText}"

@@ -855,4 +855,19 @@ Installez-les depuis la page Plugins : ils utiliseront ces réglages sur chaque 
   <data name="Plugins_Status_LoadedSome" xml:space="preserve">
     <value>{0} plugins disponibles, {1} incompatibles avec votre Dalamud.</value>
   </data>
+  <data name="Parameter_View_Label_LaunchTimeout" xml:space="preserve">
+    <value>Attente maximale du démarrage du jeu (à allonger les jours de mise à jour, car Dalamud se met à jour avant)</value>
+  </data>
+  <data name="Parameter_View_LaunchTimeout_90" xml:space="preserve">
+    <value>90 secondes</value>
+  </data>
+  <data name="Parameter_View_LaunchTimeout_180" xml:space="preserve">
+    <value>3 minutes</value>
+  </data>
+  <data name="Parameter_View_LaunchTimeout_300" xml:space="preserve">
+    <value>5 minutes</value>
+  </data>
+  <data name="Parameter_View_LaunchTimeout_600" xml:space="preserve">
+    <value>10 minutes</value>
+  </data>
 </root>

@@ -27,6 +27,13 @@ namespace MultiXIVLauncher.View
             DalamudBetaKey.Text = ConfigManager.Current.Launcher.DalamudBetaKey;
             DalamudBetaKind.Text = ConfigManager.Current.Launcher.DalamudBetaKind;
 
+            // A value typed in the file and missing from the list stays as it is until another one is chosen.
+            foreach (ComboBoxItem item in LaunchTimeoutSelect.Items)
+            {
+                if ((string)item.Tag == ConfigManager.Current.Launcher.LaunchTimeoutSeconds.ToString())
+                    LaunchTimeoutSelect.SelectedItem = item;
+            }
+
             foreach (ComboBoxItem item in LanguageSelect.Items)
             {
                 if ((string)item.Tag == ConfigManager.Current.Launcher.Language)
@@ -61,6 +68,9 @@ namespace MultiXIVLauncher.View
             ConfigManager.Current.Launcher.Path = XIVLauncherPath.Text;
             ConfigManager.Current.Launcher.DalamudBetaKey = DalamudBetaKey.Text;
             ConfigManager.Current.Launcher.DalamudBetaKind = DalamudBetaKind.Text;
+
+            if (LaunchTimeoutSelect.SelectedItem is ComboBoxItem timeout)
+                ConfigManager.Current.Launcher.LaunchTimeoutSeconds = int.Parse((string)timeout.Tag);
 
             if (LanguageSelect.SelectedItem is ComboBoxItem selected)
                 ConfigManager.Current.Launcher.Language = selected.Tag.ToString();

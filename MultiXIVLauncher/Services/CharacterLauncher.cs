@@ -41,7 +41,6 @@ namespace MultiXIVLauncher.Services
             Character character,
             Config config,
             Window ownerWindow,                // ex: MainWindow
-            TimeSpan? timeout = null,
             CancellationToken cancellationToken = default)
         {
             if (ownerWindow == null) throw new ArgumentNullException(nameof(ownerWindow));
@@ -125,7 +124,7 @@ namespace MultiXIVLauncher.Services
                 if (launcher == null)
                     throw new InvalidOperationException(LanguageManager.T("Launch_Error_Start"));
 
-                var effectiveTimeout = timeout ?? TimeSpan.FromSeconds(90);
+                var effectiveTimeout = config.Launcher.LaunchTimeout;
 
                 // Attend l’apparition d’un NOUVEAU process FFXIV (dx11 ou non)
                 var gameProc = await WaitForGameStartAsync(

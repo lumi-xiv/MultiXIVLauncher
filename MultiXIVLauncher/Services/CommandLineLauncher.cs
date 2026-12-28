@@ -53,7 +53,7 @@ namespace MultiXIVLauncher.Services
 
             Logger.Info($"Command line launch: {request.Kind} '{request.Value}' ({characters.Count} character(s)).");
             foreach (var character in characters)
-                await CharacterLauncher.LaunchCharacterAsync(character, config, owner, TimeSpan.FromSeconds(90), CancellationToken.None);
+                await CharacterLauncher.LaunchCharacterAsync(character, config, owner, CancellationToken.None);
 
             if (request.QuitAfterLaunch)
                 Application.Current.Shutdown();

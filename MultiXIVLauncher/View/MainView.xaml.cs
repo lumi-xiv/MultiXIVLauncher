@@ -99,7 +99,6 @@ namespace MultiXIVLauncher.View
                             ch,
                             ConfigManager.Current,
                             Application.Current.MainWindow,
-                            timeout: TimeSpan.FromSeconds(90),
                             cancellationToken: CancellationToken.None);
                     }
                     return;
@@ -129,7 +128,6 @@ namespace MultiXIVLauncher.View
                         ch,
                         ConfigManager.Current,
                         Application.Current.MainWindow,
-                        timeout: TimeSpan.FromSeconds(90),
                         cancellationToken: CancellationToken.None);
                 }
             }
@@ -395,7 +393,6 @@ namespace MultiXIVLauncher.View
                 character,
                 ConfigManager.Current,
                 Application.Current.MainWindow,
-                timeout: TimeSpan.FromSeconds(90),
                 cancellationToken: CancellationToken.None);
         }
     }

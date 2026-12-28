@@ -1,4 +1,7 @@
-﻿namespace MultiXIVLauncher.Models
+﻿using Newtonsoft.Json;
+using System;
+
+namespace MultiXIVLauncher.Models
 {
     public class LauncherConfig
     {
@@ -31,6 +34,19 @@
         /// Third-party plugin repositories added by the user.
         /// </summary>
         public string[] PluginRepos { get; set; } = [];
+
+        /// <summary>
+        /// Seconds to wait for the game before giving up. On patch days Dalamud downloads its files first.
+        /// </summary>
+        public int LaunchTimeoutSeconds { get; set; } = DefaultLaunchTimeout;
+
+        public const int DefaultLaunchTimeout = 90;
+
+        /// <summary>
+        /// The same wait, kept within reason whatever the file says.
+        /// </summary>
+        [JsonIgnore]
+        public TimeSpan LaunchTimeout => TimeSpan.FromSeconds(Math.Clamp(LaunchTimeoutSeconds, 30, 3600));
 
         public LauncherConfig()
         {
