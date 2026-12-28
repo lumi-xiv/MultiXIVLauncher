@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using MultiXIVLauncher.Core.Plugins;
 
@@ -20,6 +21,9 @@ public static class DalamudConfigEditor
 	private const string TestingEntryType = "Dalamud.Configuration.Internal.PluginTestingOptIn, Dalamud";
 
 	private const string TestingListType = "System.Collections.Generic.List`1[[Dalamud.Configuration.Internal.PluginTestingOptIn, Dalamud]], System.Private.CoreLib";
+
+	/// <summary>"Never update this plugin", in the update preferences of Dalamud. The only other kind is "always".</summary>
+	private const int NeverUpdate = 0;
 
 	public static readonly IReadOnlySet<string> ProtectedKeys = new HashSet<string>(StringComparer.Ordinal) { "DefaultProfile", "SavedProfiles", "ProfilesEnabled", "ProfilesHasSeenTutorial" };
 
@@ -130,6 +134,31 @@ public static class DalamudConfigEditor
 		}
 		Write(configPath, jsonObject);
 		return true;
+	}
+
+	/// <summary>
+	/// Ids of the plugins that a character never wants to update. None when the file cannot be read.
+	/// </summary>
+	public static IReadOnlySet<Guid> NeverUpdated(string configPath)
+	{
+		try
+		{
+			return !File.Exists(configPath) ? new HashSet<Guid>() : UpdatePreferences(JsonNode.Parse(File.ReadAllText(configPath)) as JsonObject)
+				.Where(p => p["Kind"] is JsonValue kind && kind.TryGetValue(out int value) && value == NeverUpdate)
+				.Select(p => p["WorkingPluginId"] is JsonValue id && id.TryGetValue(out string? text) && Guid.TryParse(text, out Guid guid) ? guid : Guid.Empty)
+				.Where(id => id != Guid.Empty)
+				.ToHashSet();
+		}
+		catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+		{
+			return new HashSet<Guid>();
+		}
+	}
+
+	private static IEnumerable<JsonObject> UpdatePreferences(JsonObject? root)
+	{
+		JsonNode? list = root?["PluginAutoUpdatePreferences"];
+		return ((list is JsonObject wrapped ? wrapped["$values"] : list) as JsonArray ?? new JsonArray()).OfType<JsonObject>();
 	}
 
 	private static void ApplyTestingChoices(JsonObject root, IReadOnlyDictionary<string, bool>? testing)

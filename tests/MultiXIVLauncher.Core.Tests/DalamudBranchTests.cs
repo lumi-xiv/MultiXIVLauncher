@@ -29,6 +29,37 @@ public sealed class DalamudBranchTests : IDisposable
             DalamudBranches.Parse(Meta));
     }
 
+    [Theory]
+    [InlineData("\"16.0.0.0\"", "16.0.0.0")]
+    [InlineData("\"15.0.5.0-85-g2585433d0\"", null)] // could be a version 16: the number does not tell
+    [InlineData("\"\"", null)]
+    [InlineData("16", null)]
+    public void Reads_the_version_when_it_is_certain(string value, string? expected)
+    {
+        DalamudBranch branch = DalamudBranches.Parse($$"""{ "release": { "track": "release", "assemblyVersion": {{value}} } }""").Single();
+
+        Assert.Equal(expected, branch.Version?.ToString());
+    }
+
+    [Theory]
+    [InlineData("release", "", true, "15.0.5.0", "release", "16.0.0.0")]
+    [InlineData("release", "", true, null, null, "16.0.0.0")]
+    [InlineData("release", "", false, "15.0.5.0", "release", "15.0.5.0")]
+    [InlineData("release", "", false, "15.0.5.0", "stg", null)]
+    [InlineData("release", "", false, "15.0.5.0", null, null)]
+    [InlineData("release", "", false, null, null, null)]
+    [InlineData("stg", "k", true, "15.0.5.0", "stg", "15.0.5.0")]
+    [InlineData("stg", "k", true, "15.0.5.0", "release", null)]
+    [InlineData("stg", "k", true, null, null, null)]
+    [InlineData("stg", "", false, "15.0.5.0", "release", "15.0.5.0")] // without a key, XIVLauncher takes the stable one
+    public void Tells_the_version_of_the_next_launch(string track, string key, bool answered, string? last, string? lastTrack, string? expected)
+    {
+        IReadOnlyList<DalamudBranch>? known = answered ? [new("release", "", "Stable", "", false) { Version = new(16, 0, 0, 0) }, new("stg", "k", "Beta", "", false)] : null;
+        InstalledDalamud? installed = last == null ? null : new(Version.Parse(last), lastTrack);
+
+        Assert.Equal(expected, DalamudBranches.Upcoming(new(track, key, false), known, installed)?.ToString());
+    }
+
     [Fact]
     public void A_branch_without_a_name_shows_its_track()
     {

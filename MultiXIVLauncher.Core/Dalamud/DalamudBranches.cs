@@ -13,7 +13,13 @@ namespace MultiXIVLauncher.Core.Dalamud;
 /// <summary>A version of Dalamud offered by its server: stable, beta, preview of the next one.</summary>
 /// <param name="Track">Name used by XIVLauncher, such as "release" or "stg".</param>
 /// <param name="Key">Public key that XIVLauncher asks for, empty for the stable version.</param>
-public sealed record DalamudBranch(string Track, string Key, string Name, string Description, bool Hidden);
+public sealed record DalamudBranch(string Track, string Key, string Name, string Description, bool Hidden)
+{
+	/// <summary>
+	/// Version of Dalamud, or null when it is not certain: a preview of version 16 can be numbered 15.0.5.0-85-g2585433d0.
+	/// </summary>
+	public Version? Version { get; init; }
+}
 
 /// <param name="Retired">True when the chosen branch no longer exists, and the stable one replaces it.</param>
 public sealed record BranchChoice(string Track, string Key, bool Retired);
@@ -52,7 +58,10 @@ public static class DalamudBranches
 			if (track.Length > 0 && (key.Length > 0 || track == Release))
 			{
 				bool hidden = branch["hidden"] is JsonValue value && value.TryGetValue(out bool isHidden) && isHidden;
-				branches.Add(new DalamudBranch(track, key, Text(branch, "displayName") ?? track, Text(branch, "description") ?? "", hidden));
+				branches.Add(new DalamudBranch(track, key, Text(branch, "displayName") ?? track, Text(branch, "description") ?? "", hidden)
+				{
+					Version = Version.TryParse(Text(branch, "assemblyVersion"), out Version? version) ? version : null
+				});
 			}
 		}
 		if (branches.All(b => b.Track != Release))
@@ -85,6 +94,19 @@ public static class DalamudBranches
 		}
 		DalamudBranch? branch = known.FirstOrDefault(b => b.Track == track);
 		return branch == null ? new BranchChoice(Release, "", true) : new BranchChoice(track, branch.Key, false);
+	}
+
+	/// <summary>
+	/// Dalamud of the next launch, or null when it cannot be told. XIVLauncher downloads the stable version of the server,
+	/// so this is known before a launch, even on a patch day.
+	/// </summary>
+	/// <param name="known">Branches of the server, or null when it did not answer: the last launch is used if it was the same branch.</param>
+	public static Version? Upcoming(BranchChoice choice, IReadOnlyList<DalamudBranch>? known, InstalledDalamud? installed)
+	{
+		// As in LaunchOptions, a branch without a key is the stable one.
+		string track = choice.Key.Length > 0 ? choice.Track : Release;
+		Version? released = track == Release ? known?.FirstOrDefault(b => b.Track == Release)?.Version : null;
+		return released ?? (installed?.Track == track ? installed.Version : null);
 	}
 
 	/// <summary>

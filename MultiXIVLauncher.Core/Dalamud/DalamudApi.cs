@@ -36,7 +36,7 @@ public static class DalamudApi
 		try
 		{
 			Version? version = AssemblyName.GetAssemblyName(Path.Combine(last, "Dalamud.dll")).Version;
-			return version == null ? null : new InstalledDalamud(version.Major, ReadTrack(Path.Combine(last, "version.json")));
+			return version == null ? null : new InstalledDalamud(version, ReadTrack(Path.Combine(last, "version.json")));
 		}
 		catch (Exception ex) when (ex is BadImageFormatException or IOException or UnauthorizedAccessException)
 		{
@@ -83,6 +83,9 @@ public static class DalamudApi
 	}
 }
 
-/// <param name="Level">API level, the major version of Dalamud.</param>
 /// <param name="Track">Branch it comes from, "release" for the stable one, or null when it is not known.</param>
-public sealed record InstalledDalamud(int Level, string? Track);
+public sealed record InstalledDalamud(Version Version, string? Track)
+{
+	/// <summary>API level, the major version of Dalamud.</summary>
+	public int Level => Version.Major;
+}

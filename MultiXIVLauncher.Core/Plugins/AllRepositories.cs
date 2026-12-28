@@ -46,7 +46,7 @@ public static class AllRepositories
 	/// </summary>
 	public static IReadOnlyList<RemotePlugin> Merge(IReadOnlyList<RepositoryAnswer> answers, IEnumerable<InstalledPlugin> installed, int? dalamudLevel)
 	{
-		Dictionary<string, string?> own = installed.ToDictionary(p => p.InternalName, p => p.Repository == "OFFICIAL" ? PluginCatalog.OfficialRepoUrl : p.Repository, StringComparer.Ordinal);
+		Dictionary<string, string?> own = installed.ToDictionary(p => p.InternalName, p => p.RepositoryUrl, StringComparer.Ordinal);
 		HashSet<string> silent = answers.Where(a => a.Error != null).Select(a => a.Url).ToHashSet(StringComparer.Ordinal);
 		return answers.SelectMany(a => a.Plugins)
 			.GroupBy(p => p.InternalName, StringComparer.Ordinal)

@@ -61,7 +61,8 @@ public sealed class PluginStore
 					{
 						DalamudApiLevel = int.TryParse(jsonObject["DalamudApiLevel"]?.ToString(), out int level) ? level : 0,
 						IsTesting = jsonObject["Testing"] is JsonValue testing && testing.TryGetValue(out bool isTesting) && isTesting,
-						Repository = RepositoryIn(jsonObject)
+						Repository = RepositoryIn(jsonObject),
+						ScheduledForDeletion = jsonObject["ScheduledForDeletion"] is JsonValue scheduled && scheduled.TryGetValue(out bool isScheduled) && isScheduled
 					});
 				}
 				catch (JsonException)

@@ -5,6 +5,9 @@ namespace MultiXIVLauncher.Core.Plugins;
 
 public sealed record RemotePlugin(string InternalName, string Name, string Version, string? Author, string? Punchline, int DalamudApiLevel, string DownloadUrl, string? Dip17Channel, string RepoUrl)
 {
+	/// <summary>Oldest Dalamud that loads the plugin, or null when the repository does not tell.</summary>
+	public Version? MinimumDalamudVersion { get; init; }
+
 	/// <summary>Version of the testing build, or null when there is none.</summary>
 	public string? TestingVersion { get; init; }
 

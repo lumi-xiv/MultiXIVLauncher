@@ -53,6 +53,7 @@ public sealed class PluginCatalog
 				{
 					list.Add(new RemotePlugin(text, Str(item, "Name") ?? text, text2, Str(item, "Author"), Str(item, "Punchline"), Int(item, "DalamudApiLevel"), text3, Str(item, "_Dip17Channel"), repoUrl)
 					{
+						MinimumDalamudVersion = Version.TryParse(Str(item, "MinimumDalamudVersion"), out Version? minimum) ? minimum : null,
 						TestingVersion = Str(item, "TestingAssemblyVersion"),
 						TestingApiLevel = Int(item, "TestingDalamudApiLevel") is int level and > 0 ? level : null,
 						TestingDownloadUrl = Str(item, "DownloadLinkTesting"),

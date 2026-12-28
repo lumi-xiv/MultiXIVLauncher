@@ -18,7 +18,7 @@ public sealed class DalamudApiTests : IDisposable
         _root.Dalamud("15.0.5.0", "15.0.5.0", "release", new(2026, 12, 20));
         _root.Dalamud("15.0.5.0-85-g2585433d0", "16.0.0.0", "api16", new(2026, 12, 28));
 
-        Assert.Equal(new InstalledDalamud(16, "api16"), DalamudApi.Installed(_root.Layout));
+        Assert.Equal(new InstalledDalamud(new(16, 0, 0, 0), "api16"), DalamudApi.Installed(_root.Layout));
     }
 
     [Fact]
@@ -27,7 +27,7 @@ public sealed class DalamudApiTests : IDisposable
         _root.Dalamud("15.0.5.0", "15.0.5.0", "release", new(2026, 12, 28));
         _root.Dalamud("15.0.5.0-85-g2585433d0", "16.0.0.0", "api16", new(2026, 12, 20));
 
-        Assert.Equal(new InstalledDalamud(15, "release"), DalamudApi.Installed(_root.Layout));
+        Assert.Equal(new InstalledDalamud(new(15, 0, 5, 0), "release"), DalamudApi.Installed(_root.Layout));
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public sealed class DalamudApiTests : IDisposable
         _root.Dalamud("15.0.5.0", "15.0.5.0", "release", new(2026, 12, 28));
         _root.Write(Hooks + @"15.0.5.0\version.json", info);
 
-        Assert.Equal(new InstalledDalamud(15, null), DalamudApi.Installed(_root.Layout));
+        Assert.Equal(new InstalledDalamud(new(15, 0, 5, 0), null), DalamudApi.Installed(_root.Layout));
     }
 
     [Fact]
