@@ -93,7 +93,7 @@ namespace MultiXIVLauncher.Updater
             catch (UpdateException ex) when (ex.Problem == UpdateProblem.RestoreFailed)
             {
                 // The launcher would only ask for the same repair again.
-                Fail(Strings.RestoreFailed(ex.File ?? _folder.Old), ex, openLauncher: false);
+                Fail(Strings.RestoreFailed(_folder.Dir), ex, openLauncher: false);
             }
             catch (UpdateException ex)
             {

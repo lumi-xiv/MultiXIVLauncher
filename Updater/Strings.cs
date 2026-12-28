@@ -50,10 +50,10 @@ namespace MultiXIVLauncher.Updater
             "Échec de la mise à jour. La version précédente est de retour.",
             "Update fehlgeschlagen. Die vorherige Version ist wiederhergestellt.");
 
-        public static string RestoreFailed(string path) => T(
-            $"The previous version could not be put back completely. Close every launcher, then open MultiXIVUpdater.exe. The saved files are in: {path}",
-            $"La version précédente n'a pas pu être remise en entier. Fermez tous les lanceurs, puis ouvrez MultiXIVUpdater.exe. Les fichiers sauvegardés sont dans : {path}",
-            $"Die vorherige Version konnte nicht vollständig wiederhergestellt werden. Schließen Sie alle Launcher und öffnen Sie dann MultiXIVUpdater.exe. Die gesicherten Dateien liegen in: {path}");
+        public static string RestoreFailed(string updateDir) => T(
+            $"The previous version could not be put back completely. Close this window and every launcher, then open MultiXIVUpdater.exe. If this fails again, delete the folder {updateDir}, which holds the saved files, then extract the latest version over the launcher. Your characters and settings are kept.",
+            $"La version précédente n'a pas pu être remise en entier. Fermez cette fenêtre et tous les lanceurs, puis ouvrez MultiXIVUpdater.exe. Si cela échoue encore, supprimez le dossier {updateDir}, qui contient les fichiers sauvegardés, puis extrayez la dernière version par-dessus le lanceur. Vos personnages et vos réglages sont gardés.",
+            $"Die vorherige Version konnte nicht vollständig wiederhergestellt werden. Schließen Sie dieses Fenster und alle Launcher und öffnen Sie dann MultiXIVUpdater.exe. Falls das erneut fehlschlägt, löschen Sie den Ordner {updateDir}, der die gesicherten Dateien enthält, und entpacken Sie die neueste Version über den Launcher. Ihre Charaktere und Einstellungen bleiben erhalten.");
 
         public static string BadPackage => T(
             "The downloaded package is damaged or is not the expected version.",

@@ -356,6 +356,19 @@ public sealed class UpdateInstallTests : IDisposable
     }
 
     [Fact]
+    public async Task A_read_only_updater_does_not_prevent_the_cleanup()
+    {
+        File.SetAttributes(_root.At(@"app\MultiXIVUpdater.exe"), FileAttributes.ReadOnly);
+
+        _folder.CopyUpdater(overwrite: true);
+        _folder.CopyUpdater(overwrite: true);
+
+        Assert.True(await _folder.CleanUpAsync(Short));
+        File.SetAttributes(_root.At(@"app\MultiXIVUpdater.exe"), FileAttributes.Normal);
+        Unchanged();
+    }
+
+    [Fact]
     public async Task Cleans_up_only_when_nothing_is_in_progress()
     {
         FullPackage();

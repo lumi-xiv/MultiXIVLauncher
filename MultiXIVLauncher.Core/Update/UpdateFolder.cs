@@ -60,14 +60,18 @@ public sealed class UpdateFolder(string appDir)
 		return new UpdateFolder(copied ? Path.GetDirectoryName(dir)! : dir);
 	}
 
+	/// <summary>
+	/// On the disk before it returns: this copy does the repair after a power cut.
+	/// </summary>
 	public void CopyUpdater(bool overwrite)
 	{
 		if (!overwrite && File.Exists(Updater))
 		{
 			return;
 		}
-		Directory.CreateDirectory(Dir);
-		FsUtil.CopyFile(Path.Combine(AppDir, LegacyCleanup.UpdaterExeName), Updater);
+		using FileStream installed = File.OpenRead(Path.Combine(AppDir, LegacyCleanup.UpdaterExeName));
+		UpdateApplier.AllowWriting(Updater);
+		UpdateApplier.WriteThrough(installed, Updater);
 	}
 
 	/// <summary>

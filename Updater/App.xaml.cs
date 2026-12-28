@@ -45,21 +45,24 @@ namespace MultiXIVLauncher.Updater
         }
 
         /// <summary>
-        /// The installed updater may have to be replaced too: its copy does the repair.
+        /// The installed updater may have to be replaced too: its copy does the repair. A copy that does not start is made again.
         /// </summary>
         /// <returns>False when the copy cannot be started. The repair is then tried from here.</returns>
         private static bool HandOver(UpdaterCommand command, UpdateFolder folder)
         {
-            try
+            foreach (bool overwrite in new[] { false, true })
             {
-                folder.CopyUpdater(overwrite: false);
-                Process.Start(new ProcessStartInfo(folder.Updater, command.ToArguments()))?.Dispose();
-                return true;
+                try
+                {
+                    folder.CopyUpdater(overwrite);
+                    Process.Start(new ProcessStartInfo(folder.Updater, command.ToArguments()))?.Dispose();
+                    return true;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Win32Exception)
+                {
+                }
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Win32Exception)
-            {
-                return false;
-            }
+            return false;
         }
     }
 }

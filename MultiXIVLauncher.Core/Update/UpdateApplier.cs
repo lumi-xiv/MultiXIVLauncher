@@ -361,7 +361,7 @@ public static class UpdateApplier
 		return relative != "." && relative != ".." && !relative.StartsWith(@"..\", StringComparison.Ordinal) && !Path.IsPathRooted(relative);
 	}
 
-	private static void AllowWriting(string path)
+	internal static void AllowWriting(string path)
 	{
 		if (File.Exists(path) && (File.GetAttributes(path) & FileAttributes.ReadOnly) != 0)
 		{
@@ -372,7 +372,7 @@ public static class UpdateApplier
 	/// <summary>
 	/// Writes a file and waits until it is really on the disk: a power cut could otherwise leave it empty.
 	/// </summary>
-	private static void WriteThrough(Stream source, string path)
+	internal static void WriteThrough(Stream source, string path)
 	{
 		Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 		using FileStream file = new(path, FileMode.Create, FileAccess.Write, FileShare.None);
