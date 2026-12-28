@@ -316,7 +316,7 @@ Fermez d'abord le jeu de ce personnage.</value>
     <value>Copier la configuration</value>
   </data>
   <data name="Preset_View_Edit_Label_CopyChar2" xml:space="preserve">
-    <value>Vous pouvez copier les fichiers de configuration depuis un personnage existant.</value>
+    <value>Copie les réglages du jeu, de Dalamud et des plugins d'un personnage. Son compte n'est jamais copié.</value>
   </data>
   <data name="Preset_View_Edit_Button_Copy" xml:space="preserve">
     <value>Copier depuis un personnage</value>
@@ -924,5 +924,14 @@ Le fichier abîmé a été conservé sous le nom {1}.</value>
     <value>Le fichier de configuration était abîmé et n'a pas de sauvegarde utilisable. Le lanceur démarre avec une liste vide ; les dossiers de vos personnages sont intacts.
 
 Le fichier abîmé a été conservé sous le nom {0}.</value>
+  </data>
+  <data name="Preset_Name_Taken" xml:space="preserve">
+    <value>Le nom « {0} » est déjà utilisé par un preset ou par un dossier de « Presets ». Choisissez-en un autre.</value>
+  </data>
+  <data name="Preset_Copy_Status" xml:space="preserve">
+    <value>Copie des réglages...</value>
+  </data>
+  <data name="Preset_Download_NotHttps" xml:space="preserve">
+    <value>Preset refusé : son adresse ne commence pas par https://.</value>
   </data>
 </root>

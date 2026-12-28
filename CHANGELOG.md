@@ -24,6 +24,7 @@ First version after 3.0.2. The source of the 3.x versions was never published, s
 - **The .NET Desktop Runtime 10 is now required**, instead of 8
 - Saving the Characters page no longer copies presets over the settings of your characters. Use "Apply preset".
 - Plugins made for another version of Dalamud can no longer be installed, and are marked when they already are
+- "Copy from a character" takes only the settings of the game, Dalamud and the plugins, and "Apply preset" gives nothing else. XIVLauncher settings and logs are no longer copied.
 - A new language is applied at once, without a restart
 - All texts now follow the chosen language; many were always in French or always in English
 
@@ -31,6 +32,7 @@ First version after 3.0.2. The source of the 3.x versions was never published, s
 
 - **All characters, groups and presets lost** when `config.json` was damaged, by a power cut for example. The backup is now used, and the damaged file is kept.
 - A configuration that could not be saved without any message
+- Two presets using the same folder, such as "My Bards" and "My_Bards": deleting or renaming one changed the other
 - Clicks going through the "please wait" screen, and characters saved only after the Lodestone had answered
 - Dalamud failing to download its files after the launcher folder was renamed, moved or copied
 - Plugins lost when duplicated folders were merged, or when a preset was renamed
@@ -53,4 +55,5 @@ First version after 3.0.2. The source of the 3.x versions was never published, s
 ### Security
 
 - A plugin repository can no longer make the launcher write or delete files outside the plugins folder
-- Plugin repositories and downloads must use `https://`
+- The XIVLauncher account of a character is no longer copied to presets, nor given to other characters by them
+- Plugin repositories, plugin downloads and preset downloads must use `https://`

@@ -32,7 +32,7 @@ The official plugins are listed, and you can add other repositories. A plugin is
 
 ![The page of a character, with its Lodestone ID, its preset and its folder](docs/images/character.png)
 
-A preset is a set of game, Dalamud and plugin settings that you can reuse. Choosing one changes nothing: **Apply preset** copies it over the settings of that character, once, after asking you.
+A preset is a set of game, Dalamud and plugin settings that you can reuse. Choosing one changes nothing: **Apply preset** copies it over the settings of that character, once, after asking you. A preset never holds an account. Those made with version 3.0.2 may contain `accountsList.json` and `launcherConfigV3.json`: delete both before you share such a folder.
 
 ### Settings
 

@@ -128,9 +128,11 @@ public sealed class SharedStore
 	}
 
 	/// <summary>
-	/// Gives a preset another folder. When that folder exists, both are merged: the files of the renamed preset win.
+	/// Gives a preset another folder.
 	/// </summary>
-	public void MovePreset(IReadOnlyCollection<string> sharedFolders, string? from, string to)
+	/// <param name="usedByAnother">True when another preset has the same folder, as older versions allowed: it keeps its files.</param>
+	/// <exception cref="IOException">The other folder already holds files.</exception>
+	public void MovePreset(IReadOnlyCollection<string> sharedFolders, string? from, string to, bool usedByAnother = false)
 	{
 		bool sameFolder = string.Equals(from, to, StringComparison.OrdinalIgnoreCase);
 		if (sameFolder || !Directory.Exists(from))
@@ -138,23 +140,23 @@ public sealed class SharedStore
 			Directory.CreateDirectory(to);
 			return;
 		}
-		if (!Directory.Exists(to))
+		if (Directory.Exists(to))
 		{
-			Directory.CreateDirectory(Path.GetDirectoryName(to)!);
-			Directory.Move(from, to);
+			if (!FsUtil.IsEmpty(to))
+			{
+				throw new IOException($"The folder '{to}' already holds files.");
+			}
+			Directory.Delete(to);
+		}
+		Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+		if (usedByAnother)
+		{
+			// The copy leaves the shared folders out, so their files are moved first.
+			MergePreset(sharedFolders, from);
+			FsUtil.CopyDirectory(from, to, overwrite: true, sharedFolders);
 			return;
 		}
-		// The copy leaves the shared folders out, so their files must be moved before the old folder goes.
-		MergePreset(sharedFolders, from);
-		FsUtil.CopyDirectory(from, to, overwrite: true, sharedFolders);
-		try
-		{
-			FsUtil.DeleteDirectorySafe(from);
-		}
-		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-		{
-			// Everything is copied: a file still open only leaves a useless folder behind.
-		}
+		FsUtil.MoveDirectory(from, to);
 	}
 
 	private static List<(string Name, string Path)> OwnSharedFolders(IEnumerable<string> sharedFolders, string presetDir)

@@ -6,6 +6,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -34,43 +35,52 @@ namespace MultiXIVLauncher.View
         /// <summary>
         /// Opens the selection window to copy configuration from an existing character.
         /// </summary>
-        private void CopyFromCharacter_Click(object sender, RoutedEventArgs e)
+        private async void CopyFromCharacter_Click(object sender, RoutedEventArgs e)
         {
             var selectWindow = new PresetEditSelectCharacterWindow
             {
                 Owner = Application.Current.MainWindow
             };
 
-            if (selectWindow.ShowDialog() == true && selectWindow.SelectedCharacter != null)
+            if (selectWindow.ShowDialog() != true || selectWindow.SelectedCharacter == null)
+                return;
+
+            // Gives the preset its folder.
+            if (!ApplyChanges())
+                return;
+
+            var character = selectWindow.SelectedCharacter;
+            if (!Directory.Exists(SharedStorage.Layout.CharacterRoot(character.Id)))
             {
-                try
-                {
-                    ApplyChanges(); // ensure preset folder path is correct and exists
-
-                    string sourceDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Characters", selectWindow.SelectedCharacter.Id.ToString());
-                    string targetDir = currentPreset.FolderPath;
-
-                    if (!Directory.Exists(sourceDir))
-                    {
-                        MessageBox.Show(LanguageManager.T("Preset_Copy_NoFolder", selectWindow.SelectedCharacter.Name),
-                            LanguageManager.T("Message_Title_Error"), MessageBoxButton.OK, MessageBoxImage.Error);
-                        return;
-                    }
-
-                    if (!Directory.Exists(targetDir))
-                        Directory.CreateDirectory(targetDir);
-
-                    CopyDirectory(sourceDir, targetDir, overwrite: true);
-
-                    MessageBox.Show(LanguageManager.T("Preset_Copy_Done", selectWindow.SelectedCharacter.Name, currentPreset.Name),
-                        LanguageManager.T("Message_Title_Information"), MessageBoxButton.OK, MessageBoxImage.Information);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show(LanguageManager.T("Preset_Copy_Failed", ex.Message),
-                        LanguageManager.T("Message_Title_Error"), MessageBoxButton.OK, MessageBoxImage.Error);
-                }
+                MessageBox.Show(LanguageManager.T("Preset_Copy_NoFolder", character.Name),
+                    LanguageManager.T("Message_Title_Error"), MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
             }
+
+            var mainWindow = (LauncherWindow)Application.Current.MainWindow;
+            var overlay = mainWindow.BeginWork(LanguageManager.T("Preset_Copy_Status"));
+            string? error = null;
+            try
+            {
+                string presetDir = currentPreset.FolderPath;
+                await Task.Run(() => PresetFiles.FromCharacter(SharedStorage.Layout, character.Id, presetDir));
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+                Logger.Error($"Failed to copy character {character.Id} to preset '{currentPreset.Name}': {ex.Message}");
+            }
+            finally
+            {
+                mainWindow.EndWork(overlay);
+            }
+
+            if (error == null)
+                MessageBox.Show(LanguageManager.T("Preset_Copy_Done", character.Name, currentPreset.Name),
+                    LanguageManager.T("Message_Title_Information"), MessageBoxButton.OK, MessageBoxImage.Information);
+            else
+                MessageBox.Show(LanguageManager.T("Preset_Copy_Failed", error),
+                    LanguageManager.T("Message_Title_Error"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
 
         /// <summary>
@@ -80,7 +90,8 @@ namespace MultiXIVLauncher.View
         {
             try
             {
-                ApplyChanges(); // ensures path exists
+                if (!ApplyChanges()) // ensures path exists
+                    return;
                 Process.Start("explorer.exe", currentPreset.FolderPath);
             }
             catch (Exception ex)
@@ -97,19 +108,26 @@ namespace MultiXIVLauncher.View
         /// <summary>
         /// Applies changes to the preset: update name and RENAME folder if needed.
         /// </summary>
-        private void ApplyChanges()
+        /// <returns>False when the name is taken. The user was told.</returns>
+        private bool ApplyChanges()
         {
             string newDisplayName = TxtPresetName.Text.Trim();
             if (string.IsNullOrEmpty(newDisplayName))
-                return;
+                return true;
 
-            string presetsBase = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Presets");
+            if (!SharedStorage.IsPresetNameFree(newDisplayName, currentPreset, parentView.AllPresets))
+            {
+                MessageBox.Show(LanguageManager.T("Preset_Name_Taken", newDisplayName),
+                    LanguageManager.T("Message_Title_Information"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                return false;
+            }
 
-            string newPath = Path.Combine(presetsBase, FsUtil.PresetFolderName(newDisplayName));
+            string newPath = Path.Combine(SharedStorage.Layout.PresetsDir, FsUtil.PresetFolderName(newDisplayName));
 
             try
             {
-                SharedStorage.Store.MovePreset(SharedStorage.Folders(ConfigManager.Current), currentPreset.FolderPath, newPath);
+                SharedStorage.Store.MovePreset(SharedStorage.Folders(ConfigManager.Current), currentPreset.FolderPath, newPath,
+                    SharedStorage.SharesPresetFolder(currentPreset, parentView.AllPresets));
             }
             catch (Exception ex)
             {
@@ -132,6 +150,7 @@ namespace MultiXIVLauncher.View
                 saved.FolderPath = currentPreset.FolderPath;
                 ConfigManager.Save();
             }
+            return true;
         }
 
         private void DownloadPreset_Click(object sender, RoutedEventArgs e)
@@ -144,19 +163,12 @@ namespace MultiXIVLauncher.View
         }
 
         /// <summary>
-        /// Copies a folder and its content, without the folders shared by all characters.
-        /// </summary>
-        private static void CopyDirectory(string sourceDir, string destDir, bool overwrite)
-        {
-            FsUtil.CopyDirectory(sourceDir, destDir, overwrite, SharedStorage.Folders(ConfigManager.Current));
-        }
-
-        /// <summary>
         /// Returns to the presets list view and refreshes its display.
         /// </summary>
         private void GoBack_Click(object sender, RoutedEventArgs e)
         {
-            ApplyChanges();                 // Update in-memory preset and filesystem
+            if (!ApplyChanges())            // Update in-memory preset and filesystem
+                return;
             parentView.RefreshList();       // Refresh existing list UI
             UIHelper.SetHeaderButtonsVisible(true);
             ((LauncherWindow)Application.Current.MainWindow).SetPage(parentView); // Navigate back to the SAME instance

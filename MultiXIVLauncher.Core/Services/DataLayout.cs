@@ -41,6 +41,22 @@ public sealed class DataLayout
 	}
 
 	/// <summary>
+	/// True when a preset can take a name: two names such as "My Bards" and "My_Bards" lead to the same folder,
+	/// where the files of one would replace those of the other.
+	/// </summary>
+	/// <param name="ownDir">Folder the preset already has, or null for a new one.</param>
+	/// <param name="otherDirs">Folders of the other presets.</param>
+	public bool IsPresetNameFree(string? name, string? ownDir, IEnumerable<string> otherDirs)
+	{
+		string dir = Path.Combine(PresetsDir, FsUtil.PresetFolderName(name));
+		if (ownDir != null && FsUtil.SamePath(ownDir, dir))
+		{
+			return true;
+		}
+		return !otherDirs.Any(other => FsUtil.SamePath(other, dir)) && (!Directory.Exists(dir) || FsUtil.IsEmpty(dir));
+	}
+
+	/// <summary>
 	/// Number for a new character or group. A deleted one leaves its folder behind: its number is not used again,
 	/// so that the new one does not inherit its files.
 	/// </summary>

@@ -103,7 +103,7 @@ namespace MultiXIVLauncher.View
         }
 
         /// <summary>
-        /// Copies the files of the selected preset over those of this character, after confirmation.
+        /// Copies the settings of the selected preset over those of this character, after confirmation.
         /// This is the only place where a preset overwrites the settings of a character.
         /// </summary>
         private async void ApplyPreset_Click(object sender, RoutedEventArgs e)
@@ -113,7 +113,6 @@ namespace MultiXIVLauncher.View
             if (preset == null)
                 return;
 
-            var layout = SharedStorage.Layout;
             string presetDir = SharedStorage.PresetDir(preset);
             if (!System.IO.Directory.Exists(presetDir))
             {
@@ -143,9 +142,7 @@ namespace MultiXIVLauncher.View
             string? error = null;
             try
             {
-                string characterDir = layout.CharacterRoot(CurrentCharacter.Id);
-                string[] sharedFolders = SharedStorage.Folders(ConfigManager.Current);
-                await Task.Run(() => FsUtil.CopyDirectory(presetDir, characterDir, true, sharedFolders));
+                await Task.Run(() => PresetFiles.ToCharacter(SharedStorage.Layout, presetDir, CurrentCharacter.Id));
                 Logger.Info($"Preset '{preset.Name}' applied to '{CurrentCharacter.Name}' (ID: {CurrentCharacter.Id}).");
             }
             catch (Exception ex)

@@ -64,6 +64,28 @@ namespace MultiXIVLauncher.Services
         }
 
         /// <summary>
+        /// True when a name leads to a folder that no other preset uses.
+        /// </summary>
+        /// <param name="preset">Preset to rename, or null for a new one.</param>
+        public static bool IsPresetNameFree(string name, Preset? preset, IEnumerable<Preset> all)
+        {
+            return Layout.IsPresetNameFree(name, preset == null ? null : PresetDir(preset), Others(preset, all).Select(PresetDir));
+        }
+
+        /// <summary>
+        /// True when another preset has the same folder. Older versions allowed it.
+        /// </summary>
+        public static bool SharesPresetFolder(Preset preset, IEnumerable<Preset> all)
+        {
+            return Others(preset, all).Any(p => FsUtil.SamePath(PresetDir(p), PresetDir(preset)));
+        }
+
+        private static IEnumerable<Preset> Others(Preset? preset, IEnumerable<Preset> all)
+        {
+            return preset == null ? all : all.Where(p => p.Id != preset.Id);
+        }
+
+        /// <summary>
         /// Result of a migration: space freed, and names of the characters and presets that could not be finished.
         /// </summary>
         public sealed record MigrationReport(long Freed, IReadOnlyList<string> Failed);

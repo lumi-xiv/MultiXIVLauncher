@@ -44,6 +44,11 @@ namespace MultiXIVLauncher.View
 
         public void RefreshList() => LoadPresets();
 
+        /// <summary>
+        /// The presets being edited, and the saved ones.
+        /// </summary>
+        internal IEnumerable<Preset> AllPresets => tempPresets.Concat(ConfigManager.Current.Presets);
+
         private void LoadPresets()
         {
             PresetListPanel.Children.Clear();
@@ -69,12 +74,14 @@ namespace MultiXIVLauncher.View
             string newPresetName = TxtPresetName.Text.Trim();
             if (!string.IsNullOrEmpty(newPresetName))
             {
-                string presetsBase = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Presets");
-                if (!Directory.Exists(presetsBase))
-                    Directory.CreateDirectory(presetsBase);
+                if (!SharedStorage.IsPresetNameFree(newPresetName, null, AllPresets))
+                {
+                    MessageBox.Show(LanguageManager.T("Preset_Name_Taken", newPresetName),
+                        LanguageManager.T("Message_Title_Information"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
 
-                string normalized = FsUtil.PresetFolderName(newPresetName);
-                string presetDir = Path.Combine(presetsBase, normalized);
+                string presetDir = Path.Combine(SharedStorage.Layout.PresetsDir, FsUtil.PresetFolderName(newPresetName));
 
                 var newPreset = new Preset
                 {
@@ -90,10 +97,7 @@ namespace MultiXIVLauncher.View
                 // Add to global config (keep in sync)
                 ConfigManager.Current.Presets.Add(newPreset.Clone());
 
-                // Ensure folder exists
-                if (!Directory.Exists(presetDir))
-                    Directory.CreateDirectory(presetDir);
-
+                Directory.CreateDirectory(presetDir);
                 ConfigManager.Save();
             }
 
@@ -179,7 +183,10 @@ namespace MultiXIVLauncher.View
 
                 try
                 {
-                    FsUtil.DeleteDirectorySafe(SharedStorage.PresetDir(preset));
+                    if (SharedStorage.SharesPresetFolder(preset, AllPresets))
+                        Logger.Info($"Folder of preset '{preset.Name}' kept: another preset uses it.");
+                    else
+                        FsUtil.DeleteDirectorySafe(SharedStorage.PresetDir(preset));
                 }
                 catch (Exception ex)
                 {
@@ -229,7 +236,7 @@ namespace MultiXIVLauncher.View
 
                     try
                     {
-                        SharedStorage.Store.MovePreset(SharedStorage.Folders(ConfigManager.Current), p.FolderPath, desiredPath);
+                        SharedStorage.Store.MovePreset(SharedStorage.Folders(ConfigManager.Current), p.FolderPath, desiredPath, SharedStorage.SharesPresetFolder(p, tempPresets));
                         p.FolderPath = desiredPath;
                     }
                     catch (Exception ex)

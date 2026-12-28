@@ -81,19 +81,38 @@ public sealed class PresetFolderTests : IDisposable
     }
 
     [Fact]
-    public void Renaming_to_an_existing_folder_merges_both_and_loses_no_plugin()
+    public void Renaming_to_a_folder_that_holds_files_is_refused_and_changes_neither()
     {
-        _root.Write(@"Presets\Old\" + Configs + "c.json", "old");
-        _root.Write(@"Presets\Old\" + Plugins + @"Only\1.0.0.0\Only.dll", "only");
-        _root.Write(@"Presets\New\" + Configs + "c.json", "new");
-        _root.Write(@"Presets\New\" + Configs + "d.json", "kept");
+        _root.Write(@"Presets\Old\a.txt", "old");
+        _root.Write(@"Presets\New\a.txt", "new");
+
+        Assert.Throws<IOException>(() => _store.MovePreset(Folders, _root.At(@"Presets\Old"), _root.At(@"Presets\New")));
+
+        Assert.Equal("old", _root.Read(@"Presets\Old\a.txt"));
+        Assert.Equal("new", _root.Read(@"Presets\New\a.txt"));
+    }
+
+    [Fact]
+    public void Renaming_to_an_empty_folder_takes_its_place()
+    {
+        _root.Write(@"Presets\Old\a.txt", "a");
+        _root.Folder(@"Presets\New");
 
         _store.MovePreset(Folders, _root.At(@"Presets\Old"), _root.At(@"Presets\New"));
 
-        Assert.Equal("old", _root.Read(@"Presets\New\" + Configs + "c.json"));
-        Assert.Equal("kept", _root.Read(@"Presets\New\" + Configs + "d.json"));
-        Assert.Equal("only", _root.Read(Shared + @"installedPlugins\Only\1.0.0.0\Only.dll"));
+        Assert.Equal("a", _root.Read(@"Presets\New\a.txt"));
         Assert.False(Directory.Exists(_root.At(@"Presets\Old")));
+    }
+
+    [Fact]
+    public void Renaming_one_of_two_presets_that_share_a_folder_leaves_the_files_of_the_other()
+    {
+        _root.Write(@"Presets\Both\a.txt", "a");
+
+        _store.MovePreset(Folders, _root.At(@"Presets\Both"), _root.At(@"Presets\New"), usedByAnother: true);
+
+        Assert.Equal("a", _root.Read(@"Presets\New\a.txt"));
+        Assert.Equal("a", _root.Read(@"Presets\Both\a.txt"));
     }
 
     [Fact]

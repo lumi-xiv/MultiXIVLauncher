@@ -316,7 +316,7 @@ Schließen Sie zuerst das Spiel dieses Charakters.</value>
     <value>Konfiguration kopieren</value>
   </data>
   <data name="Preset_View_Edit_Label_CopyChar2" xml:space="preserve">
-    <value>Sie können Konfigurationsdateien von einem bestehenden Charakter kopieren.</value>
+    <value>Kopiert die Spiel-, Dalamud- und Plugin-Einstellungen eines Charakters. Sein Konto wird nie kopiert.</value>
   </data>
   <data name="Preset_View_Edit_Button_Copy" xml:space="preserve">
     <value>Von Charakter kopieren</value>
@@ -924,5 +924,14 @@ Die beschädigte Datei wurde als {1} aufbewahrt.</value>
     <value>Die Konfigurationsdatei war beschädigt und hat keine brauchbare Sicherung. Der Launcher startet mit einer leeren Liste; die Ordner Ihrer Charaktere sind unverändert.
 
 Die beschädigte Datei wurde als {0} aufbewahrt.</value>
+  </data>
+  <data name="Preset_Name_Taken" xml:space="preserve">
+    <value>Der Name „{0}“ wird bereits von einem Preset oder einem Ordner in „Presets“ verwendet. Wählen Sie einen anderen.</value>
+  </data>
+  <data name="Preset_Copy_Status" xml:space="preserve">
+    <value>Einstellungen werden kopiert...</value>
+  </data>
+  <data name="Preset_Download_NotHttps" xml:space="preserve">
+    <value>Preset abgelehnt: Seine Adresse beginnt nicht mit https://.</value>
   </data>
 </root>

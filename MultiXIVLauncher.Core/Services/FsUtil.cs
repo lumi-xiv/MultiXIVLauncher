@@ -134,7 +134,14 @@ public static class FsUtil
 			string text2 = Path.Combine(dest, Path.GetFileName(text));
 			if (!File.Exists(text2) || !IsSameFile(text, text2))
 			{
-				File.Copy(text, text2, overwrite);
+				if (overwrite)
+				{
+					CopyFile(text, text2);
+				}
+				else
+				{
+					File.Copy(text, text2);
+				}
 			}
 		}
 		bool flag = string.Equals(Path.GetFileName(source), "XIVLauncher", StringComparison.OrdinalIgnoreCase);
@@ -151,6 +158,18 @@ public static class FsUtil
 				}
 			}
 		}
+	}
+
+	/// <summary>
+	/// Copies a file over another one, even a read-only one: some players protect FFXIV.cfg that way.
+	/// </summary>
+	public static void CopyFile(string source, string dest)
+	{
+		if (File.Exists(dest) && (File.GetAttributes(dest) & FileAttributes.ReadOnly) != 0)
+		{
+			File.SetAttributes(dest, FileAttributes.Normal);
+		}
+		File.Copy(source, dest, overwrite: true);
 	}
 
 	/// <summary>

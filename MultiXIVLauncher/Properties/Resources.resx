@@ -316,7 +316,7 @@ Close this character's game first.</value>
     <value>Copy Configuration</value>
   </data>
   <data name="Preset_View_Edit_Label_CopyChar2" xml:space="preserve">
-    <value>You can copy configuration files from an existing character setup.</value>
+    <value>Copies the game, Dalamud and plugin settings of a character. Its account is never copied.</value>
   </data>
   <data name="Preset_View_Edit_Button_Copy" xml:space="preserve">
     <value>Copy from Character</value>
@@ -924,5 +924,14 @@ The damaged file was kept as {1}.</value>
     <value>The configuration file was damaged and has no usable backup. The launcher starts with an empty list; the folders of your characters are untouched.
 
 The damaged file was kept as {0}.</value>
+  </data>
+  <data name="Preset_Name_Taken" xml:space="preserve">
+    <value>The name "{0}" is already used by a preset or by a folder in "Presets". Choose another one.</value>
+  </data>
+  <data name="Preset_Copy_Status" xml:space="preserve">
+    <value>Copying the settings...</value>
+  </data>
+  <data name="Preset_Download_NotHttps" xml:space="preserve">
+    <value>Preset refused: its address does not start with https://.</value>
   </data>
 </root>

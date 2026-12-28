@@ -1,9 +1,11 @@
-﻿using MultiXIVLauncher.Core.Services;
+﻿using MultiXIVLauncher.Core.Plugins;
+using MultiXIVLauncher.Core.Services;
 using MultiXIVLauncher.Models;
 using MultiXIVLauncher.Services;
 using MultiXIVLauncher.Utils;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -20,6 +22,9 @@ namespace MultiXIVLauncher.View
     public partial class PresetDownloadWindow : Window
     {
         private readonly Preset targetPreset;
+        private WebClient? _download;
+        private bool _installing;
+        private bool _closed;
 
         private class RemotePreset
         {
@@ -165,48 +170,60 @@ namespace MultiXIVLauncher.View
         /// <returns>False when the preset could not be installed. The user was told why.</returns>
         private async Task<bool> DownloadPresetAsync(RemotePreset preset, ProgressBar progressBar)
         {
-            string tempDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "temp");
-            // The name comes from the network: it must not lead out of the temporary folder.
-            string fileName = FsUtil.PresetFolderName(preset.Name);
-            string presetZip = Path.Combine(tempDir, fileName + ".zip");
-            string extractDir = Path.Combine(tempDir, fileName);
+            if (!PluginCatalog.IsSecureUrl(preset.DownloadUrl))
+            {
+                Logger.Warn($"Preset '{preset.Name}' refused: '{preset.DownloadUrl}' is not an https address.");
+                MessageBox.Show(LanguageManager.T("Preset_Download_NotHttps"),
+                    LanguageManager.T("Message_Title_Error"), MessageBoxButton.OK, MessageBoxImage.Error);
+                return false;
+            }
 
+            string zip = TempPath(preset) + ".zip";
             try
             {
-                if (!Directory.Exists(tempDir))
-                    Directory.CreateDirectory(tempDir);
+                Directory.CreateDirectory(Path.GetDirectoryName(zip)!);
+                using var client = new WebClient();
+                client.DownloadProgressChanged += (s, e) => progressBar.Value = e.ProgressPercentage;
+                _download = client;
+                await client.DownloadFileTaskAsync(new Uri(preset.DownloadUrl), zip);
+            }
+            catch (Exception ex)
+            {
+                Logger.Error($"Preset '{preset.Name}' could not be downloaded: {ex.Message}");
+                // Closing the window cancels the download: nothing to explain.
+                if (!_closed)
+                    ShowFailure(ex);
+                return false;
+            }
+            finally
+            {
+                _download = null;
+            }
 
-                if (File.Exists(presetZip))
-                    File.Delete(presetZip);
+            progressBar.Value = 100;
+            return await InstallAsync(preset, zip);
+        }
 
-                using (var client = new WebClient())
+        /// <summary>
+        /// Copies the settings of a downloaded preset to the preset being edited. The window stays open meanwhile.
+        /// </summary>
+        private async Task<bool> InstallAsync(RemotePreset preset, string zip)
+        {
+            string extractDir = TempPath(preset);
+            _installing = true;
+            try
+            {
+                var missingPlugins = await Task.Run(() =>
                 {
-                    client.DownloadProgressChanged += (s, e) =>
-                    {
-                        progressBar.Value = e.ProgressPercentage;
-                    };
-                    await client.DownloadFileTaskAsync(new Uri(preset.DownloadUrl), presetZip);
-                }
-
-                progressBar.Value = 100;
-
-                if (Directory.Exists(extractDir))
-                    Directory.Delete(extractDir, true);
-
-                ZipFile.ExtractToDirectory(presetZip, extractDir);
-
-                // Copy to target preset directory
-                if (!Directory.Exists(targetPreset.FolderPath))
-                    Directory.CreateDirectory(targetPreset.FolderPath);
-
-                CopyDirectory(extractDir, targetPreset.FolderPath, true);
-
-                // The copy brings the settings of the plugins, but not the plugins: they are shared by all characters.
-                var missingPlugins = SharedStorage.Plugins.MissingPlugins(extractDir);
-
-                // Clean up temp files
-                File.Delete(presetZip);
-                Directory.Delete(extractDir, true);
+                    FsUtil.DeleteDirectorySafe(extractDir);
+                    ZipFile.ExtractToDirectory(zip, extractDir);
+                    PresetFiles.Import(extractDir, targetPreset.FolderPath);
+                    // The settings of the plugins are copied, but not the plugins: they are shared by all characters.
+                    var missing = SharedStorage.Plugins.MissingPlugins(extractDir);
+                    File.Delete(zip);
+                    FsUtil.DeleteDirectorySafe(extractDir);
+                    return missing;
+                });
 
                 if (missingPlugins.Count > 0)
                     MessageBox.Show(LanguageManager.T("Preset_Download_MissingPlugins", string.Join("\n", missingPlugins.Select(name => "- " + name))),
@@ -216,18 +233,39 @@ namespace MultiXIVLauncher.View
             catch (Exception ex)
             {
                 Logger.Error($"Preset '{preset.Name}' could not be installed: {ex.Message}");
-                MessageBox.Show(LanguageManager.T("Preset_Download_Failed", ex.Message),
-                    LanguageManager.T("Message_Title_Error"), MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowFailure(ex);
                 return false;
+            }
+            finally
+            {
+                _installing = false;
             }
         }
 
         /// <summary>
-        /// Copies a folder and its content, without the folders shared by all characters.
+        /// The name comes from the network: it must not lead out of the temporary folder.
         /// </summary>
-        private static void CopyDirectory(string sourceDir, string destDir, bool overwrite)
+        private static string TempPath(RemotePreset preset)
         {
-            FsUtil.CopyDirectory(sourceDir, destDir, overwrite, SharedStorage.Folders(ConfigManager.Current));
+            return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "temp", FsUtil.PresetFolderName(preset.Name));
+        }
+
+        private static void ShowFailure(Exception ex)
+        {
+            MessageBox.Show(LanguageManager.T("Preset_Download_Failed", ex.Message),
+                LanguageManager.T("Message_Title_Error"), MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+
+        protected override void OnClosing(CancelEventArgs e)
+        {
+            // Closing now would leave the preset half copied.
+            e.Cancel = _installing;
+            if (!e.Cancel)
+            {
+                _closed = true;
+                _download?.CancelAsync();
+            }
+            base.OnClosing(e);
         }
 
         private void BtnClose_Click(object sender, RoutedEventArgs e)
