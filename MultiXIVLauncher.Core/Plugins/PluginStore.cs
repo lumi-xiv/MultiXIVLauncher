@@ -60,7 +60,8 @@ public sealed class PluginStore
 					list.Add(new InstalledPlugin(name, ((string?)jsonObject["Name"]) ?? name, ((string?)jsonObject["AssemblyVersion"]) ?? Path.GetFileName(text), result, (string?)jsonObject["Author"])
 					{
 						DalamudApiLevel = int.TryParse(jsonObject["DalamudApiLevel"]?.ToString(), out int level) ? level : 0,
-						IsTesting = jsonObject["Testing"] is JsonValue testing && testing.TryGetValue(out bool isTesting) && isTesting
+						IsTesting = jsonObject["Testing"] is JsonValue testing && testing.TryGetValue(out bool isTesting) && isTesting,
+						Repository = RepositoryIn(jsonObject)
 					});
 				}
 				catch (JsonException)
@@ -69,6 +70,11 @@ public sealed class PluginStore
 			}
 		}
 		return list.OrderBy<InstalledPlugin, string>((InstalledPlugin p) => p.Name, StringComparer.OrdinalIgnoreCase).ToList();
+	}
+
+	private static string? RepositoryIn(JsonObject manifest)
+	{
+		return manifest["InstalledFromUrl"] is JsonValue value && value.TryGetValue(out string? url) ? url : null;
 	}
 
 	/// <summary>
@@ -166,7 +172,8 @@ public sealed class PluginStore
 			FsUtil.MoveDirectory(text, text3);
 			return new InstalledPlugin(meta.InternalName, ((string?)jsonObject["Name"]) ?? meta.Name, text2, workingPluginId2, (string?)jsonObject["Author"])
 			{
-				IsTesting = meta.IsTesting
+				IsTesting = meta.IsTesting,
+				Repository = RepositoryIn(jsonObject)
 			};
 		}
 		finally

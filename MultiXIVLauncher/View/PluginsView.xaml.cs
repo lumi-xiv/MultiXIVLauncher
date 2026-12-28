@@ -61,8 +61,7 @@ namespace MultiXIVLauncher.View
             InitializeComponent();
             ((LauncherWindow)Application.Current.MainWindow).SetHeaderContent(new SettingsHeader());
 
-            CmbRepo.Items.Add(PluginCatalog.OfficialRepoUrl);
-            foreach (string repo in ConfigManager.Current.Launcher.PluginRepos)
+            foreach (string repo in PluginCatalog.Repositories(ConfigManager.Current.Launcher.PluginRepos, SharedStorage.Plugins.ListInstalled()))
                 CmbRepo.Items.Add(repo);
 
             Loaded += (s, e) => InstallationEnded += ShowInstallationEnded;
@@ -264,12 +263,14 @@ namespace MultiXIVLauncher.View
                 return;
             }
 
-            if (!CmbRepo.Items.Contains(url))
+            // One listed for an installed plugin is saved too: it stays when the plugin is removed.
+            if (url != PluginCatalog.OfficialRepoUrl && !ConfigManager.Current.Launcher.PluginRepos.Contains(url))
             {
                 ConfigManager.Current.Launcher.PluginRepos = ConfigManager.Current.Launcher.PluginRepos.Append(url).ToArray();
                 ConfigManager.Save();
-                CmbRepo.Items.Add(url);
             }
+            if (!CmbRepo.Items.Contains(url))
+                CmbRepo.Items.Add(url);
 
             TxtNewRepo.Text = "";
             CmbRepo.SelectedItem = url;

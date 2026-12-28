@@ -9,4 +9,7 @@ public sealed record InstalledPlugin(string InternalName, string Name, string Ve
 
 	/// <summary>True for a testing build, installed here or in game.</summary>
 	public bool IsTesting { get; init; }
+
+	/// <summary>Address of the repository it comes from, "OFFICIAL" for the one of Dalamud, null when it does not tell.</summary>
+	public string? Repository { get; init; }
 }

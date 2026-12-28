@@ -81,6 +81,16 @@ public sealed class PluginCatalog
 	}
 
 	/// <summary>
+	/// Repositories to choose from: the official one, those the player added, then those the installed plugins come from.
+	/// </summary>
+	public static IReadOnlyList<string> Repositories(IEnumerable<string> added, IEnumerable<InstalledPlugin> installed)
+	{
+		// "OFFICIAL" in the manifest of an official plugin is not an address either.
+		IEnumerable<string> known = installed.Select(p => p.Repository).OfType<string>().Where(IsSecureUrl);
+		return new[] { OfficialRepoUrl }.Concat(added).Concat(known).Distinct(StringComparer.Ordinal).ToList();
+	}
+
+	/// <summary>
 	/// True for an https address. Plugins run inside the game: over plain http, anyone on the network could replace them.
 	/// </summary>
 	public static bool IsSecureUrl(string? url)

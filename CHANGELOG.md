@@ -16,6 +16,7 @@ First version after 3.0.2. The source of the 3.x versions was never published, s
 - Choice of how long to wait for the game, up to 10 minutes; it was always 90 seconds
 - One-time codes: while XIVLauncher waits for a code, the launch window says so and the time limit is paused
 - Old versions of Dalamud and its assets are removed when the launcher starts, unless a game it launched is open
+- The Plugins page lists the repositories of the plugins already installed, so they can be updated without looking for the address
 - After downloading a preset, list of the plugins it needs and that are not installed
 - German names of the jobs, and nine jobs that had no name at all
 
