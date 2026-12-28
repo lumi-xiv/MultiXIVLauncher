@@ -1,0 +1,142 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+
+namespace MultiXIVLauncher.Core.Services;
+
+public static class FsUtil
+{
+	public static bool IsLink(string path)
+	{
+		return new DirectoryInfo(path).LinkTarget != null;
+	}
+
+	public static void DeleteDirectorySafe(string path)
+	{
+		if (!Directory.Exists(path))
+		{
+			return;
+		}
+		if (IsLink(path))
+		{
+			Directory.Delete(path, recursive: false);
+			return;
+		}
+		foreach (string item in Directory.EnumerateDirectories(path))
+		{
+			DeleteDirectorySafe(item);
+		}
+		foreach (string item2 in Directory.EnumerateFiles(path))
+		{
+			File.SetAttributes(item2, FileAttributes.Normal);
+			File.Delete(item2);
+		}
+		Directory.Delete(path, recursive: false);
+	}
+
+	public static long SizeOf(string path)
+	{
+		if (!Directory.Exists(path) || IsLink(path))
+		{
+			return 0L;
+		}
+		long num = 0L;
+		foreach (string item in Directory.EnumerateFiles(path))
+		{
+			num += new FileInfo(item).Length;
+		}
+		foreach (string item2 in Directory.EnumerateDirectories(path))
+		{
+			num += SizeOf(item2);
+		}
+		return num;
+	}
+
+	public static bool IsEmpty(string path)
+	{
+		return !Directory.EnumerateFileSystemEntries(path).Any();
+	}
+
+	public static void CopyDirectory(string source, string dest, bool overwrite, IReadOnlyCollection<string> sharedFolders)
+	{
+		Directory.CreateDirectory(dest);
+		string[] files = Directory.GetFiles(source);
+		foreach (string text in files)
+		{
+			string text2 = Path.Combine(dest, Path.GetFileName(text));
+			if (!File.Exists(text2) || !IsSameFile(text, text2))
+			{
+				File.Copy(text, text2, overwrite);
+			}
+		}
+		bool flag = string.Equals(Path.GetFileName(source), "XIVLauncher", StringComparison.OrdinalIgnoreCase);
+		files = Directory.GetDirectories(source);
+		foreach (string text3 in files)
+		{
+			string fileName = Path.GetFileName(text3);
+			if (!IsLink(text3) && (!flag || !sharedFolders.Contains<string>(fileName, StringComparer.OrdinalIgnoreCase)))
+			{
+				string text4 = Path.Combine(dest, fileName);
+				if (!Directory.Exists(text4) || !IsLink(text4))
+				{
+					CopyDirectory(text3, text4, overwrite, sharedFolders);
+				}
+			}
+		}
+	}
+
+	private static bool IsSameFile(string a, string b)
+	{
+		FileInfo fileInfo = new FileInfo(a);
+		FileInfo fileInfo2 = new FileInfo(b);
+		if (fileInfo.Length == fileInfo2.Length)
+		{
+			return fileInfo.LastWriteTimeUtc == fileInfo2.LastWriteTimeUtc;
+		}
+		return false;
+	}
+
+	public static long MergeInto(string source, string dest)
+	{
+		long num = 0L;
+		Directory.CreateDirectory(dest);
+		string[] files = Directory.GetFiles(source);
+		foreach (string text in files)
+		{
+			string text2 = Path.Combine(dest, Path.GetFileName(text));
+			if (File.Exists(text2))
+			{
+				num += new FileInfo(text).Length;
+				File.SetAttributes(text, FileAttributes.Normal);
+				File.Delete(text);
+			}
+			else
+			{
+				File.Move(text, text2);
+			}
+		}
+		files = Directory.GetDirectories(source);
+		foreach (string text3 in files)
+		{
+			string text4 = Path.Combine(dest, Path.GetFileName(text3));
+			if (IsLink(text3))
+			{
+				Directory.Delete(text3);
+			}
+			else if (Directory.Exists(text4))
+			{
+				num += MergeInto(text3, text4);
+			}
+			else
+			{
+				Directory.Move(text3, text4);
+			}
+		}
+		if (Directory.Exists(source) && IsEmpty(source))
+		{
+			Directory.Delete(source);
+		}
+		return num;
+	}
+}

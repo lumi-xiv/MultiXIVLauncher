@@ -1,0 +1,142 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using MultiXIVLauncher.Core.Services;
+
+namespace MultiXIVLauncher.Core.Plugins;
+
+public sealed class PluginStore
+{
+	public const string FolderName = "installedPlugins";
+
+	public const string OfficialMarker = "OFFICIAL";
+
+	internal static readonly JsonSerializerOptions JsonOut = new JsonSerializerOptions
+	{
+		WriteIndented = true,
+		Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+	};
+
+	private readonly DataLayout _layout;
+
+	public string Dir => Path.Combine(_layout.SharedXivDir, "installedPlugins");
+
+	public PluginStore(DataLayout layout)
+	{
+		_layout = layout;
+	}
+
+	public IReadOnlyList<InstalledPlugin> ListInstalled()
+	{
+		List<InstalledPlugin> list = new List<InstalledPlugin>();
+		if (!Directory.Exists(Dir))
+		{
+			return list;
+		}
+		foreach (string item in Directory.EnumerateDirectories(Dir))
+		{
+			string name = Path.GetFileName(item);
+			Version result2;
+			string text = (from d in Directory.EnumerateDirectories(item)
+				select (Dir: d, Ver: Version.TryParse(Path.GetFileName(d), out result2) ? result2 : new Version(0, 0)) into x
+				orderby x.Ver descending
+				select x.Dir).FirstOrDefault((string d) => File.Exists(Path.Combine(d, name + ".json")));
+			if (text != null)
+			{
+				try
+				{
+					JsonObject jsonObject = JsonNode.Parse(File.ReadAllText(Path.Combine(text, name + ".json"))).AsObject();
+					Guid.TryParse((string?)jsonObject["WorkingPluginId"], out var result);
+					list.Add(new InstalledPlugin(name, ((string?)jsonObject["Name"]) ?? name, ((string?)jsonObject["AssemblyVersion"]) ?? Path.GetFileName(text), result, (string?)jsonObject["Author"]));
+				}
+				catch (JsonException)
+				{
+				}
+			}
+		}
+		return list.OrderBy<InstalledPlugin, string>((InstalledPlugin p) => p.Name, StringComparer.OrdinalIgnoreCase).ToList();
+	}
+
+	public InstalledPlugin InstallFromZip(Stream zip, RemotePlugin meta)
+	{
+		string text = Path.Combine(Path.GetDirectoryName(_layout.SharedXivDir), ".tmp-" + Guid.NewGuid().ToString("N"));
+		Directory.CreateDirectory(text);
+		try
+		{
+			using (ZipArchive zipArchive = new ZipArchive(zip))
+			{
+				string value = Path.GetFullPath(text) + Path.DirectorySeparatorChar;
+				foreach (ZipArchiveEntry entry in zipArchive.Entries)
+				{
+					string fullPath = Path.GetFullPath(Path.Combine(text, entry.FullName));
+					if (!fullPath.StartsWith(value, StringComparison.OrdinalIgnoreCase))
+					{
+						throw new IOException("Archive invalide (chemin hors du dossier de destination).");
+					}
+					if (string.IsNullOrEmpty(entry.Name))
+					{
+						Directory.CreateDirectory(fullPath);
+						continue;
+					}
+					Directory.CreateDirectory(Path.GetDirectoryName(fullPath));
+					entry.ExtractToFile(fullPath, overwrite: true);
+				}
+			}
+			string path = Path.Combine(text, meta.InternalName + ".json");
+			if (!File.Exists(path))
+			{
+				throw new IOException("Manifeste " + meta.InternalName + ".json absent de l'archive.");
+			}
+			JsonObject jsonObject = JsonNode.Parse(File.ReadAllText(path)).AsObject();
+			if ((string?)jsonObject["InternalName"] != meta.InternalName)
+			{
+				throw new IOException("Le nom interne du plugin ne correspond pas au dépôt.");
+			}
+			string text2 = ((string?)jsonObject["AssemblyVersion"]) ?? meta.Version;
+			InstalledPlugin installedPlugin = ListInstalled().FirstOrDefault((InstalledPlugin p) => p.InternalName == meta.InternalName);
+			Guid guid;
+			if ((object)installedPlugin != null)
+			{
+				Guid workingPluginId = installedPlugin.WorkingPluginId;
+				if (workingPluginId != Guid.Empty)
+				{
+					guid = workingPluginId;
+					goto IL_01f7;
+				}
+			}
+			guid = Guid.NewGuid();
+			goto IL_01f7;
+			IL_01f7:
+			Guid workingPluginId2 = guid;
+			jsonObject["WorkingPluginId"] = workingPluginId2.ToString();
+			jsonObject["InstalledFromUrl"] = ((meta.RepoUrl == "https://kamori.goats.dev/Plugin/PluginMaster") ? "OFFICIAL" : meta.RepoUrl);
+			if (meta.Dip17Channel != null)
+			{
+				jsonObject["_Dip17Channel"] = meta.Dip17Channel;
+			}
+			File.WriteAllText(path, jsonObject.ToJsonString(JsonOut));
+			string text3 = Path.Combine(Dir, meta.InternalName, text2);
+			FsUtil.DeleteDirectorySafe(text3);
+			Directory.CreateDirectory(Path.GetDirectoryName(text3));
+			Directory.Move(text, text3);
+			return new InstalledPlugin(meta.InternalName, ((string?)jsonObject["Name"]) ?? meta.Name, text2, workingPluginId2, (string?)jsonObject["Author"]);
+		}
+		finally
+		{
+			FsUtil.DeleteDirectorySafe(text);
+		}
+	}
+
+	public void Uninstall(string internalName)
+	{
+		if (!internalName.Contains('/') && !internalName.Contains('\\') && !internalName.Contains(".."))
+		{
+			FsUtil.DeleteDirectorySafe(Path.Combine(Dir, internalName));
+		}
+	}
+}

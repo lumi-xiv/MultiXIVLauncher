@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <!-- Rebuilt code: the ? marks are read, but null checks stay off until it is cleaned up. -->
+    <Nullable>annotations</Nullable>
+    <RootNamespace>MultiXIVLauncher.Core</RootNamespace>
+    <AssemblyName>MultiXIVLauncher.Core</AssemblyName>
+    <Description>MultiXIVLauncher without its interface: shared folders, plugins, Dalamud settings, updates.</Description>
+    <Version>3.0.2</Version>
+  </PropertyGroup>
+
+</Project>
