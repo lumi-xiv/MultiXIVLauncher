@@ -33,6 +33,22 @@ public class JobNamesTests
     }
 
     [Theory]
+    [InlineData("Bastion", "Bastion")]
+    [InlineData("Zephyr", "Zephyr")]
+    [InlineData("Z\u00e9phyr", "Zephyr")]
+    public void Knows_the_jobs_of_Evercold(string stored, string key)
+    {
+        Assert.Equal(key, Find(stored));
+    }
+
+    [Fact]
+    public void The_launcher_knows_every_job_that_has_a_name()
+    {
+        string helper = File.ReadAllText(Path.Combine(InterfaceTextTests.LauncherDir, "Utils", "JobHelper.cs"));
+        Assert.DoesNotContain(Keys, key => !helper.Contains($"\"{key}\""));
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("  ")]

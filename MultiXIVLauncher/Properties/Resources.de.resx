@@ -502,6 +502,12 @@ Schließen Sie zuerst das Spiel dieses Charakters.</value>
   <data name="Job_Beastmaster" xml:space="preserve">
     <value>Bestienbändiger</value>
   </data>
+  <data name="Job_Bastion" xml:space="preserve">
+    <value>Bastion</value>
+  </data>
+  <data name="Job_Zephyr" xml:space="preserve">
+    <value>Zephyr</value>
+  </data>
   <data name="Overrides_Status_NothingToImport" xml:space="preserve">
     <value>Nichts zu importieren: Starte das Spiel zuerst einmal mit diesem Charakter.</value>
   </data>

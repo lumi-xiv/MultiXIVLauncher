@@ -71,6 +71,12 @@ namespace MultiXIVLauncher.Utils
         };
 
         /// <summary>
+        /// Jobs of Evercold, whose icons are not on the Lodestone yet. Move them to <see cref="JobIconMap"/> once
+        /// the log gives the names of the files.
+        /// </summary>
+        private static readonly string[] JobsWithoutIcon = ["Bastion", "Zephyr"];
+
+        /// <summary>
         /// Retrieves the internal (non-localized) job key from an icon URL. An unknown icon is written to the log.
         /// </summary>
         /// <param name="iconUrl">The Lodestone job icon URL.</param>
@@ -97,7 +103,7 @@ namespace MultiXIVLauncher.Utils
             if (string.IsNullOrWhiteSpace(storedJob))
                 return LanguageManager.T("Character_UnknownJob");
 
-            string? key = JobNames.FindKey(storedJob, [.. JobIconMap.Values, UnknownJob],
+            string? key = JobNames.FindKey(storedJob, [.. JobIconMap.Values, .. JobsWithoutIcon, UnknownJob],
                 job => LanguageManager.AllTranslations("Job_" + job));
             return key == null ? storedJob : LanguageManager.T("Job_" + key);
         }

@@ -502,6 +502,12 @@ Fermez d'abord le jeu de ce personnage.</value>
   <data name="Job_Beastmaster" xml:space="preserve">
     <value>Dresseur</value>
   </data>
+  <data name="Job_Bastion" xml:space="preserve">
+    <value>Bastion</value>
+  </data>
+  <data name="Job_Zephyr" xml:space="preserve">
+    <value>Zéphyr</value>
+  </data>
   <data name="Overrides_Status_NothingToImport" xml:space="preserve">
     <value>Rien à importer : lancez d'abord le jeu une fois avec ce personnage.</value>
   </data>

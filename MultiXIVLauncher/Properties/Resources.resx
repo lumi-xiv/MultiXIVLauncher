@@ -502,6 +502,12 @@ Close this character's game first.</value>
   <data name="Job_Beastmaster" xml:space="preserve">
     <value>Beastmaster</value>
   </data>
+  <data name="Job_Bastion" xml:space="preserve">
+    <value>Bastion</value>
+  </data>
+  <data name="Job_Zephyr" xml:space="preserve">
+    <value>Zephyr</value>
+  </data>
   <data name="Overrides_Status_NothingToImport" xml:space="preserve">
     <value>Nothing to import: launch the game once with this character first.</value>
   </data>

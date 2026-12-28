@@ -9,7 +9,7 @@ namespace MultiXIVLauncher.Core.Tests;
 /// </summary>
 public partial class InterfaceTextTests
 {
-    private static readonly string LauncherDir = Path.GetFullPath(Path.Combine(SourceDir(), "..", "..", "MultiXIVLauncher"));
+    internal static readonly string LauncherDir = Path.GetFullPath(Path.Combine(SourceDir(), "..", "..", "MultiXIVLauncher"));
 
     internal static readonly Dictionary<string, Dictionary<string, string>> Texts = new()
     {
