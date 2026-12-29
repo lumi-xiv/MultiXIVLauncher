@@ -8,16 +8,12 @@
         <Style x:Key="SectionTitle" TargetType="TextBlock">
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="16"/>
-            <Setter Property="Foreground" Value="{StaticResource ClrTextPrimary}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ClrTextPrimary}"/>
             <Setter Property="Margin" Value="0,0,0,8"/>
-        </Style>
-        <Style TargetType="CheckBox">
-            <Setter Property="Foreground" Value="{StaticResource ClrTextPrimary}"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
     </UserControl.Resources>
 
-    <Border Background="{StaticResource ClrBgCard}" CornerRadius="10" Padding="16" Margin="0,0,0,12">
+    <Border Background="{DynamicResource ClrBgCard}" CornerRadius="10" Padding="16" Margin="0,0,0,12">
         <StackPanel Orientation="Vertical">
             <TextBlock services:LanguageBehavior.Key="Overrides_Plugins_Title" Style="{StaticResource SectionTitle}"/>
             <CheckBox x:Name="ChkPlugins" Margin="0,0,0,6"
@@ -31,10 +27,10 @@
                            Style="{StaticResource BodyText}" Opacity="0.6"
                            Visibility="Collapsed"/>
                 <ListBox x:Name="PluginList" Height="140"
-                         Background="{StaticResource ClrBgInput}"
-                         BorderBrush="{StaticResource ClrAccent}"
+                         Background="{DynamicResource ClrBgInput}"
+                         BorderBrush="{DynamicResource ClrAccent}"
                          BorderThickness="1"
-                         Foreground="{StaticResource ClrTextPrimary}"
+                         Foreground="{DynamicResource ClrTextPrimary}"
                          ScrollViewer.VerticalScrollBarVisibility="Auto">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
@@ -44,7 +40,7 @@
                 </ListBox>
             </StackPanel>
 
-            <Separator Background="{StaticResource ClrBorder}" Margin="0,12,0,12"/>
+            <Separator Background="{DynamicResource ClrBorder}" Margin="0,12,0,12"/>
 
             <TextBlock services:LanguageBehavior.Key="Overrides_Game_Title" Style="{StaticResource SectionTitle}"/>
             <CheckBox x:Name="ChkGame" Margin="0,0,0,6"
@@ -75,7 +71,7 @@
                 </StackPanel>
             </StackPanel>
 
-            <Separator Background="{StaticResource ClrBorder}" Margin="0,12,0,12"/>
+            <Separator Background="{DynamicResource ClrBorder}" Margin="0,12,0,12"/>
 
             <TextBlock services:LanguageBehavior.Key="Overrides_Dalamud_Title" Style="{StaticResource SectionTitle}"/>
             <CheckBox x:Name="ChkDalamud" Margin="0,0,0,6"

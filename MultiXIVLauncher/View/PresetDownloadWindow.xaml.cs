@@ -15,7 +15,6 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Media.Effects;
 
 namespace MultiXIVLauncher.View
 {
@@ -77,13 +76,7 @@ namespace MultiXIVLauncher.View
             {
                 Style = (Style)FindResource("CardBorder"),
                 Margin = new Thickness(0, 0, 0, 12),
-                Effect = new DropShadowEffect
-                {
-                    Color = (Color)FindResource("ColorAccent2"),
-                    BlurRadius = 20,
-                    ShadowDepth = 0,
-                    Opacity = 0.7
-                },
+                Effect = ThemeService.Glow(20, 0.7),
                 Padding = new Thickness(10)
             };
 
@@ -94,33 +87,36 @@ namespace MultiXIVLauncher.View
                 Text = $"{preset.Name} (v{preset.Version})",
                 FontSize = 16,
                 FontWeight = FontWeights.Bold,
-                Foreground = (Brush)FindResource("ClrTextPrimary")
+                Style = (Style)FindResource("BodyText")
             });
 
-            panel.Children.Add(new TextBlock
+            var author = new TextBlock
             {
                 Text = LanguageManager.T("Preset_Download_Author", preset.Author),
-                Foreground = (Brush)FindResource("ClrTextMuted"),
                 Margin = new Thickness(0, 2, 0, 4)
-            });
+            };
+            author.SetResourceReference(TextBlock.ForegroundProperty, "ClrTextMuted");
+            panel.Children.Add(author);
 
-            panel.Children.Add(new TextBlock
+            var description = new TextBlock
             {
                 Text = preset.Description,
                 TextWrapping = TextWrapping.Wrap,
-                Foreground = (Brush)FindResource("ClrTextSecondary"),
                 Margin = new Thickness(0, 0, 0, 6)
-            });
+            };
+            description.SetResourceReference(TextBlock.ForegroundProperty, "ClrTextSecondary");
+            panel.Children.Add(description);
 
             if (preset.Plugins.Count > 0)
             {
-                panel.Children.Add(new TextBlock
+                var plugins = new TextBlock
                 {
                     Text = LanguageManager.T("Preset_Download_Plugins", string.Join(", ", preset.Plugins)),
-                    Foreground = (Brush)FindResource("ClrTextSecondary"),
                     FontStyle = FontStyles.Italic,
                     Margin = new Thickness(0, 0, 0, 8)
-                });
+                };
+                plugins.SetResourceReference(TextBlock.ForegroundProperty, "ClrTextSecondary");
+                panel.Children.Add(plugins);
             }
 
             ProgressBar progressBar = new()

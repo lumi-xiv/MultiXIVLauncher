@@ -1,4 +1,5 @@
 ﻿using MultiXIVLauncher.Core.Dalamud;
+using MultiXIVLauncher.Core.Themes;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -16,6 +17,11 @@ namespace MultiXIVLauncher.Models
         /// Current language used by the launcher interface.
         /// </summary>
         public string Language { get; set; }
+
+        /// <summary>
+        /// Name of the theme in use, built in or made by the player.
+        /// </summary>
+        public string Theme { get; set; } = BuiltInThemes.Default.Name;
 
         /// <summary>
         /// Version of Dalamud used by all characters, "release" for the stable one.

@@ -5,7 +5,7 @@
              xmlns:components="clr-namespace:MultiXIVLauncher.View.Components"
              Background="Transparent">
 
-    <Grid Background="{StaticResource BgGradient}" Margin="16">
+    <Grid Background="{DynamicResource BgGradient}" Margin="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>

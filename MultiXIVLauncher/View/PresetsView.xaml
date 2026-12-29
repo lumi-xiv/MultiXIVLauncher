@@ -4,7 +4,7 @@
              xmlns:services="clr-namespace:MultiXIVLauncher.Services"
              Background="Transparent">
 
-    <Grid Background="{StaticResource BgGradient}" Margin="16">
+    <Grid Background="{DynamicResource BgGradient}" Margin="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -38,9 +38,9 @@
                      Height="32"
                      Visibility="Collapsed"
                      VerticalAlignment="Center"
-                     Background="{StaticResource ClrBgCard}"
-                     Foreground="{StaticResource ClrTextPrimary}"
-                     BorderBrush="{StaticResource ClrAccent}"
+                     Background="{DynamicResource ClrBgCard}"
+                     Foreground="{DynamicResource ClrTextPrimary}"
+                     BorderBrush="{DynamicResource ClrAccent}"
                      BorderThickness="1"
                      Padding="6,2"
                      Margin="0,0,8,0"/>
@@ -61,7 +61,7 @@
                        Text="Ultimate Bard Preset"
                        FontSize="16"
                        FontWeight="Bold"
-                       Foreground="{StaticResource ClrTextPrimary}"
+                       Foreground="{DynamicResource ClrTextPrimary}"
                        VerticalAlignment="Center"/>
 
                         <StackPanel Orientation="Horizontal"

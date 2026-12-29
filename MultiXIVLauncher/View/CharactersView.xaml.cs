@@ -117,7 +117,7 @@ namespace MultiXIVLauncher.View
                 Text = character.Name,
                 FontSize = 16,
                 FontWeight = FontWeights.Bold,
-                Foreground = (Brush)FindResource("ClrTextPrimary")
+                Style = (Style)FindResource("BodyText")
             });
             info.Children.Add(new TextBlock
             {
@@ -187,21 +187,13 @@ namespace MultiXIVLauncher.View
             card.Child = content;
             CharacterListPanel.Children.Add(card);
 
-            var hoverShadow = new System.Windows.Media.Effects.DropShadowEffect
-            {
-                Color = (Color)FindResource("ColorAccent2"),
-                BlurRadius = 25,
-                ShadowDepth = 0,
-                Opacity = 0.9
-            };
-
             card.MouseEnter += (s, e) =>
             {
                 var hoverAnim = new DoubleAnimation(1.0, 1.03, TimeSpan.FromMilliseconds(150))
                 {
                     EasingFunction = new QuadraticEase()
                 };
-                card.Effect = hoverShadow;
+                card.Effect = ThemeService.Glow(25, 0.9);
                 ((ScaleTransform)transformGroup.Children[0]).BeginAnimation(ScaleTransform.ScaleXProperty, hoverAnim);
                 ((ScaleTransform)transformGroup.Children[0]).BeginAnimation(ScaleTransform.ScaleYProperty, hoverAnim);
             };

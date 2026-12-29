@@ -12,7 +12,6 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Collections.Generic;
 
@@ -165,7 +164,7 @@ namespace MultiXIVLauncher.View
                 Text = character.Name,
                 FontSize = 18,
                 FontWeight = FontWeights.SemiBold,
-                Foreground = (Brush)FindResource("ClrTextPrimary")
+                Style = (Style)FindResource("BodyText")
             });
 
             string server = string.IsNullOrWhiteSpace(character.Server) ? LanguageManager.T("Character_UnknownServer") : character.Server;
@@ -203,14 +202,7 @@ namespace MultiXIVLauncher.View
                 {
                     EasingFunction = new QuadraticEase()
                 };
-                var shadow = new DropShadowEffect
-                {
-                    Color = (Color)FindResource("ColorAccent2"),
-                    BlurRadius = 25,
-                    ShadowDepth = 0,
-                    Opacity = 0.9
-                };
-                card.Effect = shadow;
+                card.Effect = ThemeService.Glow(25, 0.9);
                 (card.RenderTransform as ScaleTransform)?.BeginAnimation(ScaleTransform.ScaleXProperty, hoverAnim);
                 (card.RenderTransform as ScaleTransform)?.BeginAnimation(ScaleTransform.ScaleYProperty, hoverAnim);
             };

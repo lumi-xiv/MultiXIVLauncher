@@ -13,14 +13,14 @@
         <TextBlock services:LanguageBehavior.Key="Parameter_View_Label_Title"
                    FontSize="20"
                    FontWeight="Bold"
-                   Foreground="{StaticResource ClrAccent2}"
+                   Foreground="{DynamicResource ClrTitle}"
                    Margin="0,0,0,12"/>
 
         <Border Grid.Row="1"
-                Background="{StaticResource ClrBgCard}"
+                Background="{DynamicResource ClrBgCard}"
                 CornerRadius="10"
                 Padding="20"
-                Effect="{StaticResource GlowEffect}">
+                Effect="{DynamicResource GlowEffect}">
 
             <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel Orientation="Vertical" Margin="0,0,8,0">
@@ -34,20 +34,11 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <Border Grid.Column="0"
-                                CornerRadius="6"
-                                BorderBrush="{StaticResource ClrAccent}"
-                                BorderThickness="1"
-                                Background="{StaticResource ClrBgInput}"
-                                Margin="0,0,8,0">
-                            <TextBox x:Name="XIVLauncherPath"
-                                     Height="32"
-                                     VerticalContentAlignment="Center"
-                                     Padding="6,0"
-                                     Background="Transparent"
-                                     BorderThickness="0"
-                                     Foreground="{StaticResource ClrTextPrimary}"/>
-                        </Border>
+                        <TextBox x:Name="XIVLauncherPath"
+                                 Height="32"
+                                 Margin="0,0,8,0"
+                                 VerticalContentAlignment="Center"
+                                 Padding="6,0"/>
 
                         <Button Grid.Column="1"
                                 Content="..."
@@ -125,7 +116,7 @@
                 <StackPanel Orientation="Vertical" Margin="0,16,0,0">
                     <CheckBox x:Name="UpdatePluginsCheck"
                               services:LanguageBehavior.Key="Parameter_View_UpdatePlugins"
-                              Foreground="{StaticResource ClrTextPrimary}"
+                              Foreground="{DynamicResource ClrTextPrimary}"
                               VerticalContentAlignment="Center"/>
                     <TextBlock services:LanguageBehavior.Key="Parameter_View_UpdatePlugins_Help"
                                Style="{StaticResource BodyText}"
@@ -137,7 +128,7 @@
                 <StackPanel Orientation="Vertical" Margin="0,16,0,0">
                     <CheckBox x:Name="CheckForUpdatesCheck"
                               services:LanguageBehavior.Key="Parameter_View_CheckUpdates"
-                              Foreground="{StaticResource ClrTextPrimary}"
+                              Foreground="{DynamicResource ClrTextPrimary}"
                               VerticalContentAlignment="Center"/>
                     <TextBlock services:LanguageBehavior.Key="Parameter_View_CheckUpdates_Help"
                                Style="{StaticResource BodyText}"

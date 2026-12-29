@@ -13,7 +13,6 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using System.Windows.Media.Effects;
 
 namespace MultiXIVLauncher.View
 {
@@ -171,13 +170,7 @@ namespace MultiXIVLauncher.View
                 Style = (Style)FindResource("CardBorder"),
                 Opacity = 0,
                 RenderTransform = new TranslateTransform(0, 30),
-                Effect = new DropShadowEffect
-                {
-                    Color = (Color)FindResource("ColorAccent2"),
-                    BlurRadius = 25,
-                    ShadowDepth = 0,
-                    Opacity = 0.9
-                }
+                Effect = ThemeService.Glow(25, 0.9)
             };
 
             Grid content = new();
@@ -191,7 +184,7 @@ namespace MultiXIVLauncher.View
             {
                 FontSize = 16,
                 FontWeight = FontWeights.Bold,
-                Foreground = (Brush)FindResource("ClrTextPrimary")
+                Style = (Style)FindResource("BodyText")
             };
 
             nameText.SetBinding(TextBlock.TextProperty, new Binding("Name")

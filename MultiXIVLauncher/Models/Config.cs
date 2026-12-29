@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using MultiXIVLauncher.Core.Themes;
+using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
 namespace MultiXIVLauncher.Models
@@ -29,5 +30,16 @@ namespace MultiXIVLauncher.Models
         /// List of all characters created in the launcher.
         /// </summary>
         public List<Character> Characters { get; set; } = new List<Character>();
+
+        /// <summary>
+        /// Themes made or imported by the player.
+        /// </summary>
+        public List<SavedTheme?> Themes
+        {
+            get => _themes;
+            set => _themes = value ?? [];
+        }
+
+        private List<SavedTheme?> _themes = [];
     }
 }

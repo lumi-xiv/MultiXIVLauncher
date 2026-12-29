@@ -6,13 +6,13 @@
         Width="600"
         Height="500"
         WindowStartupLocation="CenterOwner"
-        Background="{StaticResource BgGradient}"
-        BorderBrush="{StaticResource ClrAccent}"
+        Background="{DynamicResource BgGradient}"
+        BorderBrush="{DynamicResource ClrAccent}"
         BorderThickness="1"
         WindowStyle="None"
         AllowsTransparency="True">
 
-    <Border CornerRadius="10" Background="{StaticResource ClrBgCard}" Padding="12">
+    <Border CornerRadius="10" Background="{DynamicResource ClrBgCard}" Padding="12">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="*"/>

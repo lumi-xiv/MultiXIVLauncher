@@ -79,7 +79,7 @@ namespace MultiXIVLauncher
         }
 
         /// <summary>
-        /// Loads the configuration and its language, and tells the user when the file was damaged.
+        /// Loads the configuration, its language and its theme, and tells the user when the file was damaged.
         /// </summary>
         /// <returns>False when the file cannot be opened: starting without it would erase it at the next save.</returns>
         private static bool LoadConfig()
@@ -97,6 +97,7 @@ namespace MultiXIVLauncher
             }
 
             LanguageManager.Initialize(ConfigManager.Current.Launcher.Language);
+            ThemeService.ShowActive();
             if (load.Origin == ConfigOrigin.Backup)
                 MessageBox.Show(LanguageManager.T("Config_Restored", load.BackupDate, Path.GetFileName(load.BrokenCopy)), "MultiXIVLauncher", MessageBoxButton.OK, MessageBoxImage.Warning);
             else if (load.Origin == ConfigOrigin.Lost)

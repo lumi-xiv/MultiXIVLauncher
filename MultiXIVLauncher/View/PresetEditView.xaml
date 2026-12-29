@@ -4,7 +4,7 @@
              xmlns:services="clr-namespace:MultiXIVLauncher.Services"
              Background="Transparent">
 
-    <Grid Background="{StaticResource BgGradient}" Margin="16">
+    <Grid Background="{DynamicResource BgGradient}" Margin="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -19,9 +19,9 @@
             <TextBox x:Name="TxtPresetName"
                      Width="300"
                      Height="34"
-                     Background="{StaticResource ClrBgCard}"
-                     Foreground="{StaticResource ClrTextPrimary}"
-                     BorderBrush="{StaticResource ClrAccent}"
+                     Background="{DynamicResource ClrBgCard}"
+                     Foreground="{DynamicResource ClrTextPrimary}"
+                     BorderBrush="{DynamicResource ClrAccent}"
                      BorderThickness="1"
                      Padding="6,2"
                      Text="Ultimate Bard Preset"/>
@@ -32,7 +32,7 @@
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock services:LanguageBehavior.Key="Preset_View_Edit_Label_CopyChar"
                                FontWeight="SemiBold" FontSize="16"
-                               Foreground="{StaticResource ClrTextPrimary}" Margin="0,0,0,8"/>
+                               Foreground="{DynamicResource ClrTextPrimary}" Margin="0,0,0,8"/>
 
                     <TextBlock services:LanguageBehavior.Key="Preset_View_Edit_Label_CopyChar2"
                                Style="{StaticResource BodyText}" Opacity="0.8"
@@ -49,7 +49,7 @@
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock services:LanguageBehavior.Key="Preset_View_Edit_Label_OpenFolder"
                                FontWeight="SemiBold" FontSize="16"
-                               Foreground="{StaticResource ClrTextPrimary}" Margin="0,0,0,8"/>
+                               Foreground="{DynamicResource ClrTextPrimary}" Margin="0,0,0,8"/>
 
                     <TextBlock services:LanguageBehavior.Key="Preset_View_Edit_Label_OpenFolder2"
                                Style="{StaticResource BodyText}" Opacity="0.8"

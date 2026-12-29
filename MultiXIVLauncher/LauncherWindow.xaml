@@ -11,8 +11,8 @@
         WindowStartupLocation="CenterScreen">
 
     <Border CornerRadius="12"
-            Background="{StaticResource BgGradient}"
-            BorderBrush="{StaticResource ClrBorder}"
+            Background="{DynamicResource BgGradient}"
+            BorderBrush="{DynamicResource ClrBorder}"
             BorderThickness="1">
 
         <Grid Margin="16">
@@ -22,9 +22,9 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <Border Background="{StaticResource ClrBgTitleBar}"
+            <Border Background="{DynamicResource ClrBgTitleBar}"
                     Padding="12,8"
-                    BorderBrush="{StaticResource ClrBorder}"
+                    BorderBrush="{DynamicResource ClrBorder}"
                     BorderThickness="0,0,0,1"
                     CornerRadius="8,8,0,0">
                 <Grid>
@@ -38,8 +38,8 @@
                     <TextBlock Text="MultiXIVLauncher"
                                FontSize="22"
                                FontWeight="Bold"
-                               Foreground="{StaticResource ClrAccent2}"
-                               Effect="{StaticResource GlowEffect}"
+                               Foreground="{DynamicResource ClrTitle}"
+                               Effect="{DynamicResource GlowEffect}"
                                VerticalAlignment="Center"
                                Margin="4,0,16,0"/>
 
@@ -53,9 +53,7 @@
                             Content="✕"
                             Width="36"
                             Height="32"
-                            Background="Transparent"
-                            Foreground="{StaticResource ClrAccent2}"
-                            BorderBrush="{x:Null}"
+                            Style="{StaticResource CloseButton}"
                             FontSize="16"
                             FontWeight="Bold"
                             services:LanguageBehavior.ToolTipKey="Main_Tooltip_Close"

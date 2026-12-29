@@ -10,8 +10,8 @@
         WindowStyle="ToolWindow"
         ShowInTaskbar="False"
         Topmost="True"
-        Background="{StaticResource ClrBgCard}"
-        Foreground="{StaticResource ClrTextLoading}"
+        Background="{DynamicResource ClrBgCard}"
+        Foreground="{DynamicResource ClrTextPrimary}"
         AllowsTransparency="False">
 
     <Grid Margin="16">
