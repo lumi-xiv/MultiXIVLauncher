@@ -167,6 +167,9 @@ public class ThemeTests
     {
         Assert.True(ThemeReadability.IsUnusable(Default with { Text = Default.Card, Background = Color("#FFFFFF") }));
         Assert.True(ThemeReadability.IsUnusable(Default with { Text = Default.Background, Card = Color("#FFFFFF") }));
+        // The titles are also the text of most buttons, those of the menu included.
+        Assert.True(ThemeReadability.IsUnusable(Default with { Title = Default.Card, Background = Color("#FFFFFF") }));
+        Assert.True(ThemeReadability.IsUnusable(Default with { Title = Default.Background, Card = Color("#FFFFFF"), Text = Color("#808080") }));
         // Hard to read, but still there: contrast of 2.3 on the cards.
         Assert.False(ThemeReadability.IsUnusable(Default with { Text = Color("#555560") }));
     }

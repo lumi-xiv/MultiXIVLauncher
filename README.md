@@ -14,6 +14,7 @@ A Windows launcher that starts several Final Fantasy XIV clients on one computer
 - Stores the large files (Dalamud, its runtime and the plugins) only once for all characters
 - Installs, updates and removes plugins without starting the game
 - Gives a group of characters the same plugins and the same settings
+- Takes the colors you choose, and lets you share them
 - Speaks English, French and German
 
 ### Groups
@@ -37,6 +38,14 @@ A preset is a set of game, Dalamud and plugin settings that you can reuse. Choos
 ### Settings
 
 ![The settings: path of XIVLauncher, language, longest wait for the game, version of Dalamud, plugin updates](docs/images/settings.png)
+
+### Themes
+
+![The Themes page with the theme "Thavnair": six colors, the sliders that change them, and the buttons that share a theme](docs/images/themes.png)
+
+Open **Settings**, then **Customize…**. Six themes come with the launcher. Change a color of one of them and you get your own copy; the whole launcher shows the result at once, and nothing is kept before you save. A warning tells you when a theme becomes hard to read, and **Default theme** always brings the first one back.
+
+To share a theme, use **Copy code** and send the code in a chat. The other player copies it, then uses **Paste code**. The code of a Dalamud style, which starts with `DS1`, works too: the launcher takes six of its colors.
 
 ## Why this launcher
 
@@ -102,6 +111,7 @@ Your characters, groups and presets are kept. The [changelog](CHANGELOG.md) says
 - **Testing versions.** An unstable version of Dalamud or of a plugin applies to all characters.
 - **Deleted characters.** Their folder stays in `Characters`, in case you want it back. Delete it yourself.
 - **Updates.** Each time it opens, the launcher asks GitHub whether a new version is out, and offers it on the main page. Nothing is installed without your click, and a box in the settings turns this off. Your characters and settings are kept. If an update is interrupted, for example by a power cut, the previous version is put back the next time you open the launcher. If the launcher no longer opens, start `MultiXIVUpdater.exe`, next to it. If that fails too, delete the `.update` folder, then extract the latest zip over the launcher.
+- **Going back to an older version.** Versions before 4.2.0 do not know the themes, and erase yours the first time they save. Keep their codes if you want them back.
 - **Coming from 4.0.0 or 4.0.1.** These versions do not look for updates. Extract the new zip over them, one last time.
 
 ## Shortcuts
@@ -155,7 +165,7 @@ pwsh .github/package.ps1    # writes artifacts\MultiXIVLauncher.zip
 
 MultiXIVLauncher was created by [TheNickoos](https://github.com/TheNickoos/MultiXIVLauncher). This version continues their work. The source of the 3.x versions was never published, so it was rebuilt from the released 3.0.2 program, as its license allows.
 
-It uses [NetStone](https://github.com/xivapi/NetStone) to read the Lodestone, and [Json.NET](https://www.newtonsoft.com/json). Their licenses are in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
+It uses [NetStone](https://github.com/xivapi/NetStone) to read the Lodestone, and [Json.NET](https://www.newtonsoft.com/json). Two themes, "Broken Mountain" and "Coral", take their colors from [Artisan](https://github.com/PunishXIV/Artisan). The licenses are in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
 
 License: [GPL-3.0](LICENSE.txt).
 

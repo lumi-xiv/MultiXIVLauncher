@@ -4,6 +4,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 For the versions up to 3.0.2, see the [releases of the original project](https://github.com/TheNickoos/MultiXIVLauncher/releases).
 
+## [4.2.0] - 2026-12-29
+
+### Added
+
+- Themes: six come with the launcher, and you can make your own from six colors. Open **Settings**, then **Customize…**. The launcher shows each change at once, and nothing is kept before you save.
+- A theme can be shared as a code to paste in a chat. The codes of Dalamud styles can be pasted too.
+- Names of the two jobs of Evercold, Bastion and Zephyr
+
+### Changed
+
+- Scroll bars, tick boxes, lists and progress bars have the colors of the launcher, instead of the light ones of Windows
+
+### Fixed
+
+- The text of a button was hard to read while the mouse was over it
+
 ## [4.1.0] - 2026-12-29
 
 Versions 4.0.0 and 4.0.1 do not look for updates: extract this one over them, one last time.

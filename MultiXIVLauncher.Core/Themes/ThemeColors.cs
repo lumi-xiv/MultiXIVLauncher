@@ -82,9 +82,10 @@ public static class ThemeReadability
 
 	/// <summary>
 	/// True when the text can hardly be seen at all: a player who saves such a theme may not find the way back.
+	/// The titles count too, since most buttons write in their colour.
 	/// </summary>
 	public static bool IsUnusable(ThemePalette p)
 	{
-		return Rgb.Contrast(p.Text, p.Background) < Unusable || Rgb.Contrast(p.Text, p.Card) < Unusable;
+		return new[] { p.Text, p.Title }.Any(text => Rgb.Contrast(text, p.Background) < Unusable || Rgb.Contrast(text, p.Card) < Unusable);
 	}
 }
