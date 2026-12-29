@@ -1085,4 +1085,7 @@ Lancer quand même les personnages suivants ? Restants : {2}</value>
   <data name="Themes_Clipboard_Busy" xml:space="preserve">
     <value>Un autre programme utilise le presse-papiers. Réessayez dans un instant.</value>
   </data>
+  <data name="Settings_Header_Tooltip_BackToSettings" xml:space="preserve">
+    <value>Retourner aux paramètres</value>
+  </data>
 </root>

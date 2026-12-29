@@ -1085,4 +1085,7 @@ Launch the next characters anyway? Left: {2}</value>
   <data name="Themes_Clipboard_Busy" xml:space="preserve">
     <value>Another program is using the clipboard. Try again in a moment.</value>
   </data>
+  <data name="Settings_Header_Tooltip_BackToSettings" xml:space="preserve">
+    <value>Return to the settings</value>
+  </data>
 </root>

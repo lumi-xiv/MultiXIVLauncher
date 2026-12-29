@@ -204,6 +204,13 @@ public class ThemeTests
     [InlineData("  Coral  ", "Coral")]
     [InlineData("Co\r\nral\u0007\u2028", "Coral")]
     [InlineData("Montagne brisée", "Montagne brisée")]
+    // Turns the text around, or cannot be seen at all.
+    [InlineData("\u202EReef\u202C", "Reef")]
+    [InlineData("\u200B", null)]
+    [InlineData("\u200D \u200D", null)]
+    // Holds together the parts of an emoji, or of a Persian word.
+    [InlineData("\U0001F469\u200D\U0001F3A4", "\U0001F469\u200D\U0001F3A4")]
+    [InlineData("\u0645\u06CC\u200C\u062E", "\u0645\u06CC\u200C\u062E")]
     [InlineData("\t \n", null)]
     [InlineData("", null)]
     [InlineData(null, null)]

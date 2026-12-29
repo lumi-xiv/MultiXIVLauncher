@@ -29,10 +29,20 @@ public static class ThemeList
 	/// </summary>
 	public static string? CleanName(string? name)
 	{
-		string clean = string.Concat((name ?? "").Where(c => !char.IsControl(c)
-			&& char.GetUnicodeCategory(c) is not (UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator))).Trim();
-		clean = Cut(clean, MaxNameLength);
-		return clean.Length == 0 ? null : clean;
+		string clean = Cut(string.Concat((name ?? "").Where(CanBeShown)).Trim(), MaxNameLength);
+		return clean.All(c => Joiners.Contains(c) || char.IsWhiteSpace(c)) ? null : clean;
+	}
+
+	/// <summary>Invisible, but they hold together the parts of an emoji, or of a word in some languages.</summary>
+	private const string Joiners = "\u200C\u200D";
+
+	/// <summary>
+	/// False for line breaks, and for the invisible characters that can turn a text around or hide a name.
+	/// </summary>
+	private static bool CanBeShown(char c)
+	{
+		return Joiners.Contains(c) || char.GetUnicodeCategory(c) is not (UnicodeCategory.Control or UnicodeCategory.Format
+			or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator);
 	}
 
 	/// <summary>

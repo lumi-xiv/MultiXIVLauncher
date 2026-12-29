@@ -122,6 +122,12 @@ namespace MultiXIVLauncher.View
 
         private void ColorList_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            // Ctrl and a click on the chosen colour leaves none: the sliders would change one without showing which.
+            if (ColorList.SelectedItem == null && e.RemovedItems.Count > 0)
+            {
+                ColorList.SelectedItem = e.RemovedItems[0];
+                return;
+            }
             Editor.Value = Selected.Get(_editor.Current.Colors);
         }
 

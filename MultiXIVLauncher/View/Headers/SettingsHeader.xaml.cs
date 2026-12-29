@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Windows;
 using System.Windows.Controls;
+using MultiXIVLauncher.Services;
 using MultiXIVLauncher.Utils.Interfaces;
 
 namespace MultiXIVLauncher.View.Headers
@@ -13,11 +14,13 @@ namespace MultiXIVLauncher.View.Headers
     {
         private readonly Action? _back;
 
-        /// <param name="back">What the Back button does. By default, it returns to the main view.</param>
+        /// <param name="back">Returns to the settings, for a page opened from them. By default, Back leads to the main view.</param>
         public SettingsHeader(Action? back = null)
         {
             InitializeComponent();
             _back = back;
+            if (back != null)
+                LanguageBehavior.SetToolTipKey(BtnReturn, "Settings_Header_Tooltip_BackToSettings");
         }
 
         /// <summary>

@@ -1085,4 +1085,7 @@ Die nächsten Charaktere trotzdem starten? Verbleibend: {2}</value>
   <data name="Themes_Clipboard_Busy" xml:space="preserve">
     <value>Ein anderes Programm verwendet die Zwischenablage. Versuchen Sie es gleich noch einmal.</value>
   </data>
+  <data name="Settings_Header_Tooltip_BackToSettings" xml:space="preserve">
+    <value>Zurück zu den Einstellungen</value>
+  </data>
 </root>
