@@ -101,23 +101,33 @@
                         <components:ColorEditor x:Name="Editor" Grid.Column="1" Margin="24,0,0,0"/>
                     </Grid>
 
-                    <!-- Black or white, never in the colours of the theme: this is the way out of one that cannot be read. -->
                     <DockPanel Margin="0,14,0,0">
+                        <!-- Black or white, never in the colours of the theme: this is the way out of one that cannot be read. -->
                         <Button services:LanguageBehavior.Key="Themes_Button_Default"
                                 DockPanel.Dock="Right"
                                 MinWidth="150" Height="32" Margin="16,0,0,0"
-                                VerticalAlignment="Top"
                                 Style="{StaticResource PlainButton}"
                                 Click="Default_Click"/>
-                        <ItemsControl x:Name="Warnings" Focusable="False">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding}" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,4"
-                                               Foreground="{DynamicResource ClrTextOnCard}"/>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                        <Button services:LanguageBehavior.Key="Themes_Button_Copy"
+                                MinWidth="120" Height="32"
+                                Style="{StaticResource OutlineButton}"
+                                Click="Copy_Click"/>
+                        <Button services:LanguageBehavior.Key="Themes_Button_Paste"
+                                MinWidth="120" Height="32" Margin="8,0,0,0"
+                                Style="{StaticResource OutlineButton}"
+                                Click="Paste_Click"/>
+                        <TextBlock x:Name="ShareResult"
+                                   Style="{StaticResource BodyText}"
+                                   VerticalAlignment="Center" Margin="12,0,0,0"/>
                     </DockPanel>
+                    <ItemsControl x:Name="Warnings" Focusable="False" Margin="0,14,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,4"
+                                           Foreground="{DynamicResource ClrTextOnCard}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </StackPanel>
             </ScrollViewer>
         </Border>

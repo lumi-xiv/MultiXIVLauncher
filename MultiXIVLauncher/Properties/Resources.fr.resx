@@ -1067,4 +1067,22 @@ Lancer quand même les personnages suivants ? Restants : {2}</value>
   <data name="Themes_Unreadable_Confirm" xml:space="preserve">
     <value>Le texte de ce thème se voit à peine. L'enregistrer quand même ?</value>
   </data>
+  <data name="Themes_Button_Copy" xml:space="preserve">
+    <value>Copier le code</value>
+  </data>
+  <data name="Themes_Button_Paste" xml:space="preserve">
+    <value>Coller un code</value>
+  </data>
+  <data name="Themes_Copy_Done" xml:space="preserve">
+    <value>Code copié : collez-le dans une discussion.</value>
+  </data>
+  <data name="Themes_Paste_Done" xml:space="preserve">
+    <value>Thème ajouté. Sauvegardez pour le garder.</value>
+  </data>
+  <data name="Themes_Paste_Invalid" xml:space="preserve">
+    <value>Le presse-papiers ne contient pas de code de thème. Copiez le code en entier, il commence par MXT1 (ou DS1 pour un style Dalamud), puis réessayez.</value>
+  </data>
+  <data name="Themes_Clipboard_Busy" xml:space="preserve">
+    <value>Un autre programme utilise le presse-papiers. Réessayez dans un instant.</value>
+  </data>
 </root>

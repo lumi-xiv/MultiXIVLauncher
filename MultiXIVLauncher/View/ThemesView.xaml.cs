@@ -5,6 +5,7 @@ using MultiXIVLauncher.View.Headers;
 using System;
 using System.ComponentModel;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -53,8 +54,7 @@ namespace MultiXIVLauncher.View
 
         public void Save()
         {
-            if (RenamePanel.Visibility == Visibility.Visible)
-                FinishRename(accept: true);
+            FinishRename(accept: true);
 
             if (ThemeReadability.IsUnusable(_editor.Current.Colors)
                 && MessageBox.Show(LanguageManager.T("Themes_Unreadable_Confirm"), "MultiXIVLauncher",
@@ -94,6 +94,7 @@ namespace MultiXIVLauncher.View
             foreach (ColorItem color in _colors)
                 color.Show(theme.Colors);
             Editor.Value = Selected.Get(theme.Colors);
+            ShareResult.Text = "";
             Warnings.ItemsSource = ThemeReadability.Check(theme.Colors).Select(warning => "⚠ " + Describe(warning)).ToList();
 
             ThemeService.Show(theme.Colors);
@@ -140,6 +141,50 @@ namespace MultiXIVLauncher.View
             ShowTheme();
         }
 
+        private void Copy_Click(object sender, RoutedEventArgs e)
+        {
+            FinishRename(accept: true);
+            ShareResult.Text = "";
+            if (TryClipboard(() => Clipboard.SetText(ThemeCode.Write(_editor.Current))))
+                ShareResult.Text = LanguageManager.T("Themes_Copy_Done");
+        }
+
+        private void Paste_Click(object sender, RoutedEventArgs e)
+        {
+            FinishRename(accept: true);
+            string text = "";
+            if (!TryClipboard(() => text = Clipboard.GetText()))
+                return;
+
+            if (!ThemeCode.TryRead(text, out Theme? theme))
+            {
+                MessageBox.Show(LanguageManager.T("Themes_Paste_Invalid"), "MultiXIVLauncher", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            _editor.Add(theme!);
+            ShowTheme();
+            ShareResult.Text = LanguageManager.T("Themes_Paste_Done");
+        }
+
+        /// <summary>
+        /// Only one program at a time can use the clipboard: another one may hold it, even after the attempts made by Windows.
+        /// </summary>
+        private static bool TryClipboard(Action use)
+        {
+            try
+            {
+                use();
+                return true;
+            }
+            catch (ExternalException ex)
+            {
+                Logger.Warn($"The clipboard could not be used: {ex.Message}");
+                MessageBox.Show(LanguageManager.T("Themes_Clipboard_Busy"), "MultiXIVLauncher", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return false;
+            }
+        }
+
         private void Duplicate_Click(object sender, RoutedEventArgs e)
         {
             _editor.Duplicate();
@@ -179,10 +224,13 @@ namespace MultiXIVLauncher.View
         }
 
         /// <summary>
-        /// Closes the name field. An empty name changes nothing.
+        /// Closes the name field, if it is open. An empty name changes nothing.
         /// </summary>
         private void FinishRename(bool accept)
         {
+            if (RenamePanel.Visibility != Visibility.Visible)
+                return;
+
             ChoicePanel.Visibility = Visibility.Visible;
             RenamePanel.Visibility = Visibility.Collapsed;
             if (accept && _editor.Rename(TxtName.Text))
