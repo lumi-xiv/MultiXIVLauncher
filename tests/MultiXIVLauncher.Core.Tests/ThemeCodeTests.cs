@@ -78,7 +78,7 @@ public class ThemeCodeTests
 
         Assert.Equal("Broken Mountain", theme.Name);
         Assert.Equal(["#462800", "#432E12", "#FFFFFF", "#8F471E", "#5C1514", "#BE6D40"], Colors(theme));
-        Assert.Empty(Readability.Check(theme.Colors));
+        Assert.Empty(ThemeReadability.Check(theme.Colors));
     }
 
     [Fact]
@@ -87,7 +87,7 @@ public class ThemeCodeTests
         const string gray = """{"X":0.1,"Y":0.1,"Z":0.1,"W":1}""", light = """{"X":0.9,"Y":0.9,"Z":0.9,"W":1}""";
 
         foreach (Theme theme in new[] { Read(DalamudStyle(text: gray, title: gray)), Read(DalamudStyle(White, White, light, Black, Black, light)) })
-            Assert.Empty(Readability.Check(theme.Colors));
+            Assert.Empty(ThemeReadability.Check(theme.Colors));
     }
 
     [Fact]

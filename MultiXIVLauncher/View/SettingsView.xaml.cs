@@ -28,7 +28,7 @@ namespace MultiXIVLauncher.View
         public SettingsView()
         {
             InitializeComponent();
-            ((LauncherWindow)Application.Current.MainWindow).SetHeaderContent(new SettingsHeader());
+            ShowHeaderAndTheme();
 
             // Chargement initial des données depuis la config
             XIVLauncherPath.Text = ConfigManager.Current.Launcher.Path;
@@ -51,6 +51,25 @@ namespace MultiXIVLauncher.View
                     break;
                 }
             }
+        }
+
+        private void ShowHeaderAndTheme()
+        {
+            ((LauncherWindow)Application.Current.MainWindow).SetHeaderContent(new SettingsHeader());
+            ThemeName.Text = ThemeService.Active.Name;
+        }
+
+        /// <summary>
+        /// Opens the themes. Coming back shows this same page: what was changed and not saved yet is still there.
+        /// </summary>
+        private void OpenThemes(object sender, RoutedEventArgs e)
+        {
+            var window = (LauncherWindow)Application.Current.MainWindow;
+            window.SetPage(new ThemesView(back: () =>
+            {
+                window.SetPage(this);
+                ShowHeaderAndTheme();
+            }));
         }
 
         /// <summary>

@@ -986,4 +986,85 @@ Die nächsten Charaktere trotzdem starten? Verbleibend: {2}</value>
   <data name="Parameter_View_CheckUpdates_Help" xml:space="preserve">
     <value>Fragt GitHub bei jedem Öffnen des Launchers. Ohne Ihren Klick wird nichts installiert.</value>
   </data>
+  <data name="Parameter_View_Label_Theme" xml:space="preserve">
+    <value>Design</value>
+  </data>
+  <data name="Parameter_View_Button_Theme" xml:space="preserve">
+    <value>Anpassen…</value>
+  </data>
+  <data name="Themes_Title" xml:space="preserve">
+    <value>Designs</value>
+  </data>
+  <data name="Themes_Label_Theme" xml:space="preserve">
+    <value>Design:</value>
+  </data>
+  <data name="Themes_Button_Duplicate" xml:space="preserve">
+    <value>Duplizieren</value>
+  </data>
+  <data name="Themes_Button_Rename" xml:space="preserve">
+    <value>Umbenennen</value>
+  </data>
+  <data name="Themes_Button_Delete" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="Themes_Button_Default" xml:space="preserve">
+    <value>Standarddesign</value>
+  </data>
+  <data name="Themes_BuiltIn_Hint" xml:space="preserve">
+    <value>Dieses Design gehört zum Launcher: Wenn Sie eine Farbe ändern, wird eine Kopie erstellt.</value>
+  </data>
+  <data name="Themes_Color_Background" xml:space="preserve">
+    <value>Hintergrund</value>
+  </data>
+  <data name="Themes_Color_Card" xml:space="preserve">
+    <value>Karten</value>
+  </data>
+  <data name="Themes_Color_Text" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="Themes_Color_Button" xml:space="preserve">
+    <value>Schaltflächen</value>
+  </data>
+  <data name="Themes_Color_Hover" xml:space="preserve">
+    <value>Mauszeiger</value>
+  </data>
+  <data name="Themes_Color_Title" xml:space="preserve">
+    <value>Titel</value>
+  </data>
+  <data name="Themes_Label_Hue" xml:space="preserve">
+    <value>Farbton</value>
+  </data>
+  <data name="Themes_Label_Saturation" xml:space="preserve">
+    <value>Sättigung</value>
+  </data>
+  <data name="Themes_Label_Lightness" xml:space="preserve">
+    <value>Helligkeit</value>
+  </data>
+  <data name="Themes_Label_Code" xml:space="preserve">
+    <value>Farbcode</value>
+  </data>
+  <data name="Themes_Warning_TextOnBackground" xml:space="preserve">
+    <value>Der Text ist auf dem Hintergrund schlecht lesbar ({0:0.0}, nötig sind mindestens {1:0.0}).</value>
+  </data>
+  <data name="Themes_Warning_TextOnCard" xml:space="preserve">
+    <value>Der Text ist auf den Karten schlecht lesbar ({0:0.0}, nötig sind mindestens {1:0.0}).</value>
+  </data>
+  <data name="Themes_Warning_TitleOnBackground" xml:space="preserve">
+    <value>Die Titel sind auf dem Hintergrund schlecht lesbar ({0:0.0}, nötig sind mindestens {1:0.0}).</value>
+  </data>
+  <data name="Themes_Warning_TitleOnCard" xml:space="preserve">
+    <value>Die Titel sind auf den Karten schlecht lesbar ({0:0.0}, nötig sind mindestens {1:0.0}).</value>
+  </data>
+  <data name="Themes_Warning_ButtonOnCard" xml:space="preserve">
+    <value>Die Schaltflächen sind auf den Karten schlecht sichtbar ({0:0.0}, nötig sind mindestens {1:0.0}).</value>
+  </data>
+  <data name="Themes_Delete_Title" xml:space="preserve">
+    <value>Design löschen</value>
+  </data>
+  <data name="Themes_Delete_Confirm" xml:space="preserve">
+    <value>Design „{0}“ löschen?</value>
+  </data>
+  <data name="Themes_Unreadable_Confirm" xml:space="preserve">
+    <value>Der Text dieses Designs ist kaum zu sehen. Trotzdem speichern?</value>
+  </data>
 </root>

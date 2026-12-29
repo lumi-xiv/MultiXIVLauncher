@@ -36,9 +36,9 @@ internal static class DalamudStyle
 
 		// The launcher has no transparent colour: each one is blended with what it covers.
 		Rgb card = background.Mix(frame, frameShare);
-		Rgb readable = MakeReadable(text, ThemeColors.MostReadableOn(background), Readability.TextNeeds);
+		Rgb readable = MakeReadable(text, ThemeColors.MostReadableOn(background), ThemeReadability.TextNeeds);
 		ThemePalette palette = new(background, card, readable, card.Mix(button, buttonShare), card.Mix(hover, hoverShare),
-			MakeReadable(mark, readable, Readability.TitleNeeds));
+			MakeReadable(mark, readable, ThemeReadability.TitleNeeds));
 
 		string? name = root.TryGetProperty("name", out JsonElement value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
 		return new Theme(ThemeList.CleanName(name) ?? "Dalamud", palette);

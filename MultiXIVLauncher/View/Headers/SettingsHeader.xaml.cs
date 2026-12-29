@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System;
+using System.Windows;
 using System.Windows.Controls;
 using MultiXIVLauncher.Utils.Interfaces;
 
@@ -10,9 +11,13 @@ namespace MultiXIVLauncher.View.Headers
     /// </summary>
     public partial class SettingsHeader : UserControl
     {
-        public SettingsHeader()
+        private readonly Action? _back;
+
+        /// <param name="back">What the Back button does. By default, it returns to the main view.</param>
+        public SettingsHeader(Action? back = null)
         {
             InitializeComponent();
+            _back = back;
         }
 
         /// <summary>
@@ -29,10 +34,15 @@ namespace MultiXIVLauncher.View.Headers
         }
 
         /// <summary>
-        /// Returns the user to the main view of the launcher.
+        /// Returns the user to the main view of the launcher, or to the page this one was opened from.
         /// </summary>
         private void ReturnToMain(object sender, RoutedEventArgs e)
         {
+            if (_back != null)
+            {
+                _back();
+                return;
+            }
             ((LauncherWindow)Application.Current.MainWindow).MainContent.Content = new View.MainView();
         }
 

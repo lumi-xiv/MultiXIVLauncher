@@ -66,6 +66,23 @@
                 </StackPanel>
 
                 <StackPanel Orientation="Vertical" Margin="0,0,0,16">
+                    <TextBlock services:LanguageBehavior.Key="Parameter_View_Label_Theme"
+                               Style="{StaticResource BodyText}"
+                               Margin="0,0,0,6"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button services:LanguageBehavior.Key="Parameter_View_Button_Theme"
+                                MinWidth="140"
+                                Height="32"
+                                Style="{StaticResource OutlineButton}"
+                                Click="OpenThemes"/>
+                        <TextBlock x:Name="ThemeName"
+                                   Style="{StaticResource BodyText}"
+                                   VerticalAlignment="Center"
+                                   Margin="12,0,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Orientation="Vertical" Margin="0,0,0,16">
                     <TextBlock services:LanguageBehavior.Key="Parameter_View_Label_LaunchTimeout"
                                Style="{StaticResource BodyText}"
                                TextWrapping="Wrap"

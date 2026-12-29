@@ -57,7 +57,7 @@ public sealed record ReadabilityWarning(ReadabilityPair Pair, double Contrast, d
 /// <summary>
 /// Tells when a theme is hard to read. It only warns: a player is free to keep the theme.
 /// </summary>
-public static class Readability
+public static class ThemeReadability
 {
 	internal const double TextNeeds = 4.5;
 

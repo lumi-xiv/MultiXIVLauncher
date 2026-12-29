@@ -142,8 +142,8 @@ public class ThemeTests
     public void Every_built_in_theme_is_readable(string name)
     {
         ThemePalette colors = BuiltInThemes.All.Single(theme => theme.Name == name).Colors;
-        Assert.Empty(Readability.Check(colors));
-        Assert.False(Readability.IsUnusable(colors));
+        Assert.Empty(ThemeReadability.Check(colors));
+        Assert.False(ThemeReadability.IsUnusable(colors));
     }
 
     [Theory]
@@ -156,7 +156,7 @@ public class ThemeTests
     {
         ThemePalette colors = new(Color(background), Color(card), Color(text), Color(button), Color("#808080"), Color(title));
 
-        ReadabilityWarning warning = Assert.Single(Readability.Check(colors));
+        ReadabilityWarning warning = Assert.Single(ThemeReadability.Check(colors));
         Assert.Equal(pair, warning.Pair);
         Assert.Equal(needed, warning.Needed);
         Assert.InRange(warning.Contrast, 1, needed);
@@ -165,10 +165,10 @@ public class ThemeTests
     [Fact]
     public void Unusable_means_text_that_cannot_be_seen()
     {
-        Assert.True(Readability.IsUnusable(Default with { Text = Default.Card, Background = Color("#FFFFFF") }));
-        Assert.True(Readability.IsUnusable(Default with { Text = Default.Background, Card = Color("#FFFFFF") }));
+        Assert.True(ThemeReadability.IsUnusable(Default with { Text = Default.Card, Background = Color("#FFFFFF") }));
+        Assert.True(ThemeReadability.IsUnusable(Default with { Text = Default.Background, Card = Color("#FFFFFF") }));
         // Hard to read, but still there: contrast of 2.3 on the cards.
-        Assert.False(Readability.IsUnusable(Default with { Text = Color("#555560") }));
+        Assert.False(ThemeReadability.IsUnusable(Default with { Text = Color("#555560") }));
     }
 
     [Fact]
