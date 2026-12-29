@@ -53,7 +53,7 @@ To share a theme, use **Copy code** and send the code in a chat. The other playe
 
 - **Storage.** The usual way to play several accounts is to copy the whole XIVLauncher folder for each of them. That folder was 15 GB on the computer we measured, so five accounts would need 75 GB. The author of the original launcher used about [300 GB](https://github.com/TheNickoos/MultiXIVLauncher/releases/tag/3.0.0) that way. Here Dalamud, its files and the plugins are stored once, and a new character starts without a copy: on the same computer, five characters take 13 GB in all. Old versions of Dalamud are removed at startup.
 - **Processor and graphics card.** The launcher uses neither while it waits, and about 70 MB of memory. You can close it once the games are open: they keep running.
-- **Download.** Less than 1 MB, and nothing to install apart from .NET.
+- **Download.** About 1 MB, and nothing to install apart from .NET.
 
 The games themselves need as much as they always do. Each character also keeps its own settings and caches, and the cache of the graphics driver can reach 1 GB.
 
