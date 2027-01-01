@@ -54,11 +54,12 @@ public static class MeshSharing
 		RegexOptions.IgnoreCase);
 
 	/// <summary>
-	/// Build tasks of each game, so that all of them use what MappingTheRealm gives to a single one.
+	/// Build tasks of each game when several are open. Together they use a quarter of the processors: the games need the
+	/// rest, and half was still too much for five of them.
 	/// </summary>
 	public static int TasksFor(int games, int processors)
 	{
-		return Math.Max(1, processors / 2 / Math.Max(1, games));
+		return Math.Max(1, processors / 4 / Math.Max(1, games));
 	}
 
 	/// <summary>

@@ -8,7 +8,7 @@ For the versions up to 3.0.2, see the [releases of the original project](https:/
 
 ### Added
 
-- The characters share the meshes of MappingTheRealm. Each game used to build the same zones on its own, with half of the processors. Now a zone built by one character is used by all, and games open together share the processors. This applies to existing characters at their next launch, and to a new one from its second launch. A box in the settings turns this off: the speed is normal again at the next launch of each character, and the common folder stays.
+- The characters share the meshes of MappingTheRealm. Each game used to build the same zones on its own, with half of the processors. Now a zone built by one character is used by all, and games open together share a quarter of the processors. This applies to existing characters at their next launch, and to a new one from its second launch. A box in the settings turns this off: the speed is normal again at the next launch of each character, and the common folder stays.
 - A folder or a speed you chose in MappingTheRealm is kept. To replace it for everyone, use **Apply to all characters…** in the settings, with every game closed.
 
 ## [4.2.0] - 2026-12-29

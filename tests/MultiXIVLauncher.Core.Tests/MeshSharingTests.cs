@@ -32,7 +32,7 @@ public sealed class MeshSharingTests : IDisposable
 
     private IReadOnlyList<string> Launch(int id, int games = 1, bool share = true) =>
         LaunchPreparer.Prepare(_root.Layout, new PluginStore(_root.Layout), new(id, null, false, false, []), null, _errors.Add,
-            meshes: new MeshSettings(share, _root.At(Main), games, 24));
+            meshes: new MeshSettings(share, _root.At(Main), games, 48));
 
     private string Folder(int id) => (string)JsonNode.Parse(_root.Read(SettingsOf(id)))!["MeshFolder"]!;
 
@@ -43,15 +43,16 @@ public sealed class MeshSharingTests : IDisposable
     }
 
     [Theory]
-    [InlineData(1, 24, 12)]
-    [InlineData(2, 24, 6)]
-    [InlineData(4, 24, 3)]
-    [InlineData(5, 24, 2)]
-    [InlineData(12, 24, 1)]
+    [InlineData(1, 24, 6)]
+    [InlineData(2, 24, 3)]
+    [InlineData(4, 24, 1)]
+    [InlineData(5, 24, 1)]
+    [InlineData(5, 64, 3)]
+    [InlineData(12, 48, 1)]
     [InlineData(30, 24, 1)]
     [InlineData(4, 2, 1)]
-    [InlineData(0, 24, 12)]
-    public void Games_share_half_of_the_processors(int games, int processors, int tasks)
+    [InlineData(0, 24, 6)]
+    public void Games_share_a_quarter_of_the_processors(int games, int processors, int tasks)
     {
         Assert.Equal(tasks, MeshSharing.TasksFor(games, processors));
     }
