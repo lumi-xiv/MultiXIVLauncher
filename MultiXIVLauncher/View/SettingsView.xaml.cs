@@ -1,9 +1,11 @@
 ﻿using Microsoft.Win32;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using MultiXIVLauncher.Core.Dalamud;
+using MultiXIVLauncher.Core.Services;
 using MultiXIVLauncher.View.Headers;
 using MultiXIVLauncher.Utils.Interfaces;
 using MultiXIVLauncher.Services;
@@ -34,6 +36,7 @@ namespace MultiXIVLauncher.View
             XIVLauncherPath.Text = ConfigManager.Current.Launcher.Path;
             ShowDalamudBranch();
             UpdatePluginsCheck.IsChecked = ConfigManager.Current.Launcher.UpdatePluginsBeforeLaunch;
+            ShareMeshesCheck.IsChecked = ConfigManager.Current.Launcher.ShareMeshes;
             CheckForUpdatesCheck.IsChecked = ConfigManager.Current.Launcher.CheckForUpdates;
 
             // A value typed in the file and missing from the list stays as it is until another one is chosen.
@@ -149,6 +152,70 @@ namespace MultiXIVLauncher.View
         }
 
         /// <summary>
+        /// Gives every character the common folder and the normal speed in MappingTheRealm, even those the player set by hand.
+        /// </summary>
+        private void ShareMeshes_Click(object sender, RoutedEventArgs e)
+        {
+            void Tell(string text, MessageBoxImage image) =>
+                MessageBox.Show(text, "MultiXIVLauncher", MessageBoxButton.OK, image);
+
+            if (CharacterLauncher.IsGameRunning())
+            {
+                Tell(LanguageManager.T("ShareMeshes_GameOpen"), MessageBoxImage.Warning);
+                return;
+            }
+
+            var found = ConfigManager.Current.Characters
+                .Select(c => (Character: c, Change: MeshSharing.Preview(SharedStorage.Layout, c.Id, SharedStorage.MainXivDir)))
+                .ToList();
+            var toChange = found.Where(f => f.Change.Folder || f.Change.Speed).ToList();
+
+            string NamesOf(MeshState state) => string.Join(", ", found.Where(f => f.Change.State == state).Select(f => f.Character.Name));
+            string skipped = "";
+            if (NamesOf(MeshState.NeverOpened) is { Length: > 0 } neverOpened)
+                skipped += "\n\n" + LanguageManager.T("ShareMeshes_NeverOpened", neverOpened);
+            if (NamesOf(MeshState.Unreadable) is { Length: > 0 } unreadable)
+                skipped += "\n\n" + LanguageManager.T("ShareMeshes_Unreadable", unreadable);
+
+            if (toChange.Count == 0)
+            {
+                Tell(LanguageManager.T("ShareMeshes_Nothing") + skipped, MessageBoxImage.Information);
+                return;
+            }
+
+            string changes = string.Join("\n", toChange.Select(f => f.Change switch
+            {
+                { Folder: true, Speed: true } => LanguageManager.T("ShareMeshes_Change_Both", f.Character.Name),
+                { Folder: true } => LanguageManager.T("ShareMeshes_Change_Folder", f.Character.Name),
+                _ => LanguageManager.T("ShareMeshes_Change_Speed", f.Character.Name)
+            }));
+            var answer = MessageBox.Show(LanguageManager.T("ShareMeshes_Confirm", changes) + skipped,
+                "MultiXIVLauncher", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+            if (answer != MessageBoxResult.Yes)
+                return;
+
+            var failed = new List<string>();
+            foreach (var (character, _) in toChange)
+            {
+                try
+                {
+                    MeshSharing.Reset(SharedStorage.Layout, character.Id, SharedStorage.MainXivDir);
+                    Logger.Info($"[Character {character.Id}] MappingTheRealm set to the common folder and the normal speed.");
+                }
+                catch (Exception ex)
+                {
+                    failed.Add(character.Name);
+                    Logger.Error($"[Character {character.Id}] Settings of MappingTheRealm not changed: {ex.Message}");
+                }
+            }
+
+            if (failed.Count == 0)
+                Tell(LanguageManager.T("ShareMeshes_Done"), MessageBoxImage.Information);
+            else
+                Tell(LanguageManager.T("ShareMeshes_Failed", string.Join(", ", failed)), MessageBoxImage.Error);
+        }
+
+        /// <summary>
         /// Saves the current settings into ConfigManager, and applies the language if it changed.
         /// </summary>
         public void Save()
@@ -164,6 +231,7 @@ namespace MultiXIVLauncher.View
             DalamudBranchRetired.Visibility = Visibility.Collapsed;
 
             ConfigManager.Current.Launcher.UpdatePluginsBeforeLaunch = UpdatePluginsCheck.IsChecked == true;
+            ConfigManager.Current.Launcher.ShareMeshes = ShareMeshesCheck.IsChecked == true;
             ConfigManager.Current.Launcher.CheckForUpdates = CheckForUpdatesCheck.IsChecked == true;
 
             if (LaunchTimeoutSelect.SelectedItem is ComboBoxItem timeout)

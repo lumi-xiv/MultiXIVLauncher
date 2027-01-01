@@ -143,6 +143,26 @@
                 </StackPanel>
 
                 <StackPanel Orientation="Vertical" Margin="0,16,0,0">
+                    <CheckBox x:Name="ShareMeshesCheck"
+                              services:LanguageBehavior.Key="Parameter_View_ShareMeshes"
+                              Foreground="{DynamicResource ClrTextPrimary}"
+                              VerticalContentAlignment="Center"/>
+                    <TextBlock services:LanguageBehavior.Key="Parameter_View_ShareMeshes_Help"
+                               Style="{StaticResource BodyText}"
+                               Opacity="0.7"
+                               TextWrapping="Wrap"
+                               Margin="0,6,0,0"/>
+                    <Button services:LanguageBehavior.Key="Parameter_View_Button_ShareMeshes"
+                            MinWidth="140"
+                            Height="32"
+                            HorizontalAlignment="Left"
+                            Margin="0,8,0,0"
+                            IsEnabled="{Binding IsChecked, ElementName=ShareMeshesCheck}"
+                            Style="{StaticResource OutlineButton}"
+                            Click="ShareMeshes_Click"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Vertical" Margin="0,16,0,0">
                     <CheckBox x:Name="CheckForUpdatesCheck"
                               services:LanguageBehavior.Key="Parameter_View_CheckUpdates"
                               Foreground="{DynamicResource ClrTextPrimary}"

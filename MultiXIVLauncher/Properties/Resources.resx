@@ -1088,4 +1088,47 @@ Launch the next characters anyway? Left: {2}</value>
   <data name="Settings_Header_Tooltip_BackToSettings" xml:space="preserve">
     <value>Return to the settings</value>
   </data>
+  <data name="Parameter_View_ShareMeshes" xml:space="preserve">
+    <value>Share the meshes of MappingTheRealm between characters</value>
+  </data>
+  <data name="Parameter_View_ShareMeshes_Help" xml:space="preserve">
+    <value>A zone built by one character is used by all, and games open together share the processor. A folder or a speed you chose in MappingTheRealm does not change.</value>
+  </data>
+  <data name="Parameter_View_Button_ShareMeshes" xml:space="preserve">
+    <value>Apply to all characters…</value>
+  </data>
+  <data name="ShareMeshes_GameOpen" xml:space="preserve">
+    <value>Close every game first: MappingTheRealm could write its own settings back.</value>
+  </data>
+  <data name="ShareMeshes_Nothing" xml:space="preserve">
+    <value>There is nothing to change: no character has a folder or a speed of its own.</value>
+  </data>
+  <data name="ShareMeshes_Confirm" xml:space="preserve">
+    <value>Change the settings of MappingTheRealm for these characters?
+
+{0}
+
+A folder or a speed you chose will be replaced. No mesh is deleted.</value>
+  </data>
+  <data name="ShareMeshes_Change_Both" xml:space="preserve">
+    <value>{0}: folder and speed</value>
+  </data>
+  <data name="ShareMeshes_Change_Folder" xml:space="preserve">
+    <value>{0}: folder</value>
+  </data>
+  <data name="ShareMeshes_Change_Speed" xml:space="preserve">
+    <value>{0}: speed</value>
+  </data>
+  <data name="ShareMeshes_NeverOpened" xml:space="preserve">
+    <value>Left alone, MappingTheRealm never ran: {0}</value>
+  </data>
+  <data name="ShareMeshes_Unreadable" xml:space="preserve">
+    <value>Left alone, settings that cannot be read: {0}</value>
+  </data>
+  <data name="ShareMeshes_Done" xml:space="preserve">
+    <value>Done. It applies from the next launch of each character.</value>
+  </data>
+  <data name="ShareMeshes_Failed" xml:space="preserve">
+    <value>Not changed for: {0}. The reason is in MultiXIVLauncher.log.</value>
+  </data>
 </root>
