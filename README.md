@@ -14,6 +14,7 @@ A Windows launcher that starts several Final Fantasy XIV clients on one computer
 - Stores the large files (Dalamud, its runtime and the plugins) only once for all characters
 - Installs, updates and removes plugins without starting the game
 - Gives a group of characters the same plugins and the same settings
+- Shares the zone meshes of MappingTheRealm, so that a zone built by one character is ready for all
 - Takes the colors you choose, and lets you share them
 - Speaks English, French and German
 
@@ -39,6 +40,10 @@ A preset is a set of game, Dalamud and plugin settings that you can reuse. Choos
 
 ![The settings: path of XIVLauncher, language, longest wait for the game, version of Dalamud, plugin updates](docs/images/settings.png)
 
+Further down, a box shares the zone meshes of MappingTheRealm between your characters. It is ticked from the start.
+
+![The rest of the settings: the box that shares the meshes of MappingTheRealm, and the button that applies it to all characters](docs/images/settings-meshes.png)
+
 ### Themes
 
 ![The Themes page with the theme "Thavnair": six colors, the sliders that change them, and the buttons that share a theme](docs/images/themes.png)
@@ -53,11 +58,12 @@ To share a theme, use **Copy code** and send the code in a chat. The other playe
 
 - **Storage.** The usual way to play several accounts is to copy the whole XIVLauncher folder for each of them. That folder was 15 GB on the computer we measured, so five accounts would need 75 GB. The author of the original launcher used about [300 GB](https://github.com/TheNickoos/MultiXIVLauncher/releases/tag/3.0.0) that way. Here Dalamud, its files and the plugins are stored once, and a new character starts without a copy: on the same computer, five characters take 13 GB in all. Old versions of Dalamud are removed at startup.
 - **Processor and graphics card.** The launcher uses neither while it waits, and about 70 MB of memory. You can close it once the games are open: they keep running.
+- **Navigation meshes.** MappingTheRealm builds a mesh of each zone, which took one to three minutes of heavy work in every game. With the launcher, a zone that one character has built loads in two to four seconds for the others. Games open together also build with fewer tasks, so the computer stays usable.
 - **Download.** About 1 MB, and nothing to install apart from .NET.
 
 The games themselves need as much as they always do. Each character also keeps its own settings and caches, and the cache of the graphics driver can reach 1 GB.
 
-*Measured in December 2026 on one computer. Your numbers depend mostly on your plugins.*
+*Measured in December 2026 and January 2027 on one computer. Your numbers depend mostly on your plugins.*
 
 ### Compared with other ways to play several accounts
 
@@ -108,7 +114,7 @@ Your characters, groups and presets are kept. The [changelog](CHANGELOG.md) says
 - **One-time passwords.** XIVLauncher can [receive the code from your phone](https://goatcorp.github.io/faq/mobile_otp.html). Turn on "Enable XL Authenticator app/OTP macro support" in the XIVLauncher of each character that needs it, and allow it in the Windows firewall for private networks only. The launcher waits for the code as long as it takes.
 - **Patch days.** Dalamud downloads its files before the game starts. Choose a longer wait in the settings.
 - **Plugin updates.** The launcher installs them before the first game, and Dalamud then only tells you about new ones. Do not click an update in game while other characters are starting: it can crash them. Wait until every game is open, or better, close them all and launch the group again. A box in the settings turns this off.
-- **MappingTheRealm.** This plugin builds a mesh of each zone, which keeps the processor busy for minutes when every game does it. The launcher gives all characters the same mesh folder: the one of your usual XIVLauncher if it already holds meshes, otherwise `Shared\MappingTheRealm`. Games open together also share a quarter of the processors, so the first visit of a zone takes longer. Send one character ahead to a new zone: the others then read its mesh instead of building it too. A folder or a speed you chose in the plugin is kept, but its "Use default" button counts as no choice. A new character is set from its second launch. A box in the settings turns this off: the speed is normal again at the next launch of each character, and the common folder stays.
+- **MappingTheRealm.** This plugin builds a mesh of each zone, which keeps the processor busy for minutes when every game does it. The launcher gives all characters the same mesh folder: the one of your usual XIVLauncher if it already holds meshes, otherwise `Shared\MappingTheRealm`. Games open together also share a quarter of the processors, so the first visit of a zone takes longer: about ten minutes with five games on a processor with 24 threads. Send one character ahead to a new zone: the others then read its mesh instead of building it too. A folder or a speed you chose in the plugin is kept, but its "Use default" button counts as no choice. A new character is set from its second launch. A box in the settings turns this off: the speed is normal again at the next launch of each character, and the common folder stays.
 - **Testing versions.** An unstable version of Dalamud or of a plugin applies to all characters.
 - **Deleted characters.** Their folder stays in `Characters`, in case you want it back. Delete it yourself.
 - **Updates.** Each time it opens, the launcher asks GitHub whether a new version is out, and offers it on the main page. Nothing is installed without your click, and a box in the settings turns this off. Your characters and settings are kept. If an update is interrupted, for example by a power cut, the previous version is put back the next time you open the launcher. If the launcher no longer opens, start `MultiXIVUpdater.exe`, next to it. If that fails too, delete the `.update` folder, then extract the latest zip over the launcher.
