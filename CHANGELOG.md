@@ -4,7 +4,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 For the versions up to 3.0.2, see the [releases of the original project](https://github.com/TheNickoos/MultiXIVLauncher/releases).
 
-## [4.3.0] - Unreleased
+## [4.3.0] - 2027-01-02
 
 ### Added
 
