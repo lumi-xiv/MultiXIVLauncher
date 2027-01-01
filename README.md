@@ -161,6 +161,10 @@ pwsh .github/package.ps1    # writes artifacts\MultiXIVLauncher.zip
 | `Updater` | the program that installs a new version, or puts the previous one back |
 | `tests` | the tests of `MultiXIVLauncher.Core` |
 
+## Support
+
+MultiXIVLauncher is free. If you like it, you can [leave a tip on Ko-fi](https://ko-fi.com/lumi_xiv). Tips go to Lumi, who maintains this version, and unlock nothing: everyone gets the same launcher.
+
 ## Credits and license
 
 MultiXIVLauncher was created by [TheNickoos](https://github.com/TheNickoos/MultiXIVLauncher). This version continues their work. The source of the 3.x versions was never published, so it was rebuilt from the released 3.0.2 program, as its license allows.
