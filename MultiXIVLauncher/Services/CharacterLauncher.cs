@@ -106,7 +106,7 @@ namespace MultiXIVLauncher.Services
                         await PluginUpdateService.BeforeFirstGameAsync(config, loading.SetStatus, cts.Token);
 
                     loading.SetStatus(Properties.Resources.LauncherStatus_WaitingForGame);
-                    PrepareFolder(character, config);
+                    PrepareFolder(character, config, left);
 
                     var game = await StartAsync(character, config, loading, cts.Token);
                     CharacterProcessRegistry.Track(character.Id.ToString(), game);
@@ -148,7 +148,7 @@ namespace MultiXIVLauncher.Services
         /// <summary>
         /// Links the shared folders, then applies the plugin lists and the settings of the groups.
         /// </summary>
-        private static void PrepareFolder(Character character, Config config)
+        private static void PrepareFolder(Character character, Config config, int left)
         {
             var layout = SharedStorage.Layout;
             Directory.CreateDirectory(layout.CharacterAppData(character.Id));
@@ -169,8 +169,11 @@ namespace MultiXIVLauncher.Services
                 throw new IOException(LanguageManager.T("Launch_Error_Link", Named(LinkState.LeadsElsewhere)));
 
             var settings = SharedStorage.BuildSettings(character, config);
+            // An open game could write its settings back, which would look like a choice of the player.
+            var meshes = InGame([character]).Count > 0 ? null : new MeshSettings(config.Launcher.ShareMeshes, SharedStorage.MainXivDir,
+                Games: SnapshotGamePids().Count + 1 + left, Environment.ProcessorCount);
             foreach (string step in LaunchPreparer.Prepare(layout, SharedStorage.Plugins, settings, config.Launcher.TestingPlugins,
-                error => Logger.Error($"[Character {character.Id}] Not applied, the game starts without it. {error}"), notifyOnly: config.Launcher.UpdatePluginsBeforeLaunch))
+                error => Logger.Error($"[Character {character.Id}] Not applied, the game starts without it. {error}"), notifyOnly: config.Launcher.UpdatePluginsBeforeLaunch, meshes: meshes))
                 Logger.Info($"[Character {character.Id}] {step}");
         }
 

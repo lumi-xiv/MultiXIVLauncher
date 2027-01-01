@@ -15,8 +15,9 @@ public static class LaunchPreparer
 	/// <param name="testing">Testing choices of the Plugins page. Written last, so the Dalamud settings of a group do not erase them.</param>
 	/// <param name="onError">Receives the reason of each failure.</param>
 	/// <param name="notifyOnly">True to keep Dalamud from updating the shared plugins on its own.</param>
+	/// <param name="meshes">How the games share the meshes of MappingTheRealm, or null to leave its settings alone.</param>
 	/// <returns>What was done.</returns>
-	public static IReadOnlyList<string> Prepare(DataLayout layout, PluginStore plugins, CharacterSettings c, IReadOnlyDictionary<string, bool>? testing = null, Action<string>? onError = null, bool notifyOnly = false)
+	public static IReadOnlyList<string> Prepare(DataLayout layout, PluginStore plugins, CharacterSettings c, IReadOnlyDictionary<string, bool>? testing = null, Action<string>? onError = null, bool notifyOnly = false, MeshSettings? meshes = null)
 	{
 		List<string> done = new List<string>();
 		string configPath = layout.CharacterDalamudConfigPath(c.Id);
@@ -73,6 +74,12 @@ public static class LaunchPreparer
 		// After the settings of the group, which could bring the updates back.
 		Step("Plugin updates in game", () => notifyOnly && DalamudConfigEditor.NotifyOnly(configPath, backup: !templateApplied && !synchronized)
 			? "Dalamud set to only tell about plugin updates." : null);
+
+		if (meshes is not null)
+		{
+			Step("Mesh folder of MappingTheRealm", () => MeshSharing.ShareFolder(layout, c.Id, meshes));
+			Step("Build speed of MappingTheRealm", () => MeshSharing.LimitBuild(layout, c.Id, meshes));
+		}
 		return done;
 	}
 }

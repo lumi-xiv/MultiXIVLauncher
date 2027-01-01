@@ -66,6 +66,11 @@ namespace MultiXIVLauncher.Models
         public bool UpdatePluginsBeforeLaunch { get; set; } = true;
 
         /// <summary>
+        /// Gives the games one folder for the meshes of MappingTheRealm, and a share of the processors to build them.
+        /// </summary>
+        public bool ShareMeshes { get; set; } = true;
+
+        /// <summary>
         /// Asks GitHub for a new version of the launcher each time it opens.
         /// </summary>
         public bool CheckForUpdates { get; set; } = true;

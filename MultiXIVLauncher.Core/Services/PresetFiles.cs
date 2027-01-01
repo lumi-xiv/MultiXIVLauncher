@@ -27,6 +27,7 @@ public static class PresetFiles
 	public static void FromCharacter(DataLayout layout, int id, string presetDir)
 	{
 		Copy(layout.CharacterRoot(id), presetDir, Path.Combine(presetDir, RoamingXivDir), layout.CharacterXivDir(id));
+		MeshSharing.CleanCopy(layout, id, Path.Combine(presetDir, RoamingXivDir));
 	}
 
 	/// <summary>
@@ -36,6 +37,10 @@ public static class PresetFiles
 	public static void ToCharacter(DataLayout layout, string presetDir, int id)
 	{
 		Copy(presetDir, layout.CharacterRoot(id), layout.CharacterXivDir(id), PresetXivDirs(presetDir));
+		if (PresetXivDirs(presetDir).Any(MeshSharing.HoldsBuildSpeed))
+		{
+			MeshSharing.Forget(layout, id);
+		}
 	}
 
 	/// <summary>

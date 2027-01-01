@@ -31,6 +31,12 @@ namespace MultiXIVLauncher.Services
         public static PluginStore Plugins { get; } = new PluginStore(Layout);
 
         /// <summary>
+        /// Folder of the XIVLauncher used outside this launcher, whether it exists or not.
+        /// </summary>
+        public static string MainXivDir { get; } = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), DataLayout.XivFolderName);
+
+        /// <summary>
         /// Returns the names of the shared folders. The plugins are always shared.
         /// </summary>
         public static string[] Folders(Config config)

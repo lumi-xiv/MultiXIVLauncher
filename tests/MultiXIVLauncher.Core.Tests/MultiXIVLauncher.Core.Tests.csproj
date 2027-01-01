@@ -25,7 +25,7 @@
   <ItemGroup Condition="'$(OriginalCore)' != ''">
     <Reference Include="MultiXIVLauncher.Core" HintPath="$(OriginalCore)" />
     <!-- Added or fixed after 3.0.2. -->
-    <Compile Remove="JobNamesTests.cs;PresetFolderNameTests.cs;StaleLinkTests.cs;PluginPathTests.cs;PresetFolderTests.cs;LodestoneCacheTests.cs;PresetPluginsTests.cs;NumberingTests.cs;LinkPathTests.cs;DalamudApiTests.cs;DalamudBranchTests.cs;PluginTestingTests.cs;TestingInGameTests.cs;OneTimeCodeTests.cs;OldDalamudTests.cs;ConfigFileTests.cs;PresetFilesTests.cs;PresetNameTests.cs;LaunchSafetyTests.cs;PatchFolderTests.cs;KnownRepositoriesTests.cs;AllRepositoriesTests.cs;PluginUpdatesTests.cs;PluginUpdaterTests.cs;NotifyOnlyTests.cs;UpdateReleaseTests.cs;UpdateInstallTests.cs;ThemeTests.cs;ThemeCodeTests.cs;ThemeResourceTests.cs;ThemeEditorTests.cs" />
+    <Compile Remove="JobNamesTests.cs;PresetFolderNameTests.cs;StaleLinkTests.cs;PluginPathTests.cs;PresetFolderTests.cs;LodestoneCacheTests.cs;PresetPluginsTests.cs;NumberingTests.cs;LinkPathTests.cs;DalamudApiTests.cs;DalamudBranchTests.cs;PluginTestingTests.cs;TestingInGameTests.cs;OneTimeCodeTests.cs;OldDalamudTests.cs;ConfigFileTests.cs;PresetFilesTests.cs;PresetNameTests.cs;LaunchSafetyTests.cs;PatchFolderTests.cs;KnownRepositoriesTests.cs;AllRepositoriesTests.cs;PluginUpdatesTests.cs;PluginUpdaterTests.cs;NotifyOnlyTests.cs;UpdateReleaseTests.cs;UpdateInstallTests.cs;ThemeTests.cs;ThemeCodeTests.cs;ThemeResourceTests.cs;ThemeEditorTests.cs;MeshSharingTests.cs" />
   </ItemGroup>
 
   <ItemGroup>
